@@ -1,0 +1,138 @@
+{
+  "task": "Agent Newbie Village Phase 2",
+  "commit": "9bd24db68b761f7166340573254551c14d2635b3",
+  "historical_file": "Agent新手村_R1.2-round4-p0.html",
+  "historical_round4_raw_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "historical_round4_normalized_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "replay_1_raw_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "replay_2_raw_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "replay_1_normalized_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "replay_2_normalized_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+  "normalization_rule": "UTF-8 bytes; remove an optional UTF-8 BOM; normalize CRLF/CR to LF; no semantic content removal.",
+  "reproducibility": "PASS",
+  "historical_fidelity": "PASS",
+  "replay_result": "PASS",
+  "difference_files": [],
+  "replays": [
+    {
+      "directory": "/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-1-2a_lfscw",
+      "raw_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+      "normalized_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+      "logs": [
+        {
+          "command": [
+            "python3",
+            "tests/generate_fixture_assets.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "generated 10 fixture PNGs into /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-1-2a_lfscw/tests/fixtures/assets"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round2.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-1-2a_lfscw/Agent新手村_R1.2-round2-dev.html ( 420391 chars )"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round3.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-1-2a_lfscw/Agent新手村_R1.2-round3-dev.html ( 452837 chars )",
+            "round2_r2_input_sha256 = 66eefd65e7908efbf4c42805e94550b143aebe0aa3c91da4b845270a50491ac6",
+            "round3_output_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014",
+            "injection_position     = 420375",
+            "fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round4.py",
+            "round4-replay-1.html"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote round4-replay-1.html ( 487449 chars )",
+            "round3_input_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014",
+            "round4_output_sha256 = 6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+            "injection_position    = 455105",
+            "fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e"
+          ],
+          "stderr_tail": []
+        }
+      ]
+    },
+    {
+      "directory": "/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-2-w_49295b",
+      "raw_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+      "normalized_sha256": "6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+      "logs": [
+        {
+          "command": [
+            "python3",
+            "tests/generate_fixture_assets.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "generated 10 fixture PNGs into /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-2-w_49295b/tests/fixtures/assets"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round2.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-2-w_49295b/Agent新手村_R1.2-round2-dev.html ( 420391 chars )"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round3.py"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote /private/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-source-2-w_49295b/Agent新手村_R1.2-round3-dev.html ( 452837 chars )",
+            "round2_r2_input_sha256 = 66eefd65e7908efbf4c42805e94550b143aebe0aa3c91da4b845270a50491ac6",
+            "round3_output_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014",
+            "injection_position     = 420375",
+            "fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e"
+          ],
+          "stderr_tail": []
+        },
+        {
+          "command": [
+            "python3",
+            "apply_round4.py",
+            "round4-replay-2.html"
+          ],
+          "exit_code": 0,
+          "stdout_tail": [
+            "wrote round4-replay-2.html ( 487449 chars )",
+            "round3_input_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014",
+            "round4_output_sha256 = 6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e",
+            "injection_position    = 455105",
+            "fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e"
+          ],
+          "stderr_tail": []
+        }
+      ]
+    }
+  ]
+}

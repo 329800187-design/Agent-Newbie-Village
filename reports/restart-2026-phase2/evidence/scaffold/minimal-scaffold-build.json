@@ -1,0 +1,68 @@
+{
+  "scaffold_build_input_hash": "fdd04544003dafbd6be57db84ed27720885f539e1e1e882dc45cab9a8d25a51f",
+  "scaffold_build_1_sha256": "076e05e19886e1094420832c14b69cb2eb7bdbf9b59632b3a4f0834320462bac",
+  "scaffold_build_2_sha256": "076e05e19886e1094420832c14b69cb2eb7bdbf9b59632b3a4f0834320462bac",
+  "scaffold_environment_fingerprint": {
+    "node": "v20.20.2",
+    "npm": "10.8.2",
+    "platform": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "vite": "vite/7.3.7 darwin-arm64 node-v20.20.2"
+  },
+  "scaffold_build_result": "PASS",
+  "input_files": [
+    "apps/learner/index.html",
+    "apps/learner/package.json",
+    "apps/learner/src/app-shell.ts",
+    "apps/learner/src/main.ts",
+    "apps/learner/tsconfig.json",
+    "apps/learner/vite.config.ts",
+    "package-lock.json",
+    "package.json",
+    "tsconfig.phase2.json"
+  ],
+  "output_files": [
+    "assets/index-CgPzs765.js",
+    "index.html"
+  ],
+  "logs": [
+    {
+      "out_dir": "/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-1-22mgx5e5",
+      "exit_code": 0,
+      "stdout_tail": [
+        "",
+        "> build:learner",
+        "> vite build --config apps/learner/vite.config.ts --outDir /var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-1-22mgx5e5",
+        "",
+        "vite v7.3.7 building client environment for production...",
+        "transforming...",
+        "✓ 4 modules transformed.",
+        "rendering chunks...",
+        "computing gzip size...",
+        "../../../../../../../../../var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-1-22mgx5e5/index.html                0.39 kB │ gzip: 0.30 kB",
+        "../../../../../../../../../var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-1-22mgx5e5/assets/index-CgPzs765.js  1.06 kB │ gzip: 0.65 kB",
+        "✓ built in 58ms"
+      ],
+      "stderr_tail": []
+    },
+    {
+      "out_dir": "/var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-2-d4szbn8s",
+      "exit_code": 0,
+      "stdout_tail": [
+        "",
+        "> build:learner",
+        "> vite build --config apps/learner/vite.config.ts --outDir /var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-2-d4szbn8s",
+        "",
+        "vite v7.3.7 building client environment for production...",
+        "transforming...",
+        "✓ 4 modules transformed.",
+        "rendering chunks...",
+        "computing gzip size...",
+        "../../../../../../../../../var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-2-d4szbn8s/index.html                0.39 kB │ gzip: 0.30 kB",
+        "../../../../../../../../../var/folders/5_/4d18w8bj1257hxjqy4q8pc7c0000gn/T/agent-village-phase2-scaffold-2-d4szbn8s/assets/index-CgPzs765.js  1.06 kB │ gzip: 0.65 kB",
+        "✓ built in 55ms"
+      ],
+      "stderr_tail": []
+    }
+  ]
+}

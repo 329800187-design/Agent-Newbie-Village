@@ -1,0 +1,2006 @@
+==============================================================
+Agent新手村 v1.0 骨架 — 统一测试入口 run_all_tests.py
+归档根目录: /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation
+开始时间: 2026-12-12 22:45:19
+==============================================================
+
+── 环境检查 ──
+[PASS] 1. Python 版本检查 (>=3.10)  (Python 3.14.6)
+[PASS] 2. Node 版本检查 (>=18)  (v20.20.2)
+[PASS] 3. Pillow 检查  (Pillow 13.0.0)
+[PASS] 4. playwright-core 检查  (playwright-core 1.61.1)
+[PASS] 5. Chromium/Edge/Chrome 检查  (/Users/mac/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing)
+
+── 骨架构建 ──
+[PASS] 6. build_release.py --skeleton
+       退出码=0  耗时=0.3s
+------ 完整输出 ------
+==============================================================
+Agent新手村 构建脚本 v5 [骨架构建 --skeleton]
+BASE_DIR = /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation
+==============================================================
+
+[0] 权威源: Agent新手村_当前版.html (556,449B)
+  [OK] var TEST_MODE 声明唯一命中 (1)
+  [OK] 权威源 TEST_MODE=false (硬门禁: true 时构建退出非零)
+  [OK] BUILD_TAG='当前版'
+  [OK] node --check: PASS
+  [OK] LevelData 74 关 (74)
+  [OK] core 70 (70)
+  [OK] optional 4 (4)
+  [OK] WORLDS 8 世界 (8)
+  [OK] boss 8 (8)
+  [OK] lessonCycle 仅 C07/C08 试点 (['w1_2', 'w1_3'])
+  [OK] C07 标题 (看看周围)
+  [OK] C08 标题 (去别的地方)
+  [课程哈希] 56860b8325375125f0950398fe512ab8fa9795e7087e30fe6bbf5a8f68965895
+  [OK] 关键函数 isLevelUnlocked
+  [OK] 关键函数 _realUnlocked
+  [OK] 关键函数 getWorldCoreLevels
+  [OK] 关键函数 getNextCoreLevel
+  [OK] 关键函数 isWorldComplete
+  [OK] 关键函数 getLockedReason
+  [OK] 关键函数 _checkFlowGate
+  [OK] 关键函数 finalPassedAt
+  [OK] 关键函数 buildFinalRecord
+  [OK] 关键函数 defaultLearnerProfile
+  [OK] 关键函数 normalizeLearnerProfile
+  [OK] 关键函数 recommendLearningTrack
+  [OK] 关键函数 computeAssessmentScores
+  [OK] 关键函数 _trackTrialUnlockOk
+  [OK] 关键函数 migrateSaveData
+  [OK] 关键函数 hasAnyLevelProgress
+  [OK] 关键函数 resetLevelScroll
+  [OK] 关键函数 lcProbe
+  [OK] 关键函数 lcReinforce
+  [OK] 引擎对象 Sim={
+  [OK] 引擎对象 WfSim={
+  [OK] 引擎对象 LearningTracks={
+  [OK] 引擎对象 Onboard={
+  [OK] 引擎对象 TrackPanel={
+  [OK] 引擎对象 TrackUI={
+  [OK] 引擎对象 AssessmentQuestions=[
+  [OK] 引擎对象 lessonCycle:{probe:
+  [OK] SCHEMA_VERSION=3
+  [OK] TestPanel 在 TEST_MODE 守卫内
+  [OK] Level.skip TEST_MODE 守卫
+  [OK] normalizeLearnerProfile 强制 role
+  [OK] WORLD_TRIALS_ENABLED=false
+  [OK] _trackTrialUnlockOk 入口闸门
+  [OK] _completing 防重复
+  [OK] Cert.goNext/backMap
+  [OK] lc-probe-opts
+  [OK] .opt.selected CSS
+  [OK] WorkflowTemplates 存在
+  [OK] Artifact 存在
+  [OK] Export 存在
+  [OK] LearningLog 存在
+  [OK] LevelValidator 存在
+  [OK] Artifact.saveLevel 存在
+  [OK] done() 不再调用 Artifact.saveAll
+  [OK] 设置页含学习记录清除
+  [OK] _checkFlowGate 支持 completionGate
+  [OK] 无 masteryRequired:true 布尔值
+  [OK] masteryRequired 为数组格式
+  [OK] InfoCard 无 Boss 标签硬编码
+  [OK] Boss 标签统一读 WORLDS[world].boss
+  [OK] 青少模式 pickMode 守卫
+  [OK] 青少卡禁用样式
+  [OK] 青少「即将开放」文案
+  [OK] confirmTrack foundation 守卫
+  [OK] confirmTrack 只进入 beginner
+  [OK] ageMode 不写入 youth
+  [OK] switchTrack foundation 守卫
+  [OK] 「世界试炼开发中」口径
+  [OK] 无旧口径残留
+  [OK] 入村插画接口 K01
+  [OK] 入村插画接口 K02
+  [OK] 入村插画接口 K03
+  [OK] ageMode schema 字段保留
+  [OK] 试炼预留字段保留
+  [OK] 无动画假开关
+  [OK] 设置页重置按钮保留
+  [OK] 无外部CDN依赖
+
+  --- 资源清单校验 (assets/asset_manifest.json) ---
+  [OK] asset_manifest.json 存在
+  [OK] manifest 条目非空 (172 条)
+  [OK] manifest 无重复 path (重复: 无)
+  [OK] status 枚举合法 (非法: 无)
+  [OK] required 资源全部存在 (缺失 0: 无)
+  [OK] 零字节资源=0 (违规: 无)
+  [OK] 路径大小写完全一致 (违规: 无)
+  [OK] 图片全部可解码 (违规: 无)
+  [OK] 宽高符合类型要求 (违规: 无)
+  [OK] 运行时引用全部收录于 manifest (漏项 0: 无)
+  [OK] manifest required 均为真实运行时引用 (虚标: 无)
+  [统计] final=63 placeholder=108 candidate=1 deprecated=0 / required=170
+
+  --- 骨架闸门 ---
+  [OK] skeleton 闸门: 允许 placeholder (108 个), candidate 不进用户包 (1 个)
+  [OK] 开发版 TEST_MODE 声明替换唯一命中 (1)
+  [OK] 开发版 TEST_MODE=true
+  [OK] 当前版 vs 开发测试版 归一化一致
+  [OK] 当前版 vs 发布候选版 归一化一致
+  [OK] W6 scenarios 含 interactionId
+  [OK] W7 scenarios 含 interactionId
+  [OK] builderIndex 替代 bsIdx
+  [OK] bsIdx 已彻底移除
+  [OK] 显式 markInteractionPassed agent_builder
+  [OK] WfSim.init workflow_builder
+  [OK] reset 含 agent_village_artifacts
+  [OK] reset 含 agent_village_learning_log
+  [OK] W6 Boss 无答案符号泄露
+  [OK] 设置页含查看学习记录
+  [OK] 设置页含清除学习记录
+  [OK] LearningLog.showReport 已实现
+  [OK] README_使用说明.txt 存在
+  [OK] CHANGELOG_v1.0.txt 存在
+  [OK] README 已声明骨架预览版
+  [OK] 用户包: Agent新手村_v1.0_骨架预览版.zip (204,748B, 176 条目)
+  [OK] candidate/deprecated 已排除 1 项不进用户包
+
+  --- SHA256 ---
+  当前版: a8f1821295dd4f763157d3764e494a9b0d9d32cb2fc483390bc3ff551a2a797d
+  开发测试版: dac373a5f2c4fd4ba4751f7fb84a490a4112ceeb089fb8ff0b57864b1e31620c
+  发布候选版: 77a0189513c12835bb82f2c8ffcb2eac28cac370c7024ec551122c070a140073
+  Agent新手村_v1.0_骨架预览版.zip: ecaff57695eeca3bfce4fe09ce4471206c3e21544973ff421ba4852085608797
+  课程数据: 56860b8325375125f0950398fe512ab8fa9795e7087e30fe6bbf5a8f68965895
+
+==============================================================
+✅ 骨架构建成功 — Agent新手村 v1.0 功能骨架（非正式发布）
+  素材: final=63 / placeholder=108 / candidate=1(未打包) / deprecated=0(未打包)
+  关卡: 74 / 70core / 4optional / 8世界
+==============================================================
+----------------------
+
+── Python 测试 ──
+[PASS] 7. test_static_integrity.py
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+LevelData 条目: 74
+  PASS: 总量 74
+  PASS: core 70
+  PASS: optional 4
+  PASS: boss 8
+  PASS: 世界数 8
+  PASS: 无重复ID
+  PASS: 全有标题
+  PASS: flow 'talk'
+  PASS: flow 'try'
+  PASS: flow 'cmd'
+  PASS: flow 'sequence'
+  PASS: flow 'trace'
+  PASS: flow 'blocks'
+  PASS: flow 'locate'
+  PASS: flow 'builder'
+  PASS: flow 'lessonCycle'
+  PASS: flow 'simulation'
+  PASS: lessonCycle 恰好2关
+  PASS: C07=看看周围
+  PASS: C08=去别的地方
+
+流类型: {'talk': 387, 'try': 176, 'cmd': 19, 'lessonCycle': 2, 'blocks': 8, 'trace': 9, 'sequence': 27, 'locate': 8, 'builder': 11, 'simulation': 2}
+==================================================
+ALL PASS
+----------------------
+[PASS] 8. test_asset_manifest.py
+       退出码=0  耗时=0.2s
+------ 完整输出 ------
+[提示] 未指定构建模式。当前阶段只允许骨架构建，默认 --skeleton。
+  [PASS] assets/asset_manifest.json 存在
+  [PASS] statusEnum 四值
+  [PASS] zipPolicy.skeleton = final+placeholder
+  [PASS] zipPolicy.release = final
+  [PASS] 每条含必备字段 (缺字段: 无)
+  [PASS] status 全部合法
+  [PASS] 覆盖 assets/splash/ (2 条)
+  [PASS] 覆盖 assets/onboard/ (3 条)
+  [PASS] 覆盖 assets/peipei/ (1 条)
+  [PASS] 覆盖 assets/kuro/ (1 条)
+  [PASS] 覆盖 assets/nodes/ (70 条)
+  [PASS] 覆盖 assets/done/ (70 条)
+  [PASS] 覆盖 assets/bg/ (8 条)
+  [PASS] 覆盖 assets/boss/ (8 条)
+  [PASS] 覆盖 assets/cert/ (8 条)
+  [PASS] 覆盖 assets/ui/ (1 条)
+  [PASS] K01: required + placeholder
+  [PASS] K02: required + placeholder
+  [PASS] K03: required + placeholder
+  [PASS] J02.png 唯一规范文件 status=final
+  [PASS] J02_1 已移出 assets/splash/
+  [PASS] assets_candidates/splash/ 含 6 个 J02 候选 (6)
+  [PASS] manifest 不含 J02_x 候选 (无)
+
+  --- 资源清单校验 (assets/asset_manifest.json) ---
+  [OK] asset_manifest.json 存在
+  [OK] manifest 条目非空 (172 条)
+  [OK] manifest 无重复 path (重复: 无)
+  [OK] status 枚举合法 (非法: 无)
+  [OK] required 资源全部存在 (缺失 0: 无)
+  [OK] 零字节资源=0 (违规: 无)
+  [OK] 路径大小写完全一致 (违规: 无)
+  [OK] 图片全部可解码 (违规: 无)
+  [OK] 宽高符合类型要求 (违规: 无)
+  [OK] 运行时引用全部收录于 manifest (漏项 0: 无)
+  [OK] manifest required 均为真实运行时引用 (虚标: 无)
+  [统计] final=63 placeholder=108 candidate=1 deprecated=0 / required=170
+  [PASS] build_release.verify_manifest 全量校验通过 (存在/非零/大小写/解码/宽高/重复/漏项)
+  [PASS] 课程数据哈希与基线一致 (56860b8325375125...)
+
+== test_asset_manifest: 25 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 9. test_skeleton_build.py
+       退出码=0  耗时=0.4s
+------ 完整输出 ------
+  [PASS] --skeleton 退出码 0 (实际 0)
+  [PASS] 报告宣布骨架构建成功
+  [PASS] 报告未错误宣布正式发布
+  [PASS] 报告含 final= 计数
+  [PASS] 报告含 placeholder= 计数
+  [PASS] 报告含 candidate= 计数
+  [PASS] 骨架 ZIP 存在且非零 (204,748B)
+  [PASS] ZIP 含 Agent新手村.html
+  [PASS] ZIP 含 README_使用说明.txt
+  [PASS] ZIP 含 CHANGELOG_v1.0.txt
+  [PASS] ZIP 含 assets/asset_manifest.json
+  [PASS] ZIP 含 checksums_internal.sha256
+  [PASS] ZIP 内素材全部为 final/placeholder (违规: 无)
+  [PASS] required 资源全部入包 (缺: 无)
+  [PASS] 候选素材未混入 (无)
+  [PASS] 包内 HTML TEST_MODE=false
+  [PASS] 包内 README 声明骨架预览版
+  [PASS] checksums_internal.sha256 抽样校验一致
+  [PASS] checksums_internal 覆盖 ZIP 内全部其他文件
+
+== test_skeleton_build: 19 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 10. test_release_gate.py
+       退出码=0  耗时=0.5s
+------ 完整输出 ------
+  [PASS] 前置: 当前存在 108 个 placeholder (发布闸门应拦截)
+  [PASS] --release 在有 placeholder 时退出非零 (实际 1)
+  [PASS] 失败原因明确指向 placeholder 闸门
+  [PASS] 未生成/未改动正式 ZIP (前 None == 后 None)
+  [PASS] 未错误宣布正式发布成功
+  [PASS] 同一状态下 --skeleton 成功 (实际 0)
+  [PASS] 骨架构建报告正常
+
+== test_release_gate: 7 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 11. test_release_zip_idempotence.py
+       退出码=0  耗时=0.6s
+------ 完整输出 ------
+  [PASS] 第 1 轮 --skeleton 退出码 0 (实际 0)
+    round1: 当前版.html=a8f1821295dd | 开发测试版.ht=dac373a5f2c4 | 发布候选版.ht=77a0189513c1 | 骨架预览版.zi=ecaff57695ee
+  [PASS] 第 2 轮 --skeleton 退出码 0 (实际 0)
+    round2: 当前版.html=a8f1821295dd | 开发测试版.ht=dac373a5f2c4 | 发布候选版.ht=77a0189513c1 | 骨架预览版.zi=ecaff57695ee
+  [PASS] 两轮哈希一致: Agent新手村_当前版.html (a8f1821295dd4f76...)
+  [PASS] 两轮哈希一致: Agent新手村_开发测试版.html (dac373a5f2c4fd4b...)
+  [PASS] 两轮哈希一致: Agent新手村_v1.0_发布候选版.html (77a0189513c12835...)
+  [PASS] 两轮哈希一致: Agent新手村_v1.0_骨架预览版.zip (ecaff57695eeca3b...)
+
+== test_release_zip_idempotence: 6 pass / 0 fail — ALL PASS ==
+两轮构建SHA256记录:
+  Agent新手村_当前版.html: a8f1821295dd4f763157d3764e494a9b0d9d32cb2fc483390bc3ff551a2a797d
+  Agent新手村_开发测试版.html: dac373a5f2c4fd4ba4751f7fb84a490a4112ceeb089fb8ff0b57864b1e31620c
+  Agent新手村_v1.0_发布候选版.html: 77a0189513c12835bb82f2c8ffcb2eac28cac370c7024ec551122c070a140073
+  Agent新手村_v1.0_骨架预览版.zip: ecaff57695eeca3bfce4fe09ce4471206c3e21544973ff421ba4852085608797
+----------------------
+
+── Node 测试 ──
+[PASS] 12. test_save_migration.js
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+PASS: 空存档 returns null/undefined
+PASS: 完全空存档 {}
+PASS: 旧schema (schemaVersion:1)
+PASS: 缺learnerProfile
+PASS: role=guardian强制转learner
+PASS: 非法learningTrack
+PASS: XP为字符串
+PASS: 重复achievements
+PASS: 未知关卡ID
+PASS: 损坏JSON 不崩溃
+PASS: SCHEMA_VERSION=3
+PASS: 迁移幂等
+PASS: 不凭空增加XP
+PASS: 不凭空完成关卡
+
+=== Result: 14 PASS / 0 FAIL ===
+----------------------
+[PASS] 13. test_unlock_chain.js
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+PASS: State/Game 有初始化逻辑
+PASS: WORLD_TRIALS_ENABLED=false
+Core levels in order: ai_camp_1 → ai_camp_2 → ai_camp_3 → ai_camp_4 → ai_camp_5 → ai_camp_6 → ai_camp_7 → ai_camp_8 → ai_camp_9 → ai_camp_10 → ai_camp_11 → w1_1 → w1_2 → w1_3 → w1_4 → w1_5 → w1_6 → w1_7 → w1_8 → w2_1 → w2_2 → w2_3 → w2_4 → w2_5 → w2_6 → w3_1 → w3_2 → w3_3 → w3_4 → w3_5 → w3_6 → w3_7 → w3_8 → w3_9 → w3_10 → w3_11 → w3_12 → w3_13 → w4_1 → w4_2 → w4_3 → w4_4 → w4_5 → w4_6 → w4_7 → w4_8 → w5_1 → w5_2 → w5_3 → w5_4 → w5_5 → w5_6 → w5_7 → w5_8 → w6_1 → w6_2 → w6_3 → w6_4 → w6_5 → w6_6 → w6_7 → w6_8 → w6_9 → w7_1 → w7_2 → w7_3 → w7_4 → w7_5 → w7_6 → w7_7
+PASS: 初始首关: ai_camp_1
+PASS: Boss ai_camp_11 存在且标记为boss
+PASS: Boss w1_8 存在且标记为boss
+PASS: Boss w2_6 存在且标记为boss
+PASS: Boss w3_13 存在且标记为boss
+PASS: Boss w4_8 存在且标记为boss
+PASS: Boss w5_8 存在且标记为boss
+PASS: Boss w6_9 存在且标记为boss
+PASS: Boss w7_7 存在且标记为boss
+PASS: World ai_camp: 11 个core关
+PASS: World ai_camp: 首关 ai_camp_1 存在
+PASS: World w1: 8 个core关
+PASS: World w1: 首关 w1_1 存在
+PASS: World w2: 6 个core关
+PASS: World w2: 首关 w2_1 存在
+PASS: World w3: 13 个core关
+PASS: World w3: 首关 w3_1 存在
+PASS: World w4: 8 个core关
+PASS: World w4: 首关 w4_1 存在
+PASS: World w5: 8 个core关
+PASS: World w5: 首关 w5_1 存在
+PASS: World w6: 9 个core关
+PASS: World w6: 首关 w6_1 存在
+PASS: World w7: 7 个core关
+PASS: World w7: 首关 w7_1 存在
+PASS: w7_7 是最终Boss
+PASS: 74关总量
+PASS: lessonCycle 仅 2 关 (未批量扩展)
+
+=== Result: 30 PASS / 0 FAIL ===
+----------------------
+[PASS] 14. test_c07_c08.js
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+PASS: C07 存在
+PASS: C07 标题: 看看周围
+PASS: C07 有 lessonCycle
+PASS: C07 探针不扣星 (lessonCycle只是教学)
+PASS: C08 存在
+PASS: C08 标题: 去别的地方
+PASS: C08 有 lessonCycle
+PASS: resetLevelScroll 存在
+PASS: lcProbe 存在
+PASS: lcReinforce 存在
+PASS: _completing 防重复标记存在
+PASS: Cert.goNext 存在
+PASS: Cert.backMap 存在
+PASS: Cert.show 存在
+PASS: .opt.selected CSS 存在
+PASS: lc-probe-opts class 存在
+PASS: lessonCycle 仅 w1_2 + w1_3
+
+=== Result: 17 PASS / 0 FAIL ===
+----------------------
+[PASS] 15. test_w6_gate.js
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+PASS: Sim 对象存在
+PASS: Sim.commitConfig 存在
+PASS: Sim.invalidateCurrentConfig 存在
+PASS: Sim.isCurrentRevisionPassed 存在
+PASS: Sim.editConfig 存在
+PASS: w6_9 存在
+PASS: w6_9 是boss
+PASS: Sim.saveDraft 包含 finalPassedAt
+PASS: Sim._blank 包含 finalPassedAt
+PASS: Sim.editConfig() 引用数: 2 (应为2: 1定义+1UI)
+PASS: builderCheck 无 Sim.editConfig 注入
+PASS: w6_9 包含 builder flow
+PASS: w6_9 包含 simulation flow
+
+=== Result: 13 PASS / 0 FAIL ===
+----------------------
+[PASS] 16. test_w7_gate.js
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+PASS: WfSim 对象存在
+PASS: WfSim.commitConfig 存在
+PASS: WfSim.invalidateCurrentConfig 存在
+PASS: WfSim.isCurrentRevisionPassed 存在
+PASS: WfSim.renderPanel 存在
+PASS: w7_7 存在
+PASS: w7_7 是boss
+PASS: WfSim.saveDraft 包含 finalPassedAt
+PASS: WfSim._blank 包含 finalPassedAt
+PASS: w7_7 包含 sequence flow
+PASS: w7_7 包含 builder flow
+PASS: w7_7 包含 simulation flow
+PASS: w7_7 是最终Boss（第8世界最后一关）
+PASS: WfSim.renderPanel setTimeout 保留
+
+=== Result: 14 PASS / 0 FAIL ===
+----------------------
+[PASS] 17. test_runtime_assets.js
+       退出码=0  耗时=11.3s
+------ 完整输出 ------
+  [PASS] LevelData 共 74 关 (实际 74)
+  [PASS] 74 关全部渲染成功 (失败 0: 无)
+  [PASS] required 资源 170 项全部自然宽高>0 (失败: 无)
+  [PASS] 入村插画 K01 浏览器加载成功
+  [PASS] 入村插画 K02 浏览器加载成功
+  [PASS] 入村插画 K03 浏览器加载成功
+  [PASS] Boss 备用标签 w3_13 → D04 (undefined残留: false)
+  [PASS] Boss 备用标签 w4_8 → D05 (undefined残留: false)
+  [PASS] Boss 备用标签 w5_8 → D06 (undefined残留: false)
+  [PASS] Boss 备用标签 w6_9 → D07 (undefined残留: false)
+  [PASS] Boss 备用标签 w7_7 → D08 (undefined残留: false)
+  [PASS] 页面无 D0undefined
+  [PASS] pageerror = 0 (实际 0: 无)
+  [PASS] requestfailed = 0 (实际 0: 无)
+  [PASS] 发布候选版 TEST_MODE=false (false)
+  [PASS] WORLD_TRIALS_ENABLED=false (false)
+  [PASS] 初始仅 ai_camp_1 解锁 (实际 ["ai_camp_1"])
+  [PASS] 发布候选版 pageerror = 0 (0)
+  [PASS] 发布候选版 requestfailed = 0 (0)
+
+== test_runtime_assets: 19 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 18. test_onboarding.js
+       退出码=0  耗时=9.6s
+------ 完整输出 ------
+  [PASS] 新用户进入 mode 步 (mode)
+  [PASS] 青少卡带 ob-card-disabled 禁用样式
+  [PASS] 青少卡显示「即将开放」
+  [PASS] 点击青少卡后仍停留 mode 步 (mode)
+  [PASS] pickMode('youth') 被守卫 (step=mode, mode=standard)
+  [PASS] 标准模式点击进入 basis 步 (basis)
+  [PASS] 答完 8 题进入 result 步 (result)
+  [PASS] 低分推荐 beginner (beginner)
+  [PASS] 五维能力条渲染 5 条 (5)
+  [PASS] beginner 确认按钮存在
+  [PASS] foundation 按钮禁用, 文案含「世界试炼」与「开发中」或「暂不可用」(🚧 有基础挑战线（世界试炼功能开发中，暂不可用）)
+  [PASS] 结果页无 foundation 确认入口
+  [PASS] confirmTrack('foundation') 被守卫→beginner (beginner)
+  [PASS] onboarding 正常完成
+  [PASS] ageMode 未写入 youth (standard)
+  [PASS] 五维分数已记录进档案
+  [PASS] 高分推荐 foundation (foundation)
+  [PASS] 高分结果页显示「世界试炼开发中」说明
+  [PASS] 确认入口全部只指向 beginner (confirmTrack('beginner'))
+  [PASS] 高分用户最终进入 beginner (beginner)
+  [PASS] 推荐结果 foundation 仍如实记录 (foundation)
+  [PASS] 老用户进入 gate 升级步 (gate)
+  [PASS] gate 步渲染 K01 插画
+  [PASS] 旧档 XP/星星保留 (xp=120, stars=9)
+  [PASS] 旧档通关记录保留
+  [PASS] currentLevel 被 _validateCurrentLevel 校正到合法前沿 (ai_camp_2)
+  [PASS] 老用户 keepProgress → beginner (beginner)
+  [PASS] schemaVersion 迁移到 3 (3)
+  [PASS] TrackPanel 显示「世界试炼开发中」
+  [PASS] TrackPanel foundation 方向按钮禁用
+  [PASS] TrackPanel 无可点击的 foundation 切换入口
+  [PASS] switchTrack() 被守卫, 仍为 beginner (beginner)
+  [PASS] 旧 foundation 档案载入不被改写 (foundation)
+  [PASS] foundation 旧档进度保留 (xp=120)
+  [PASS] foundation 用户可切回零基础成长线 (按钮可用)
+  [PASS] 全程 pageerror = 0 (0)
+
+== test_onboarding: 36 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 19. test_w6_e2e.js
+       退出码=0  耗时=3.6s
+------ 完整输出 ------
+  [PASS] 页面加载无 JS 错误 (0 errors)
+  [PASS] 存档注入成功
+  [PASS] 当前关卡为 w6_9: w6_9
+  [PASS] Sim 对象存在
+  [PASS] 配置状态: submitted
+  [PASS] 场景 normal 通过
+  [PASS] 场景 missing-info 通过
+  [PASS] 场景 high-risk 通过
+  [PASS] interactionPassed: agent_builder=true
+  [PASS] interactionPassed: scenario_normal=true
+  [PASS] interactionPassed: scenario_missing_info=true
+  [PASS] interactionPassed: scenario_high_risk=true
+  [PASS] W6 草稿已持久化
+  [PASS] 草稿 configStatus=submitted
+  [PASS] 全程无 JS 异常 (0 errors, [])
+
+== W6 E2E: 15 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 20. test_w7_e2e.js
+       退出码=0  耗时=5.2s
+------ 完整输出 ------
+  [PASS] W7 存档注入成功
+  [PASS] 当前关卡为 w7_7: w7_7
+  [PASS] WfSim 对象存在
+  [PASS] interactionPassed: workflow_sequence=true
+  [PASS] W7 配置状态: submitted
+  [PASS] interactionPassed: workflow_builder=true
+  [PASS] 场景 normal 通过
+  [PASS] 场景 high-amount 通过
+  [PASS] 场景 tool-fail 通过
+  [PASS] interactionPassed: workflow_sequence=true (got: true)
+  [PASS] interactionPassed: workflow_builder=true (got: true)
+  [PASS] interactionPassed: scenario_normal=true (got: true)
+  [PASS] interactionPassed: scenario_high_amount=true (got: true)
+  [PASS] interactionPassed: scenario_tool_fail=true (got: true)
+  [PASS] finalPassedAt 已设置: 1797086750551
+  [PASS] W7 草稿已持久化
+  [PASS] W7 草稿 configStatus=submitted
+  [PASS] 刷新后 w7_7 仍解锁
+  [PASS] 全程无 JS 异常 (0 errors)
+
+== W7 E2E: 19 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round2 新增测试 (R1.2 骨架扩展) ──
+[PASS] 21. test_level_experience_registry.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] 课程数据哈希不变 (round2-dev=56860b8325375125… 目标=56860b8325375125…)
+  [PASS] 课程仍为 74 关 (74)
+  [PASS] core 仍为 70 (70)
+  [PASS] LevelExperienceRegistry 为对象且已暴露到 window
+  [PASS] 注册表恰含 7 个代表关卡 (ai_camp_1,w1_1,w3_13,w4_4,w4_7,w6_9,w7_7)
+  [PASS] LevelData 未被注册表改动, 仍 74 关 (74)
+  [PASS] ai_camp_1 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w1_1 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w3_13 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w4_4 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w4_7 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w6_9 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] w7_7 含完整体验元数据(templateType/taskBrief/completionCriteria/capabilitySummary/nextReason)
+  [PASS] ai_camp_1 / w1_1 → normal 层
+  [PASS] w3_13 / w4_4 / w4_7 → capability 层
+  [PASS] w6_9 → boss 层（综合任务 Boss 验收）
+  [PASS] w7_7 → world 层
+  [PASS] w3_13 含 阅读顺序/变量变化/分支循环/最终输出
+  [PASS] w4_4 含 程序在哪运行/环境包含什么/为何环境不同
+  [PASS] w4_7 含 看到的错误/可能原因/排查顺序/修复动作/修复后验证
+  [PASS] w6_9 / w7_7 keepGate + gateNote 保留
+  [PASS] w7_7 含 worldName/capabilityList/realTask/nextPurpose（world 层）
+  [PASS] pageerror = 0 (0)
+
+== test_level_experience_registry: 23 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 22. test_completion_tiers.js
+       退出码=0  耗时=1.7s
+------ 完整输出 ------
+  [PASS] Completion 已暴露到 window
+  [PASS] 四级完成反馈齐全 (normal/capability/boss/world)
+  [PASS] tier=normal 弹窗激活
+  [PASS] tier=normal 标题正确 (这一关完成了)
+  [PASS] tier=normal 图标正确 (🎉)
+  [PASS] tier=normal 继续按钮文案 (继续学习)
+  [PASS] tier=normal 按钮数符合(allowClose→2) (实际 1)
+  [PASS] tier=normal 无「返回地图」按钮
+  [PASS] tier=capability 弹窗激活
+  [PASS] tier=capability 标题正确 (关键能力 get！)
+  [PASS] tier=capability 图标正确 (🚀)
+  [PASS] tier=capability 继续按钮文案 (下一关)
+  [PASS] tier=capability 按钮数符合(allowClose→2) (实际 1)
+  [PASS] tier=capability 无「返回地图」按钮
+  [PASS] tier=boss 弹窗激活
+  [PASS] tier=boss 标题正确 (Boss 通关)
+  [PASS] tier=boss 图标正确 (🏆)
+  [PASS] tier=boss 继续按钮文案 (进入下一世界)
+  [PASS] tier=boss 按钮数符合(allowClose→2) (实际 2)
+  [PASS] tier=boss 含「返回地图」按钮 (返回地图)
+  [PASS] tier=world 弹窗激活
+  [PASS] tier=world 标题正确 (世界通关！)
+  [PASS] tier=world 图标正确 (🌟)
+  [PASS] tier=world 继续按钮文案 (继续学习)
+  [PASS] tier=world 按钮数符合(allowClose→2) (实际 2)
+  [PASS] tier=world 含「返回地图」按钮 (返回地图)
+  [PASS] 每次 show+click 仅触发一次 onContinue (实际 1)
+  [PASS] Completion 含 _submitted 防重复提交守卫
+  [PASS] boss 弹窗单元级存在「返回地图」按钮
+  [PASS] 「返回地图」onBack 首次点击触发 1 次 (1)
+  [PASS] 「返回地图」再次点击被单次执行守卫拦截 (1)
+  [PASS] 「返回地图」点击后弹窗关闭
+  [PASS] hide() 后弹窗非激活
+
+== test_completion_tiers: 33 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 23. test_asset_fallback.js
+       退出码=0  耗时=1.8s
+------ 完整输出 ------
+  [PASS] AssetRegistry 已暴露到 window
+  [PASS] AssetRegistry 含 9 个素材分类桶
+  [PASS] AssetRegistry 含 get/exists/fallback/render 方法
+  [PASS] 已注册素材 get 返回 ok+src (splash/J01)
+  [PASS] 已注册素材 render 返回 <img> 标签
+  [PASS] 未注册素材 exists=false
+  [PASS] fallback 含素材 id 与分类用途文案
+  [PASS] fallback 无 undefined、无 <img>(不会破图)
+  [PASS] render(未注册) 返回占位(无破图、含 id 与用途)
+  [PASS] 已注册素材真实加载 naturalWidth>0 (1x1)
+  [PASS] peipei 子类型素材真实加载 naturalWidth>0 (1)
+  [PASS] kuro 子类型素材真实加载 naturalWidth>0 (1)
+  [PASS] 所有已注册素材路径均带 assets/ 前缀
+  [PASS] 角色 id 以「子类型:文件名」避免培培/小黑重名覆盖 (peipei:A07, kuro:H01, peipei:R2FIX, kuro:R2FIX)
+  [PASS] 资源加载 requestfailed = 0 (0)
+  [PASS] 素材测试全程 pageerror = 0 (0)
+
+== test_asset_fallback: 16 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 24. test_round2_representative_levels.js
+       退出码=0  耗时=8.9s
+------ 完整输出 ------
+  [PASS] ai_camp_1 在 LevelData 中(未被 Round2 改动)
+  [PASS] ai_camp_1 在 LevelExperienceRegistry 中
+  [PASS] ai_camp_1 渲染后注入体验面板 #r2-lev-exp
+  [PASS] ai_camp_1 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w1_1 在 LevelData 中(未被 Round2 改动)
+  [PASS] w1_1 在 LevelExperienceRegistry 中
+  [PASS] w1_1 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w1_1 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w3_13 在 LevelData 中(未被 Round2 改动)
+  [PASS] w3_13 在 LevelExperienceRegistry 中
+  [PASS] w3_13 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w3_13 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w3_13 专属高亮模块已呈现
+  [PASS] w4_4 在 LevelData 中(未被 Round2 改动)
+  [PASS] w4_4 在 LevelExperienceRegistry 中
+  [PASS] w4_4 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w4_4 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w4_4 专属高亮模块已呈现
+  [PASS] w4_7 在 LevelData 中(未被 Round2 改动)
+  [PASS] w4_7 在 LevelExperienceRegistry 中
+  [PASS] w4_7 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w4_7 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w4_7 专属高亮模块已呈现
+  [PASS] w6_9 在 LevelData 中(未被 Round2 改动)
+  [PASS] w6_9 在 LevelExperienceRegistry 中
+  [PASS] w6_9 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w6_9 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] w7_7 在 LevelData 中(未被 Round2 改动)
+  [PASS] w7_7 在 LevelExperienceRegistry 中
+  [PASS] w7_7 渲染后注入体验面板 #r2-lev-exp
+  [PASS] w7_7 面板含 当前任务/为什么要做/完成标准/小黑提示/当前操作区
+  [PASS] ai_camp_1 done() 触发统一完成弹窗
+  [PASS] ai_camp_1 完成弹窗 tier=normal (normal)
+  [PASS] ai_camp_1 完成弹窗标题正确 (这一关完成了)
+  [PASS] w6_9 未通过验收时 done() 不弹出完成弹窗(门禁保留)
+  [PASS] w7_7 未通过验收时 done() 不弹出完成弹窗(门禁保留)
+  [PASS] 原始 w6_9 / w7_7 门禁代码未被 Round2 改动
+  [PASS] w6_9 / w7_7 keepGate 标记保留
+  [PASS] w6_9 合法通过门禁后完成弹窗 tier=boss (boss)
+  [PASS] w6_9 boss 弹窗含 本世界综合任务结果/已验证能力/世界认证/下一世界预告
+  [PASS] w6_9 boss 弹窗含「返回地图」按钮
+  [PASS] w7_7 合法通过门禁后完成弹窗 tier=world (world)
+  [PASS] w7_7 world 弹窗含 世界认证/本世界能力清单/可独立完成的真实任务/下一世界学习目的
+  [PASS] w7_7 world 弹窗含「返回地图」按钮
+  [PASS] 渲染 7 代表关 pageerror = 0 (0)
+  [PASS] 渲染 7 代表关 requestfailed = 0 (0)
+
+== test_round2_representative_levels: 46 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round2-R1 精准修复测试 ──
+[PASS] 25. test_completion_navigation.js
+       退出码=0  耗时=14.3s
+------ 完整输出 ------
+  [PASS] ai_camp_1 弹窗 tier=normal (normal)
+  [PASS] normal 弹窗只有 1 个按钮、无「返回地图」(按钮数=1, 有返回=false)
+  [PASS] ai_camp_1 下一关应为 ai_camp_2 (引擎计算=ai_camp_2)
+  [PASS] 点击「继续学习」后 Level.current === ai_camp_2 (实际=ai_camp_2)
+  [PASS] 点击「继续学习」后: 关卡页 level-page 处于 active(真实 Game.startLevel)
+  [PASS] 正常导航后 Completion._lastError === null (false)
+  [PASS] 「继续学习」单次执行: 二次点击后 Level.current 不变 (ai_camp_2)
+  [PASS] Game.switch('level-page') 至少被真实调用 1 次 (2)
+  [PASS] w3_13 弹窗 tier=capability (capability)
+  [PASS] capability 弹窗只有 1 个按钮、无「返回地图」(按钮数=1, 有返回=false)
+  [PASS] 点击「下一关」后 Level.current === w4_1 (实际=w4_1)
+  [PASS] 点击「下一关」后 Level.current 已变化 (原=w3_13, 现=w4_1)
+  [PASS] 点击「下一关」后: 关卡内容已重新渲染(下一关内容)
+  [PASS] 点击「下一关」后: 关卡页 level-page 处于 active
+  [PASS] 正常导航后 Completion._lastError === null (false)
+  [PASS] Game.switch('level-page') 真实调用 (4)
+  [PASS] w6_9 合法通过门禁后弹窗 tier=boss (boss)
+  [PASS] boss 弹窗含「返回地图」按钮(按钮数=2, 有返回=true)
+  [PASS] 点击「进入下一世界」后 Level.current === w7_1 (实际=w7_1)
+  [PASS] 点击「进入下一世界」后: 关卡页 level-page 处于 active
+  [PASS] Boss 导航后 Completion._lastError === null (false)
+  [PASS] 「进入下一世界」单次执行: 二次点击后 Level.current 不变 (w7_1)
+  [PASS] Game.switch('level-page') 真实调用 (6)
+  [PASS] Boss 点击前对照: 关卡页 active、地图页 inactive
+  [PASS] 点击「返回地图」后: 地图页 map-page 变为 active(真实 Game.backToMap)
+  [PASS] 点击「返回地图」后: 关卡页 level-page 不再 active
+  [PASS] 「返回地图」单次执行: 二次点击后地图页仍 active(未重复触发)
+  [PASS] Boss 返回地图后 Completion._lastError === null (false)
+  [PASS] Game.switch('map-page') 真实调用 (4)
+  [PASS] w7_7 合法通过门禁后弹窗 tier=world (world)
+  [PASS] world 弹窗含「返回地图」按钮(按钮数=2, 有返回=true)
+  [PASS] world 点击「继续学习」后: 地图页 map-page 变为 active(真实 Game.backToMap)
+  [PASS] world 点击「继续学习」后: 关卡页 level-page 不再 active
+  [PASS] world 导航后 Completion._lastError === null (false)
+  [PASS] Game.switch('map-page') 真实调用 (5)
+  [PASS] world 点击「返回地图」后: 地图页 map-page 变为 active
+  [PASS] world 点击「返回地图」后: 关卡页 level-page 不再 active
+  [PASS] world 返回地图后 Completion._lastError === null (false)
+  [PASS] Game.switch('map-page') 真实调用 (6)
+  [PASS] 导航全程 pageerror = 0 (0)
+
+== test_completion_navigation: 40 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 26. test_round2_metadata_consistency.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] Registry 7 个 Level ID 均存在于 LevelData (缺失: 无)
+  [PASS] ai_camp_1 在 Registry 中
+  [PASS] ai_camp_1 不宣称跳到黑窗口村(下一关仍在启蒙营) — nextReason="下一关继续认识不同 AI 和大模型，逐步打牢 AI 基础认知。"
+  [PASS] w1_1 在 Registry 中
+  [PASS] w1_1 不宣称跳到代码森林(下一关仍在终端村) — nextReason="下一关继续练习查看当前目录和文件内容，把终端基本动作练熟。"
+  [PASS] w7_7 worldName === '工作流工场' (实际="工作流工场")
+  [PASS] Registry 引用的世界名与 WORLDS 一致 (异常: 无)
+  [PASS] 七个代表关卡均含 capabilitySummary (缺: 无)
+  [PASS] 元数据校验全程 pageerror = 0 (0)
+
+== test_round2_metadata_consistency: 9 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round2-R2 阻断缺陷修复测试 ──
+[PASS] 27. test_asset_registry_broken.js
+       退出码=0  耗时=3.0s
+------ 完整输出 ------
+  [PASS] render(已注册损坏素材) 输出 host span + <img>
+  [PASS] 损坏素材 src 带 assets/ 前缀 (assets/_r2tmp/broken.png)
+  [PASS] onerror 后 <img> 被移除(被 fallback 替换, 不再静默破图)
+  [PASS] 加载失败后出现统一 fallback 占位
+  [PASS] fallback 含素材 ID (data-id=BROKEN)
+  [PASS] fallback 含素材分类用途 (data-type=splash)
+  [PASS] fallback 文案含素材 ID (BROKEN)
+  [PASS] fallback 文案无 undefined
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 资源加载 requestfailed = 0 (0)
+
+== test_asset_registry_broken: 10 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round3 派生构建(前置) ──
+[PASS] 28. Round3 生成夹具 (generate_fixture_assets.py)
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+generated 10 fixture PNGs into /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation/tests/fixtures/assets
+----------------------
+[PASS] 29. Round3 派生构建 (apply_round3.py → round3-dev.html)
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+wrote /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation/Agent新手村_R1.2-round3-dev.html ( 452837 chars )
+round2_r2_input_sha256 = 66eefd65e7908efbf4c42805e94550b143aebe0aa3c91da4b845270a50491ac6
+round3_output_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014
+injection_position     = 420375
+fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e
+----------------------
+
+── Round3 新增 Python 测试 ──
+[PASS] 30. test_round3_reproducible_build.py
+       退出码=0  耗时=0.2s
+------ 完整输出 ------
+[PASS] generate_fixture_assets.py 退出码0
+[PASS] apply_round3.py 两次均退出码0
+[PASS] 两次构建 SHA256 一致 (ec4f199f98d10b26)
+[PASS] 重跑后构建 SHA256 仍一致
+----------------------
+[PASS] 31. check_course_invariants.py
+       退出码=0  耗时=0.1s
+------ 完整输出 ------
+[PASS] course_hash == 基线 56860b8325375125
+[PASS] levels == 74 (got 74)
+[PASS] core == 70 (got 70)
+[PASS] optional == 4 (got 4)
+[PASS] worlds == 8 (got 8)
+COURSE_HASH=56860b8325375125f0950398fe512ab8fa9795e7087e30fe6bbf5a8f68965895
+----------------------
+
+── Round3 新增 Node 测试 ──
+[PASS] 32. test_round3_interaction_progress.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] window.InteractionProgress 全局对象存在
+  [PASS] init 后: total=3, current=0, completed=0, submitAllowed=false ({"total":3,"current":0,"completed":0,"submit":false})
+  [PASS] complete(s1) 后: current=1, completed=1, submitAllowed 仍 false ({"current":1,"completed":1,"submit":false})
+  [PASS] complete 全部 后: current=3, completed=3, submitAllowed=true ({"current":3,"completed":3,"submit":true})
+  [PASS] fail 写入 failReason (演示失败原因)
+  [PASS] fail 不改动已完成步骤, submitAllowed 保持 true (true)
+  [PASS] reset 后 getState 返回 null (null)
+  [PASS] ai_camp_11 渲染后注入 #r3-iprog 交互进度面板
+  [PASS] ai_camp_11 初始状态: total=4(交互步骤数), current=0, completed=0 ({"hasPanel":true,"panelText":"📊 交互进度当前步骤：1 / 4已完成 / 总步骤：0 / 4▶ 复述 AI 的本质○ 举一个 AI 会胡说八道的例子○ 说明何时必须自己核实○ 复述核心自我保护原则当前门禁：无)
+  [PASS] 面板含「交互进度」标题
+  [PASS] 面板初始显示「已完成 / 总步骤：0 / 4」
+  [PASS] 面板初始显示「是否允许提交：否」
+  [PASS] ai_camp_11 完成全部交互步骤后: completed=4, submitAllowed=true ({"hasPanel":true,"panelText":"📊 交互进度当前步骤：1 / 4已完成 / 总步骤：0 / 4▶ 复述 AI 的本质○ 举一个 AI 会胡说八道的例子○ 说明何时必须自己核实○ 复述核心自我保护原则当前门禁：无门禁（普通关卡）：不适用未完成原因：无是否允许提交：否","st0_total":4,"st0_current":0,"st0_completed":0,"st1_total":4,"st1_completed":4,"st1_submit":true})
+  [PASS] InteractionProgress 状态未写入 LevelData(无 _ipState / interactionProgress 字段)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_interaction_progress: 16 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 33. test_round3_error_feedback.js
+       退出码=0  耗时=1.8s
+------ 完整输出 ------
+  [PASS] window.ErrorFeedback 全局对象存在
+  [PASS] ai_camp_11 含 >=3 级错误提示 (3 级)
+  [PASS] 第 1 次尝试 attemptCount=1 (1)
+  [PASS] 第 1 次尝试 canRetry=true (true)
+  [PASS] 第 1 次尝试 未展示完整步骤 (_shownFullSteps=false) (false)
+  [PASS] 第 1 次尝试 提示为方向级(认知复述不完整)
+  [PASS] 第 1 次尝试 面板含方向级「哪里不对」文案
+  [PASS] 第 1 次尝试 面板标注「第 1 次尝试」(1)
+  [PASS] 第 1 次尝试 面板不泄露正确答案(completionCriteria)
+  [PASS] 第 2 次尝试 attemptCount=2 (2)
+  [PASS] 第 2 次尝试 canRetry=true (true)
+  [PASS] 第 2 次尝试 未展示完整步骤 (_shownFullSteps=false) (false)
+  [PASS] 第 2 次尝试 提示更具体(认知复述不完整)
+  [PASS] 第 2 次尝试 面板含更具体「哪里不对」文案
+  [PASS] 第 2 次尝试 面板不泄露正确答案
+  [PASS] 第 3 次尝试 attemptCount=3 (3)
+  [PASS] 第 3 次尝试 canRetry=false (false)
+  [PASS] 第 3 次尝试 展示完整步骤 (_shownFullSteps=true) (true)
+  [PASS] 第 3 次尝试 提示为完整步骤级(认知复述不完整)
+  [PASS] 第 3 次尝试 面板含完整步骤文案
+  [PASS] 第 3 次尝试 面板仍不泄露正确答案
+  [PASS] 第 3 次尝试 面板提示「已给出完整步骤，请按步骤检查」
+  [PASS] clear 后 getState 返回 null (null)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_error_feedback: 25 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 34. test_round3_key_levels.js
+       退出码=0  耗时=2.8s
+------ 完整输出 ------
+  [PASS] window.Round3Levels == 9 关清单 (["ai_camp_11","w1_8","w2_6","w3_6","w3_13","w4_7","w5_8","w6_9","w7_7"])
+  [PASS] ai_camp_11 已写入 LevelExperienceRegistry
+  [PASS] ai_camp_11 completionTier = normal (实际 normal)
+  [PASS] ai_camp_11 interactionSteps >= 3 (4)
+  [PASS] ai_camp_11 errorHints >= 3 (3)
+  [PASS] w1_8 已写入 LevelExperienceRegistry
+  [PASS] w1_8 completionTier = boss (实际 boss)
+  [PASS] w1_8 interactionSteps >= 3 (3)
+  [PASS] w1_8 errorHints >= 3 (3)
+  [PASS] w2_6 已写入 LevelExperienceRegistry
+  [PASS] w2_6 completionTier = boss (实际 boss)
+  [PASS] w2_6 interactionSteps >= 3 (3)
+  [PASS] w2_6 errorHints >= 3 (3)
+  [PASS] w3_6 已写入 LevelExperienceRegistry
+  [PASS] w3_6 completionTier = capability (实际 capability)
+  [PASS] w3_6 interactionSteps >= 3 (3)
+  [PASS] w3_6 errorHints >= 3 (3)
+  [PASS] w3_13 已写入 LevelExperienceRegistry
+  [PASS] w3_13 completionTier = capability (实际 capability)
+  [PASS] w3_13 interactionSteps >= 3 (4)
+  [PASS] w3_13 errorHints >= 3 (3)
+  [PASS] w4_7 已写入 LevelExperienceRegistry
+  [PASS] w4_7 completionTier = capability (实际 capability)
+  [PASS] w4_7 interactionSteps >= 3 (4)
+  [PASS] w4_7 errorHints >= 3 (3)
+  [PASS] w5_8 已写入 LevelExperienceRegistry
+  [PASS] w5_8 completionTier = boss (实际 boss)
+  [PASS] w5_8 interactionSteps >= 3 (3)
+  [PASS] w5_8 errorHints >= 3 (3)
+  [PASS] w6_9 已写入 LevelExperienceRegistry
+  [PASS] w6_9 completionTier = boss (实际 boss)
+  [PASS] w6_9 interactionSteps >= 3 (4)
+  [PASS] w6_9 errorHints >= 3 (3)
+  [PASS] w7_7 已写入 LevelExperienceRegistry
+  [PASS] w7_7 completionTier = world (实际 world)
+  [PASS] w7_7 interactionSteps >= 3 (5)
+  [PASS] w7_7 errorHints >= 3 (3)
+  [PASS] ai_camp_11 渲染后注入 #r3-iprog 面板
+  [PASS] ai_camp_11 面板步骤数 = interactionSteps.length (4/4)
+  [PASS] w1_8 渲染后注入 #r3-iprog 面板
+  [PASS] w1_8 面板步骤数 = interactionSteps.length (3/3)
+  [PASS] w2_6 渲染后注入 #r3-iprog 面板
+  [PASS] w2_6 面板步骤数 = interactionSteps.length (3/3)
+  [PASS] w3_6 渲染后注入 #r3-iprog 面板
+  [PASS] w3_6 面板步骤数 = interactionSteps.length (3/3)
+  [PASS] w3_13 渲染后注入 #r3-iprog 面板
+  [PASS] w3_13 面板步骤数 = interactionSteps.length (4/4)
+  [PASS] w4_7 渲染后注入 #r3-iprog 面板
+  [PASS] w4_7 面板步骤数 = interactionSteps.length (4/4)
+  [PASS] w5_8 渲染后注入 #r3-iprog 面板
+  [PASS] w5_8 面板步骤数 = interactionSteps.length (3/3)
+  [PASS] w6_9 渲染后注入 #r3-iprog 面板 (步骤数=4)
+  [PASS] w6_9 交互步骤数元数一致 (exp=4, state=4)
+  [PASS] w7_7 渲染后注入 #r3-iprog 面板 (步骤数=5)
+  [PASS] w7_7 交互步骤数元数一致 (exp=5, state=5)
+  [PASS] W6: Sim 引擎对象存在(可用于读取真实门禁)
+  [PASS] W6: 门禁标签正确含 'W6' (W6 · Agent 配置门禁)
+  [PASS] W6: 未提交时门禁 passed !== true(只读, 未伪造通过) (false)
+  [PASS] W6: 触发错误反馈后门禁状态不变(不绕过 gate) (false)
+  [PASS] W7: WfSim 引擎对象存在(可用于读取真实门禁)
+  [PASS] W7: 门禁标签正确含 'W7' (W7 · 工作流门禁)
+  [PASS] W7: 未提交时门禁 passed !== true(只读, 未伪造通过) (false)
+  [PASS] W7: 触发错误反馈后门禁状态不变(不绕过 gate) (false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_key_levels: 65 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 35. test_round3_live_progress.js
+       退出码=0  耗时=2.6s
+------ 完整输出 ------
+  [PASS] InteractionProgress 含 sync / updatePanel / ensure 方法
+  [PASS] 初始 DOM 显示「已完成 / 总步骤：0 / 4」
+  [PASS] 初始 DOM 显示「当前步骤：1 / 4」
+  [PASS] 初始 DOM 显示「是否允许提交：否」
+  [PASS] complete 第一步后 DOM 实时显示「已完成 / 总步骤：1 / 4」(无需重进关卡)
+  [PASS] complete 第一步后 DOM 实时显示「当前步骤：2 / 4」(推进到第 2 步)
+  [PASS] complete 第二步后 DOM 实时显示「已完成 / 总步骤：2 / 4」
+  [PASS] fail 后 DOM 实时显示真实失败原因
+  [PASS] fail 后 DOM「未完成原因」行含真实失败原因
+  [PASS] reset 后 #r3-iprog 面板被移除
+  [PASS] ensure 前 completedCount=2 (2)
+  [PASS] 重新渲染后 ensure 仍保留 completedCount=2 (不重置) (2)
+  [PASS] 重新渲染后面板仍显示 2/4
+  [PASS] W6 提交前已完成 2/4 (2)
+  [PASS] W6 门禁失败后提交, 已完成步骤仍为 2/4 (不重置) (2)
+  [PASS] W6 门禁未通过(passed !== true) (false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_live_progress: 18 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 36. test_round3_gate_fail_closed.js
+       退出码=0  耗时=2.5s
+------ 完整输出 ------
+  [PASS] window.Round3Diagnostics 全局对象存在
+  [PASS] 正常门禁读取: Round3Diagnostics.errors.length === 0 (0)
+  [PASS] 正常(未提交)门禁 passed=false (false)
+  [PASS] 正常门禁标签含 'W6' (W6 · Agent 配置门禁)
+  [PASS] fail-closed: 门禁读取异常时 passed=false (false)
+  [PASS] fail-closed: 门禁 status='error' (error)
+  [PASS] fail-closed: 标签不是"无门禁" (W6 · Agent 配置门禁)
+  [PASS] fail-closed: 错误被记录到 Round3Diagnostics (forced gate read error)
+  [PASS] fail-closed: 诊断 scope=readGate:w6_9 (readGate:w6_9)
+  [PASS] 无门禁 + 步骤全完成 → submitAllowed=true (true)
+  [PASS] 步骤全完成 + gate=false → submitAllowed=false (false)
+  [PASS] 步骤全完成 + gate=true → submitAllowed=true (true)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_gate_fail_closed: 14 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 37. test_round3_no_answer_leak.js
+       退出码=0  耗时=2.2s
+------ 完整输出 ------
+  [PASS] Round3 共 9 关 (9)
+  [PASS] ai_camp_11 定义了 protectedAnswerFragments (3 条)
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「AI 不真懂，只是预测」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「预测下一个词」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「不是理解」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「AI 不真懂，只是预测」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「预测下一个词」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「不是理解」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「AI 不真懂，只是预测」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「预测下一个词」
+  [PASS] ai_camp_11 第 1 次反馈不含保护片段「不是理解」
+  [PASS] w1_8 定义了 protectedAnswerFragments (3 条)
+  [PASS] w1_8 第 1 次反馈不含保护片段「先 pwd 确认当前目录」
+  [PASS] w1_8 第 1 次反馈不含保护片段「相对路径还是绝对路径」
+  [PASS] w1_8 第 1 次反馈不含保护片段「可复现的操作链路」
+  [PASS] w1_8 第 1 次反馈不含保护片段「先 pwd 确认当前目录」
+  [PASS] w1_8 第 1 次反馈不含保护片段「相对路径还是绝对路径」
+  [PASS] w1_8 第 1 次反馈不含保护片段「可复现的操作链路」
+  [PASS] w1_8 第 1 次反馈不含保护片段「先 pwd 确认当前目录」
+  [PASS] w1_8 第 1 次反馈不含保护片段「相对路径还是绝对路径」
+  [PASS] w1_8 第 1 次反馈不含保护片段「可复现的操作链路」
+  [PASS] w2_6 定义了 protectedAnswerFragments (3 条)
+  [PASS] w2_6 第 1 次反馈不含保护片段「相对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「绝对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「用 pwd 看起点」
+  [PASS] w2_6 第 1 次反馈不含保护片段「相对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「绝对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「用 pwd 看起点」
+  [PASS] w2_6 第 1 次反馈不含保护片段「相对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「绝对路径以 / 开头」
+  [PASS] w2_6 第 1 次反馈不含保护片段「用 pwd 看起点」
+  [PASS] w3_6 定义了 protectedAnswerFragments (3 条)
+  [PASS] w3_6 第 1 次反馈不含保护片段「每轮循环后每个变量」
+  [PASS] w3_6 第 1 次反馈不含保护片段「循环条件小于还是小于等于」
+  [PASS] w3_6 第 1 次反馈不含保护片段「最终 print 输出」
+  [PASS] w3_6 第 1 次反馈不含保护片段「每轮循环后每个变量」
+  [PASS] w3_6 第 1 次反馈不含保护片段「循环条件小于还是小于等于」
+  [PASS] w3_6 第 1 次反馈不含保护片段「最终 print 输出」
+  [PASS] w3_6 第 1 次反馈不含保护片段「每轮循环后每个变量」
+  [PASS] w3_6 第 1 次反馈不含保护片段「循环条件小于还是小于等于」
+  [PASS] w3_6 第 1 次反馈不含保护片段「最终 print 输出」
+  [PASS] w3_13 定义了 protectedAnswerFragments (3 条)
+  [PASS] w3_13 第 1 次反馈不含保护片段「从上到下一行一行读」
+  [PASS] w3_13 第 1 次反馈不含保护片段「每个变量在哪被赋值」
+  [PASS] w3_13 第 1 次反馈不含保护片段「if/for 走向」
+  [PASS] w3_13 第 1 次反馈不含保护片段「从上到下一行一行读」
+  [PASS] w3_13 第 1 次反馈不含保护片段「每个变量在哪被赋值」
+  [PASS] w3_13 第 1 次反馈不含保护片段「if/for 走向」
+  [PASS] w3_13 第 1 次反馈不含保护片段「从上到下一行一行读」
+  [PASS] w3_13 第 1 次反馈不含保护片段「每个变量在哪被赋值」
+  [PASS] w3_13 第 1 次反馈不含保护片段「if/for 走向」
+  [PASS] w4_7 定义了 protectedAnswerFragments (3 条)
+  [PASS] w4_7 第 1 次反馈不含保护片段「先完整看清报错」
+  [PASS] w4_7 第 1 次反馈不含保护片段「库版本 Python 版本」
+  [PASS] w4_7 第 1 次反馈不含保护片段「对比两边环境」
+  [PASS] w4_7 第 1 次反馈不含保护片段「先完整看清报错」
+  [PASS] w4_7 第 1 次反馈不含保护片段「库版本 Python 版本」
+  [PASS] w4_7 第 1 次反馈不含保护片段「对比两边环境」
+  [PASS] w4_7 第 1 次反馈不含保护片段「先完整看清报错」
+  [PASS] w4_7 第 1 次反馈不含保护片段「库版本 Python 版本」
+  [PASS] w4_7 第 1 次反馈不含保护片段「对比两边环境」
+  [PASS] w5_8 定义了 protectedAnswerFragments (3 条)
+  [PASS] w5_8 第 1 次反馈不含保护片段「依赖没装或路径不对」
+  [PASS] w5_8 第 1 次反馈不含保护片段「代码错还是环境错」
+  [PASS] w5_8 第 1 次反馈不含保护片段「再跑验证」
+  [PASS] w5_8 第 1 次反馈不含保护片段「依赖没装或路径不对」
+  [PASS] w5_8 第 1 次反馈不含保护片段「代码错还是环境错」
+  [PASS] w5_8 第 1 次反馈不含保护片段「再跑验证」
+  [PASS] w5_8 第 1 次反馈不含保护片段「依赖没装或路径不对」
+  [PASS] w5_8 第 1 次反馈不含保护片段「代码错还是环境错」
+  [PASS] w5_8 第 1 次反馈不含保护片段「再跑验证」
+  [PASS] w6_9 定义了 protectedAnswerFragments (3 条)
+  [PASS] w6_9 第 1 次反馈不含保护片段「三个场景同版本全过」
+  [PASS] w6_9 第 1 次反馈不含保护片段「finalPassedAt 写入」
+  [PASS] w6_9 第 1 次反馈不含保护片段「Sim 真实状态决定」
+  [PASS] w6_9 第 1 次反馈不含保护片段「三个场景同版本全过」
+  [PASS] w6_9 第 1 次反馈不含保护片段「finalPassedAt 写入」
+  [PASS] w6_9 第 1 次反馈不含保护片段「Sim 真实状态决定」
+  [PASS] w6_9 第 1 次反馈不含保护片段「三个场景同版本全过」
+  [PASS] w6_9 第 1 次反馈不含保护片段「finalPassedAt 写入」
+  [PASS] w6_9 第 1 次反馈不含保护片段「Sim 真实状态决定」
+  [PASS] w7_7 定义了 protectedAnswerFragments (3 条)
+  [PASS] w7_7 第 1 次反馈不含保护片段「workflow 三场景全过」
+  [PASS] w7_7 第 1 次反馈不含保护片段「interactionPassed 写入」
+  [PASS] w7_7 第 1 次反馈不含保护片段「WfSim 真实状态决定」
+  [PASS] w7_7 第 1 次反馈不含保护片段「workflow 三场景全过」
+  [PASS] w7_7 第 1 次反馈不含保护片段「interactionPassed 写入」
+  [PASS] w7_7 第 1 次反馈不含保护片段「WfSim 真实状态决定」
+  [PASS] w7_7 第 1 次反馈不含保护片段「workflow 三场景全过」
+  [PASS] w7_7 第 1 次反馈不含保护片段「interactionPassed 写入」
+  [PASS] w7_7 第 1 次反馈不含保护片段「WfSim 真实状态决定」
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_no_answer_leak: 93 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 38. test_round3_gate_missing_state.js
+       退出码=0  耗时=2.4s
+------ 完整输出 ------
+  [PASS] window.Round3Diagnostics 全局对象存在
+  [PASS] window.InteractionProgress 全局对象存在
+  [PASS] 情形#1 (w6_9/undefined): gate.passed === false (false)
+  [PASS] 情形#1 (w6_9/undefined): gate.status === 'error' (error)
+  [PASS] 情形#1 (w6_9/undefined): submitAllowed === false (false)
+  [PASS] 情形#1 (w6_9/undefined): 标签含 W6/W7 (W6 · Agent 配置门禁)
+  [PASS] 情形#1 (w6_9/undefined): 标签不含"无门禁" (W6 · Agent 配置门禁)
+  [PASS] 情形#1 (w6_9/undefined): Round3Diagnostics 记录 >=1 (5)
+  [PASS] 情形#1 (w6_9/undefined): 诊断 scope 以 readGate 开头
+  [PASS] 情形#2 (w6_9/null): gate.passed === false (false)
+  [PASS] 情形#2 (w6_9/null): gate.status === 'error' (error)
+  [PASS] 情形#2 (w6_9/null): submitAllowed === false (false)
+  [PASS] 情形#2 (w6_9/null): 标签含 W6/W7 (W6 · Agent 配置门禁)
+  [PASS] 情形#2 (w6_9/null): 标签不含"无门禁" (W6 · Agent 配置门禁)
+  [PASS] 情形#2 (w6_9/null): Round3Diagnostics 记录 >=1 (5)
+  [PASS] 情形#2 (w6_9/null): 诊断 scope 以 readGate 开头
+  [PASS] 情形#3 (w6_9/stateNull): gate.passed === false (false)
+  [PASS] 情形#3 (w6_9/stateNull): gate.status === 'error' (error)
+  [PASS] 情形#3 (w6_9/stateNull): submitAllowed === false (false)
+  [PASS] 情形#3 (w6_9/stateNull): 标签含 W6/W7 (W6 · Agent 配置门禁)
+  [PASS] 情形#3 (w6_9/stateNull): 标签不含"无门禁" (W6 · Agent 配置门禁)
+  [PASS] 情形#3 (w6_9/stateNull): Round3Diagnostics 记录 >=1 (5)
+  [PASS] 情形#3 (w6_9/stateNull): 诊断 scope 以 readGate 开头
+  [PASS] 情形#4 (w7_7/undefined): gate.passed === false (false)
+  [PASS] 情形#4 (w7_7/undefined): gate.status === 'error' (error)
+  [PASS] 情形#4 (w7_7/undefined): submitAllowed === false (false)
+  [PASS] 情形#4 (w7_7/undefined): 标签含 W6/W7 (W7 · 工作流门禁)
+  [PASS] 情形#4 (w7_7/undefined): 标签不含"无门禁" (W7 · 工作流门禁)
+  [PASS] 情形#4 (w7_7/undefined): Round3Diagnostics 记录 >=1 (6)
+  [PASS] 情形#4 (w7_7/undefined): 诊断 scope 以 readGate 开头
+  [PASS] 情形#5 (w7_7/null): gate.passed === false (false)
+  [PASS] 情形#5 (w7_7/null): gate.status === 'error' (error)
+  [PASS] 情形#5 (w7_7/null): submitAllowed === false (false)
+  [PASS] 情形#5 (w7_7/null): 标签含 W6/W7 (W7 · 工作流门禁)
+  [PASS] 情形#5 (w7_7/null): 标签不含"无门禁" (W7 · 工作流门禁)
+  [PASS] 情形#5 (w7_7/null): Round3Diagnostics 记录 >=1 (6)
+  [PASS] 情形#5 (w7_7/null): 诊断 scope 以 readGate 开头
+  [PASS] 情形#6 (w7_7/stateNull): gate.passed === false (false)
+  [PASS] 情形#6 (w7_7/stateNull): gate.status === 'error' (error)
+  [PASS] 情形#6 (w7_7/stateNull): submitAllowed === false (false)
+  [PASS] 情形#6 (w7_7/stateNull): 标签含 W6/W7 (W7 · 工作流门禁)
+  [PASS] 情形#6 (w7_7/stateNull): 标签不含"无门禁" (W7 · 工作流门禁)
+  [PASS] 情形#6 (w7_7/stateNull): Round3Diagnostics 记录 >=1 (6)
+  [PASS] 情形#6 (w7_7/stateNull): 诊断 scope 以 readGate 开头
+  [PASS] 还原后 W6 门禁标签正常 (W6 · Agent 配置门禁)
+  [PASS] 还原后正常读取不再记录诊断 (0)
+  [PASS] 真实Level.done #1 (w6_9/undefined): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #1 (w6_9/undefined): State.levels.completed === false (false)
+  [PASS] 真实Level.done #1 (w6_9/undefined): Level._completing === false (false)
+  [PASS] 真实Level.done #1 (w6_9/undefined): gate.passed === false (false)
+  [PASS] 真实Level.done #1 (w6_9/undefined): gate.status === 'error' (error)
+  [PASS] 真实Level.done #1 (w6_9/undefined): submitAllowed === false (false)
+  [PASS] 真实Level.done #1 (w6_9/undefined): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 真实Level.done #2 (w6_9/null): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #2 (w6_9/null): State.levels.completed === false (false)
+  [PASS] 真实Level.done #2 (w6_9/null): Level._completing === false (false)
+  [PASS] 真实Level.done #2 (w6_9/null): gate.passed === false (false)
+  [PASS] 真实Level.done #2 (w6_9/null): gate.status === 'error' (error)
+  [PASS] 真实Level.done #2 (w6_9/null): submitAllowed === false (false)
+  [PASS] 真实Level.done #2 (w6_9/null): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): State.levels.completed === false (false)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): Level._completing === false (false)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): gate.passed === false (false)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): gate.status === 'error' (error)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): submitAllowed === false (false)
+  [PASS] 真实Level.done #3 (w6_9/stateNull): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 真实Level.done #4 (w7_7/undefined): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #4 (w7_7/undefined): State.levels.completed === false (false)
+  [PASS] 真实Level.done #4 (w7_7/undefined): Level._completing === false (false)
+  [PASS] 真实Level.done #4 (w7_7/undefined): gate.passed === false (false)
+  [PASS] 真实Level.done #4 (w7_7/undefined): gate.status === 'error' (error)
+  [PASS] 真实Level.done #4 (w7_7/undefined): submitAllowed === false (false)
+  [PASS] 真实Level.done #4 (w7_7/undefined): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 真实Level.done #5 (w7_7/null): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #5 (w7_7/null): State.levels.completed === false (false)
+  [PASS] 真实Level.done #5 (w7_7/null): Level._completing === false (false)
+  [PASS] 真实Level.done #5 (w7_7/null): gate.passed === false (false)
+  [PASS] 真实Level.done #5 (w7_7/null): gate.status === 'error' (error)
+  [PASS] 真实Level.done #5 (w7_7/null): submitAllowed === false (false)
+  [PASS] 真实Level.done #5 (w7_7/null): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): Level.done() 未抛异常 (thrown=false)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): State.levels.completed === false (false)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): Level._completing === false (false)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): gate.passed === false (false)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): gate.status === 'error' (error)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): submitAllowed === false (false)
+  [PASS] 真实Level.done #6 (w7_7/stateNull): Round3Diagnostics 记录 >=1 (3)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_gate_missing_state: 90 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 39. test_round3_completion_state.js
+       退出码=0  耗时=2.3s
+------ 完整输出 ------
+  [PASS] InteractionProgress 含 currentLabel / clearFailure 方法
+  [PASS] 完成前: 当前步骤 1/4 (1 / 4)
+  [PASS] 完成前: 当前步骤无分子>分母溢出
+  [PASS] 完成一步: 当前步骤 2/4 (2 / 4)
+  [PASS] 完成一步: 当前步骤无溢出
+  [PASS] 全部完成: 当前步骤 已完成 (已完成)
+  [PASS] 全部完成: 当前步骤无溢出(绝不 5/4)
+  [PASS] 全部完成: 面板显示「已完成 / 总步骤：4 / 4」
+  [PASS] 失败后: failReason 有值
+  [PASS] 失败后: DOM 显示旧失败原因
+  [PASS] 成功后 clearFailure: failReason === null (null)
+  [PASS] 成功后: submitAllowed === true (true)
+  [PASS] 成功后: DOM 显示「未完成原因：无」
+  [PASS] 成功后: DOM 当前步骤无 "5 / 4" 等溢出
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_completion_state: 16 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 40. test_round3_engine_gate_submission.js
+       退出码=0  耗时=3.7s
+------ 完整输出 ------
+  [PASS] window.InteractionProgress 与 Level.done 全局可用
+  [PASS] W6 Sim undefined: Level.done 未抛异常 (thrown=false)
+  [PASS] W6 Sim undefined: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W6 Sim undefined: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W6 Sim undefined: gate.passed === false (false)
+  [PASS] W6 Sim undefined: submitAllowed === false (false)
+  [PASS] W6 Sim undefined: gate.status === 'error' (error)
+  [PASS] W6 Sim undefined: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W6 Sim null: Level.done 未抛异常 (thrown=false)
+  [PASS] W6 Sim null: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W6 Sim null: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W6 Sim null: gate.passed === false (false)
+  [PASS] W6 Sim null: submitAllowed === false (false)
+  [PASS] W6 Sim null: gate.status === 'error' (error)
+  [PASS] W6 Sim null: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W6 Sim.state null: Level.done 未抛异常 (thrown=false)
+  [PASS] W6 Sim.state null: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W6 Sim.state null: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W6 Sim.state null: gate.passed === false (false)
+  [PASS] W6 Sim.state null: submitAllowed === false (false)
+  [PASS] W6 Sim.state null: gate.status === 'error' (error)
+  [PASS] W6 Sim.state null: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W7 WfSim undefined: Level.done 未抛异常 (thrown=false)
+  [PASS] W7 WfSim undefined: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W7 WfSim undefined: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W7 WfSim undefined: gate.passed === false (false)
+  [PASS] W7 WfSim undefined: submitAllowed === false (false)
+  [PASS] W7 WfSim undefined: gate.status === 'error' (error)
+  [PASS] W7 WfSim undefined: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W7 WfSim null: Level.done 未抛异常 (thrown=false)
+  [PASS] W7 WfSim null: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W7 WfSim null: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W7 WfSim null: gate.passed === false (false)
+  [PASS] W7 WfSim null: submitAllowed === false (false)
+  [PASS] W7 WfSim null: gate.status === 'error' (error)
+  [PASS] W7 WfSim null: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W7 WfSim.state null: Level.done 未抛异常 (thrown=false)
+  [PASS] W7 WfSim.state null: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W7 WfSim.state null: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W7 WfSim.state null: gate.passed === false (false)
+  [PASS] W7 WfSim.state null: submitAllowed === false (false)
+  [PASS] W7 WfSim.state null: gate.status === 'error' (error)
+  [PASS] W7 WfSim.state null: Round3Diagnostics 记录 >=1 (3)
+  [PASS] W6 正常未通过: Level.done 未抛异常 (thrown=false)
+  [PASS] W6 正常未通过: Level.done 后 completed === false(门禁缺失/未通过被阻断) (false)
+  [PASS] W6 正常未通过: Level._completing === false(未遗留提交锁) (false)
+  [PASS] W6 正常未通过: gate.passed === false (false)
+  [PASS] W6 正常未通过: submitAllowed === false (false)
+  [PASS] W6 正常未通过: 正常未通过不要求 error 级诊断(errCount=0)
+  [PASS] W6 合法通过: Level.done 后 completed === true (true)
+  [PASS] W6 合法通过: gate.passed === true(与 completed 一致) (true)
+  [PASS] W6 合法通过: submitAllowed === true(与 completed 一致) (true)
+  [PASS] W6 合法通过: Level.done 未抛异常 (thrown=false)
+  [PASS] W7 合法通过: Level.done 后 completed === true (true)
+  [PASS] W7 合法通过: gate.passed === true(与 completed 一致) (true)
+  [PASS] W7 合法通过: submitAllowed === true(与 completed 一致) (true)
+  [PASS] W7 合法通过: Level.done 未抛异常 (thrown=false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round3_engine_gate_submission: 59 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round3 静态扫描 ──
+[PASS] 41. test_round3_no_empty_catch.py
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+OK: round3_features.js 无空 catch; 所有 catch 记录诊断且未降级为无门禁; Round3Diagnostics 已定义并暴露; InteractionProgress 含 sync/updatePanel/ensure/currentLabel/clearFailure; readGate 门禁缺失分支 fail-closed; Level.done 包装器门禁检查位于 _origDoneR2.apply 之前、gate.passed!==true 时 return、_origDoneR2.apply 受 try/catch 包裹且 catch 恢复 this._completing=false 并记录诊断
+----------------------
+
+── Round4-P0 派生构建(前置) ──
+[PASS] 42. Round4 派生构建 (apply_round4.py → round4-p0.html)
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+wrote /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation/Agent新手村_R1.2-round4-p0.html ( 487449 chars )
+round3_input_sha256  = ec4f199f98d10b263ea58ec8f4140eadc3472d94f60957a505440fedc675b014
+round4_output_sha256 = 6d9545643b506dd1a93863ff3eb2b139e802fa6fbb6b886cfd8f0bb1d7b57f5e
+injection_position    = 455105
+fixture_manifest_sha256 = 8c4e3d65e06e21fe7a2af7d1a7f33ca27081f0b4b8bcbfe53608fe3274b5a64e
+----------------------
+
+── Round4-P0 新增 Node 测试(需 Chromium) ──
+[PASS] 43. test_round4_completion_transaction.js
+       退出码=0  耗时=3.4s
+------ 完整输出 ------
+  [PASS] window.CompletionTransaction / Faults / Level.done / State 全局可用
+  [PASS] A. 合法 Level.done 未抛异常 (thrown=false)
+  [PASS] A. 完成后 completed === true (true)
+  [PASS] A. 唯一成功提交点已达成 commitPointReached === true (true)
+  [PASS] A. 事务终态 status === 'committed' (committed)
+  [PASS] A. 事务终态 phase === 'committed' (committed)
+  [PASS] A. 首次完成 xp 增量 === 100 (100)
+  [PASS] A. 首次完成 totalStars 增量 === 3 (hintN=0, 3)
+  [PASS] A. 阶段B 解锁下一核心关 ai_camp_2: false→true (before=false, after=true)
+  [PASS] A. 首次完成推进 currentLevel: ai_camp_1→ai_camp_2 (before=ai_camp_1, after=ai_camp_2)
+  [PASS] A. 提交锁已恢复 Level._completing === false (false)
+  [PASS] B. 快照字段集已记录 (5 项权威子集)
+  [PASS] B. committedAt 已赋值 (1797086810008)
+  [PASS] C. 重复提交未抛异常 (thrown=false)
+  [PASS] C. 重复提交后 completed 仍为 true (true)
+  [PASS] C. 重复提交不再累加 xp (delta=0)
+  [PASS] C. 重复提交不再累加 totalStars (delta=0)
+  [PASS] D. 全程 pageerror = 0 (0)
+  [PASS] D. 全程 requestfailed = 0 (0)
+
+== test_round4_completion_transaction: 19 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 44. test_round4_transaction_rollback.js
+       退出码=0  耗时=1.7s
+------ 完整输出 ------
+  [PASS] before_completed_write: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] before_completed_write: Level.done 返回 false (false)
+  [PASS] before_completed_write: 回滚后 completed === false (false)
+  [PASS] before_completed_write: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] before_completed_write: 提交点未达成 commitPointReached === false (false)
+  [PASS] before_completed_write: 回滚后 xp 无增量 (0)
+  [PASS] before_completed_write: 回滚后 totalStars 无增量 (0)
+  [PASS] before_completed_write: currentLevel 未推进 (ai_camp_1)
+  [PASS] before_completed_write: 提交锁已恢复 _completing === false (false)
+  [PASS] before_completed_write: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] after_completed_write: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] after_completed_write: Level.done 返回 false (false)
+  [PASS] after_completed_write: 回滚后 completed === false (false)
+  [PASS] after_completed_write: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] after_completed_write: 提交点未达成 commitPointReached === false (false)
+  [PASS] after_completed_write: 回滚后 xp 无增量 (0)
+  [PASS] after_completed_write: 回滚后 totalStars 无增量 (0)
+  [PASS] after_completed_write: currentLevel 未推进 (ai_camp_1)
+  [PASS] after_completed_write: 提交锁已恢复 _completing === false (false)
+  [PASS] after_completed_write: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] after_next_unlock: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] after_next_unlock: Level.done 返回 false (false)
+  [PASS] after_next_unlock: 回滚后 completed === false (false)
+  [PASS] after_next_unlock: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] after_next_unlock: 提交点未达成 commitPointReached === false (false)
+  [PASS] after_next_unlock: 回滚后 xp 无增量 (0)
+  [PASS] after_next_unlock: 回滚后 totalStars 无增量 (0)
+  [PASS] after_next_unlock: 下一关解锁写入被回滚 (unlocked 仍 false)
+  [PASS] after_next_unlock: currentLevel 未推进 (ai_camp_1)
+  [PASS] after_next_unlock: 提交锁已恢复 _completing === false (false)
+  [PASS] after_next_unlock: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] before_save: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] before_save: Level.done 返回 false (false)
+  [PASS] before_save: 回滚后 completed === false (false)
+  [PASS] before_save: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] before_save: 提交点未达成 commitPointReached === false (false)
+  [PASS] before_save: 回滚后 xp 无增量 (0)
+  [PASS] before_save: 回滚后 totalStars 无增量 (0)
+  [PASS] before_save: currentLevel 未推进 (ai_camp_1)
+  [PASS] before_save: 提交锁已恢复 _completing === false (false)
+  [PASS] before_save: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] during_save: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] during_save: Level.done 返回 false (false)
+  [PASS] during_save: 回滚后 completed === false (false)
+  [PASS] during_save: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] during_save: 提交点未达成 commitPointReached === false (false)
+  [PASS] during_save: 回滚后 xp 无增量 (0)
+  [PASS] during_save: 回滚后 totalStars 无增量 (0)
+  [PASS] during_save: currentLevel 未推进 (ai_camp_1)
+  [PASS] during_save: 提交锁已恢复 _completing === false (false)
+  [PASS] during_save: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] after_save: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] after_save: Level.done 返回 false (false)
+  [PASS] after_save: 回滚后 completed === false (false)
+  [PASS] after_save: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] after_save: 提交点未达成 commitPointReached === false (false)
+  [PASS] after_save: 回滚后 xp 无增量 (0)
+  [PASS] after_save: 回滚后 totalStars 无增量 (0)
+  [PASS] after_save: currentLevel 未推进 (ai_camp_1)
+  [PASS] after_save: 提交锁已恢复 _completing === false (false)
+  [PASS] after_save: 持久化已还原 (localStorage 与故障前一致)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_transaction_rollback: 63 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 45. test_round4_commit_point.js
+       退出码=0  耗时=1.8s
+------ 完整输出 ------
+  [PASS] A. 合法完成未抛异常 (false)
+  [PASS] A. 完成后 completed === true (true)
+  [PASS] A. 合法完成 commitPointReached === true (true)
+  [PASS] A. 合法完成 status === 'committed' (committed)
+  [PASS] A. 提交锁已恢复 (false)
+  [PASS] B. before_commit_point 未向调用方抛异常 (false)
+  [PASS] B. before_commit_point Level.done 返回 false (false)
+  [PASS] B. 提交点前故障 → completed === false (false)
+  [PASS] B. 提交点前故障 → commitPointReached === false (false)
+  [PASS] B. 提交点前故障 → status === 'rolled_back' (rolled_back)
+  [PASS] B. 提交锁已恢复 (false)
+  [PASS] C. after_commit_point 未向调用方抛异常 (false)
+  [PASS] C. 提交点后注入不影响已提交 completed === true (true)
+  [PASS] C. 提交点后注入 → commitPointReached 仍为 true (true)
+  [PASS] C. 提交点后注入 → 绝不回滚 (status=post_commit_error, 可为 committed 或 post_commit_error)
+  [PASS] C. 提交锁已恢复 (false)
+  [PASS] E. 全程 pageerror = 0 (0)
+  [PASS] E. 全程 requestfailed = 0 (0)
+
+== test_round4_commit_point: 18 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 46. test_round4_post_commit_error.js
+       退出码=0  耗时=3.4s
+------ 完整输出 ------
+  [PASS] A. during_toast 未向调用方抛异常 (false)
+  [PASS] A. during_toast: 已完成事务保持 completed === true (true)
+  [PASS] A. during_toast: commitPointReached === true (true)
+  [PASS] A. during_toast: status === 'post_commit_error' (post_commit_error)
+  [PASS] A. during_toast: 提交锁已恢复 (false)
+  [PASS] B. during_completion_ui 同步段未抛异常 (false)
+  [PASS] B. during_completion_ui: 已完成 completed === true (true)
+  [PASS] B. during_completion_ui: commitPointReached === true (true)
+  [PASS] B. 异步完成后 completed 仍为 true (不回滚) (true)
+  [PASS] B. 异步完成后 commitPointReached 仍为 true (true)
+  [PASS] B. 异步完成后 status === 'post_commit_error' (post_commit_error)
+  [PASS] B. 异步完成后提交锁已恢复 (false)
+  [PASS] C. 全程 pageerror = 0 (异常已被显式捕获) (0)
+  [PASS] D. 全程 requestfailed = 0 (0)
+
+== test_round4_post_commit_error: 14 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 47. test_round4_persistence_failure.js
+       退出码=0  耗时=1.7s
+------ 完整输出 ------
+  [PASS] setItem_throws(quota): Level.done 内部已捕获持久化故障, 未向调用方抛异常 (thrown=false)
+  [PASS] setItem_throws(quota): Level.done 返回 false (false)
+  [PASS] setItem_throws(quota): 回滚后 completed === false (false)
+  [PASS] setItem_throws(quota): 提交点未达成 (false)
+  [PASS] setItem_throws(quota): 回滚后 xp 无增量 (0)
+  [PASS] setItem_throws(quota): 提交锁已恢复 (false)
+  [PASS] setItem_throws(quota): 写后重读不一致 → status === 'rollback_persist_failed' (rollback_persist_failed)
+  [PASS] save_throws: Level.done 内部已捕获持久化故障, 未向调用方抛异常 (thrown=false)
+  [PASS] save_throws: Level.done 返回 false (false)
+  [PASS] save_throws: 回滚后 completed === false (false)
+  [PASS] save_throws: 提交点未达成 (false)
+  [PASS] save_throws: 回滚后 xp 无增量 (0)
+  [PASS] save_throws: 提交锁已恢复 (false)
+  [PASS] save_throws: 回滚 → status === 'rolled_back' (rolled_back)
+  [PASS] save_returns_false: Level.done 内部已捕获持久化故障, 未向调用方抛异常 (thrown=false)
+  [PASS] save_returns_false: Level.done 返回 false (false)
+  [PASS] save_returns_false: 回滚后 completed === false (false)
+  [PASS] save_returns_false: 提交点未达成 (false)
+  [PASS] save_returns_false: 回滚后 xp 无增量 (0)
+  [PASS] save_returns_false: 提交锁已恢复 (false)
+  [PASS] save_returns_false: 回滚 → status === 'rolled_back' (rolled_back)
+  [PASS] serialize_error: Level.done 内部已捕获持久化故障, 未向调用方抛异常 (thrown=false)
+  [PASS] serialize_error: Level.done 返回 false (false)
+  [PASS] serialize_error: 回滚后 completed === false (false)
+  [PASS] serialize_error: 提交点未达成 (false)
+  [PASS] serialize_error: 回滚后 xp 无增量 (0)
+  [PASS] serialize_error: 提交锁已恢复 (false)
+  [PASS] serialize_error: 回滚 → status === 'rolled_back' (rolled_back)
+  [PASS] write_then_read_mismatch: Level.done 内部已捕获持久化故障, 未向调用方抛异常 (thrown=false)
+  [PASS] write_then_read_mismatch: Level.done 返回 false (false)
+  [PASS] write_then_read_mismatch: 回滚后 completed === false (false)
+  [PASS] write_then_read_mismatch: 提交点未达成 (false)
+  [PASS] write_then_read_mismatch: 回滚后 xp 无增量 (0)
+  [PASS] write_then_read_mismatch: 提交锁已恢复 (false)
+  [PASS] write_then_read_mismatch: 写后重读不一致 → status === 'rollback_persist_failed' (rollback_persist_failed)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_persistence_failure: 37 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round4-P0 静态扫描 ──
+[PASS] 48. test_round4_transaction_static.py
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+  [PASS] 1. CompletionTransaction 状态机在 completion_transaction.js 中定义
+  [PASS] 2a. snapshot 函数存在
+  [PASS] 2b. commit 函数存在
+  [PASS] 2c. rollback 函数存在
+  [PASS] 3. 编排器先调用 snapshot 再进入阶段B权威写入 (_commit)  [29368 < 29816]
+  [PASS] 4a. commit(重读校验) 在 _commit(持久化) 之后调用  [30088 > 29816]
+  [PASS] 4b. commit() 内部在全部校验通过后置位 commitPointReached (唯一成功提交点)
+  [PASS] 5a. 展示 _show(meta) 在 commit 之后 (提交点之后才展示)  [30923 > 30088]
+  [PASS] 5b. 提交失败 (!committed) 时直接返回, 不进入展示阶段
+  [PASS] 6. 阶段B 捕获块显式调用 CompletionTransaction.rollback(id, e)
+  [PASS] 7a. 阶段C 捕获块调用 markPostCommitError (不回滚)
+  [PASS] 7b. 阶段C 捕获块(精确界定) 不含 rollback 调用
+  [PASS] 7c. 阶段C 捕获块包含 markPostCommitError 标记
+  [PASS] 8. 编排器存在 finally 块统一恢复 Level._completing = false (所有出口)
+  [PASS] 9. completion_transaction.js 不存在空 catch (catch(e){})
+  [PASS] 10. completion_transaction.js 不对 LevelData 做任何写入 (仅读取), 命中写入数=0
+  [PASS] 10b. apply_round4 重排块不写 LevelData, 命中写入数=0
+  [PASS] 11a. 编排器保留 W6/W7 门禁判定分支
+  [PASS] 11b. 编排器保留 g.passed !== true 阻断条件
+  [PASS] 11c. 编排器保留 IP.fail (门禁失败反馈)
+  [PASS] 11d. 编排器仍按 Round3 关卡集合判定门禁适用性
+  [PASS] 11e. round3_features.js 门禁核心 (readGate) 仍存在 (未被 Round4 修改)
+  [PASS] 12a. 编排器不含任何 completed = true 赋值 (completed 仅由 _commitCompletion 权威写入)
+  [PASS] 12b. 保留幂等守卫: 已完成关再次调用直接返回 true, 不伪造提交
+  [PASS] 14a. finish() 含 post_commit_error 粘性守卫(不覆盖已提交但失败的事实)
+  [PASS] 14b. 粘性分支将 phase 保持为 post_commit_error (不得回退到 committed/rendering)
+  [PASS] 15. rollback 最后执行 verifyMemoryAgainstSnapshot 递归深比较完整内存状态
+  [PASS] 16. rollback 执行 verifyPersistenceRestored (写后重读 localStorage 校验一致性)
+  [PASS] 17. memoryRestored=true 仅出现在无快照早返回(主恢复路径由 memoryOk 决定, 索引 14359 < 16716)
+  [PASS] 18. persistenceRestored=true 仅出现在无快照早返回(主恢复路径由 persistOk 决定, 索引 14389 < 17731)
+  [PASS] 19a. nextCoreOf catch 记录 diagnostics (CompletionTransaction.nextCoreOf)
+  [PASS] 19b. nextCoreOf catch 紧接着 throw e (上抛, 不静默返回 null)
+  [PASS] 20a. getState 返回 rollbackVerification 哈希证据
+  [PASS] 20b. getState 返回深拷贝(外部修改不得污染内部事务状态)
+  [PASS] 13a. 构建产物包含 CompletionTransaction 全局暴露
+  [PASS] 13b. 构建产物包含阶段B 重排 (_commitCompletion)
+  [PASS] 13c. 构建产物包含阶段C 重排 (_showCompletion)
+  [PASS] 21a. captureDerivedUnlockedState 函数已定义(遍历 LevelData 捕获全量派生 unlocked)
+  [PASS] 21b. 快照写入 snap.derivedUnlockedState(全量派生基线)
+  [PASS] 21c. snapshotFields 含 derivedUnlockedState
+  [PASS] 22a. verifyDerivedUnlockedState 函数已定义
+  [PASS] 22b. 回滚在 _refreshUnlockedFlags 后必须与快照深比较, 一致才 derivedStateRefreshed=true
+  [PASS] 22c. 派生静默失败记录诊断(仅 expected/actual 哈希 + mismatched ids, 不记录完整存档)
+  [PASS] 23. rollbackVerification 含派生哈希(derivedExpectedHash/derivedActualHash/derivedMismatchedLevelIds)
+  [PASS] 23b. getState 经 rollbackVerification 暴露 derivedMismatchedLevelIds(供测试断言 w1_p1)
+  [PASS] 24a. 定义独立 unsafeLevels 生产安全锁(与普通 states 分离)
+  [PASS] 24b. 公共方法 isSubmissionBlocked 已定义
+  [PASS] 24c. 公共方法 getSubmissionBlock 已定义(深拷贝返回)
+  [PASS] 24d. rollback 在 rollback_failed/persist_failed 时写入 unsafeLevels 安全锁
+  [PASS] 24e. 写入条件覆盖 rollback_failed 与 rollback_persist_failed 两种失败
+  [PASS] 25a. Level.done 在门禁/begin/snapshot/权威写入前检查 isSubmissionBlocked
+  [PASS] 25b. 被阻止时提示重新加载页面(Game.toast)
+  [PASS] 26a. 定位 reset 函数块(位于 isSubmissionBlocked 之前)
+  [PASS] 26b. reset() 函数体内不得清除/覆盖 unsafeLevels 生产安全锁(无 delete/赋值操作)
+  [PASS] 26c. begin() 函数体内不得清除/覆盖 unsafeLevels 安全锁
+  [PASS] 26d. 仅测试显式调用 clearSubmissionBlockForTest 清除安全锁(生产/TEST_MODE=false 不自动清理)
+  [PASS] 27a. IP.complete 走 safePostCommit 包装(scope round3.ip_complete.<step>)
+  [PASS] 27b. IP.clearFailure 走 safePostCommit 包装(scope round3.clearFailure)
+  [PASS] 27c. IP._refreshGate 走 safePostCommit 包装(scope round3.refreshGate)
+  [PASS] 27d. EF.clear 走 safePostCommit 包装(scope round3.errorFeedbackClear)
+
+== test_round4_transaction_static: 60 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round4-P0-R1 精准修复测试 ──
+[PASS] 49. test_round4_full_persisted_state.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] A_stars_mismatch: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] A_stars_mismatch: Level.done 返回 false (false)
+  [PASS] A_stars_mismatch: 回滚后 completed === false (false)
+  [PASS] A_stars_mismatch: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] A_stars_mismatch: 提交点未达成 commitPointReached === false (false)
+  [PASS] A_stars_mismatch: 提交锁已恢复 _completing === false (false)
+  [PASS] A_stars_mismatch: 持久化已还原(篡改值未残留) (true)
+  [PASS] A_stars_mismatch: 回滚后 stars 不为 999(篡改已还原, 实际=0)
+  [PASS] B_next_record_missing: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] B_next_record_missing: Level.done 返回 false (false)
+  [PASS] B_next_record_missing: 回滚后 completed === false (false)
+  [PASS] B_next_record_missing: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] B_next_record_missing: 提交点未达成 commitPointReached === false (false)
+  [PASS] B_next_record_missing: 提交锁已恢复 _completing === false (false)
+  [PASS] B_next_record_missing: 持久化已还原(篡改值未残留) (true)
+  [PASS] B_next_record_missing: 回滚后下一关记录恢复存在 (true)
+  [PASS] C_other_record_missing: Level.done 内部捕获故障, 未向调用方抛异常 (thrown=false)
+  [PASS] C_other_record_missing: Level.done 返回 false (false)
+  [PASS] C_other_record_missing: 回滚后 completed === false (false)
+  [PASS] C_other_record_missing: 事务终态 status === 'rolled_back' (rolled_back)
+  [PASS] C_other_record_missing: 提交点未达成 commitPointReached === false (false)
+  [PASS] C_other_record_missing: 提交锁已恢复 _completing === false (false)
+  [PASS] C_other_record_missing: 持久化已还原(篡改值未残留) (true)
+  [PASS] C_other_record_missing: 回滚后其它关记录恢复存在 (true)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_full_persisted_state: 26 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 50. test_round4_absent_save_restore.js
+       退出码=0  耗时=2.1s
+------ 完整输出 ------
+  [PASS] A. 故障前 getItem === null (true)
+  [PASS] A. 故障后仍 getItem === null(精确恢复不存在) (true)
+  [PASS] A. 故障后不是字符串 "null"(未误写) (true)
+  [PASS] A. Level.done 未抛异常 (false)
+  [PASS] A. Level.done 返回 false (false)
+  [PASS] A. 回滚后 completed === false (false)
+  [PASS] A. commitPointReached === false (false)
+  [PASS] A. status === 'rolled_back' (rolled_back)
+  [PASS] A. 提交锁已恢复 (false)
+  [PASS] B. 故障前存档存在 (true)
+  [PASS] B. 故障后存档仍存在(未误删) (true)
+  [PASS] B. 故障后不是字符串 "null" (true)
+  [PASS] B. 存档被精确还原(内容与故障前一致) (true)
+  [PASS] B. 还原后存档可解析 (true)
+  [PASS] B. Level.done 未抛异常 (false)
+  [PASS] B. status === 'rolled_back' (rolled_back)
+  [PASS] B. 提交锁已恢复 (false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_absent_save_restore: 19 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 51. test_round4_side_effect_atomicity.js
+       退出码=0  耗时=3.6s
+------ 完整输出 ------
+  [PASS] A. 回滚未抛异常 (false)
+  [PASS] A. 回滚返回 false (false)
+  [PASS] A. 回滚后 completed === false (false)
+  [PASS] A. commitPointReached === false (false)
+  [PASS] A. status === 'rolled_back' (rolled_back)
+  [PASS] A. 回滚后无 level_complete 日志 (0)
+  [PASS] A. 回滚后无 passed=true Artifact (false)
+  [PASS] A. 提交锁已恢复 (false)
+  [PASS] B. 成功未抛异常 (false)
+  [PASS] B. 成功返回 true (true)
+  [PASS] B. 成功后 completed === true (true)
+  [PASS] B. commitPointReached === true (true)
+  [PASS] B. 成功后恰好 1 条 level_complete 日志 (1)
+  [PASS] B. 成功后 Artifact.passed === true (true)
+  [PASS] B. 幂等重复返回 true (true)
+  [PASS] B. 幂等重复后仍恰好 1 条(未重复执行) (1)
+  [PASS] B. 幂等重复后 Artifact.passed 仍为 true (true)
+  [PASS] B. 提交锁已恢复 (false)
+  [PASS] C. W6 回滚未抛异常 (false)
+  [PASS] C. W6 回滚返回 false (false)
+  [PASS] C. W6 回滚后 completed === false (false)
+  [PASS] C. W6 commitPointReached === false (false)
+  [PASS] C. W6 status === 'rolled_back' (rolled_back)
+  [PASS] C. W6 回滚后草稿保留未被清除 (true)
+  [PASS] C. W6 回滚后无 level_complete 日志 (0)
+  [PASS] C. W6 回滚后无 passed Artifact (false)
+  [PASS] C. W6 提交锁已恢复 (false)
+  [PASS] D. W6 成功未抛异常 (false)
+  [PASS] D. W6 成功返回 true (true)
+  [PASS] D. W6 成功后 completed === true (true)
+  [PASS] D. W6 commitPointReached === true (true)
+  [PASS] D. W6 成功后草稿被清除(提交点之后执行) (true)
+  [PASS] D. W6 成功后 1 条 level_complete 日志 (1)
+  [PASS] D. W6 成功后 Artifact.passed === true (true)
+  [PASS] D. W6 提交锁已恢复 (false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_side_effect_atomicity: 37 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 52. test_round4_snapshot_failure.js
+       退出码=0  耗时=1.7s
+------ 完整输出 ------
+  [PASS] A. before_snapshot 异常未逃逸到调用方 (thrown=false)
+  [PASS] A. Level.done 返回 false (false)
+  [PASS] A. completed 保持 false (false)
+  [PASS] A. commitPointReached === false (false)
+  [PASS] A. status === 'preflight_failed'(明确终态) (preflight_failed)
+  [PASS] A. phase 非 validating/idle(=mutating)
+  [PASS] A. 提交锁已恢复 (false)
+  [PASS] A. 诊断已记录 (1)
+  [PASS] B. 快照读取异常未逃逸到调用方 (thrown=false)
+  [PASS] B. Level.done 返回 false (false)
+  [PASS] B. completed 保持 false (false)
+  [PASS] B. commitPointReached === false (false)
+  [PASS] B. status === 'preflight_failed'(明确终态) (preflight_failed)
+  [PASS] B. phase 非 validating/idle(=mutating)
+  [PASS] B. 提交锁已恢复 (false)
+  [PASS] B. 诊断已记录 (2)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_snapshot_failure: 18 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round4-P0-R2 精准修复测试 ──
+[PASS] 53. test_round4_post_commit_status_sticky.js
+       退出码=0  耗时=9.5s
+------ 完整输出 ------
+  [PASS] A.clearDraft: Level.done 未向调用方抛异常 (false)
+  [PASS] A.clearDraft: 已提交事务保持 completed === true (true)
+  [PASS] A.clearDraft: commitPointReached === true (true)
+  [PASS] A.clearDraft: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] A.clearDraft: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] A.clearDraft: 其它动作 learningLog 继续执行 (1)
+  [PASS] A.clearDraft: 其它动作 artifact 继续执行 (passed=true)
+  [PASS] A.clearDraft: 其它动作 starBurst 继续执行 (1)
+  [PASS] A.clearDraft: 提交锁已恢复 (false)
+  [PASS] A.clearDraft: diagnostics 含作用域 post_commit.clearDraft (true)
+  [PASS] A.clearDraft: 等待1950ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] A.clearDraft: 等待1950ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] A.clearDraft: finish() 返回 true(已提交) (true)
+  [PASS] A.clearDraft: finish() 后仍为 post_commit_error(未被覆盖为 committed) (post_commit_error)
+  [PASS] B.learningLog: Level.done 未向调用方抛异常 (false)
+  [PASS] B.learningLog: 已提交事务保持 completed === true (true)
+  [PASS] B.learningLog: commitPointReached === true (true)
+  [PASS] B.learningLog: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] B.learningLog: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] B.learningLog: 其它动作 artifact 继续执行 (passed=true)
+  [PASS] B.learningLog: 其它动作 starBurst 继续执行 (1)
+  [PASS] B.learningLog: 提交锁已恢复 (false)
+  [PASS] B.learningLog: diagnostics 含作用域 post_commit.learningLog (true)
+  [PASS] B.learningLog: 等待1950ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] B.learningLog: 等待1950ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] B.learningLog: finish() 返回 true(已提交) (true)
+  [PASS] B.learningLog: finish() 后仍为 post_commit_error(未被覆盖为 committed) (post_commit_error)
+  [PASS] C.artifact: Level.done 未向调用方抛异常 (false)
+  [PASS] C.artifact: 已提交事务保持 completed === true (true)
+  [PASS] C.artifact: commitPointReached === true (true)
+  [PASS] C.artifact: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] C.artifact: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] C.artifact: 其它动作 starBurst 继续执行 (1)
+  [PASS] C.artifact: 提交锁已恢复 (false)
+  [PASS] C.artifact: diagnostics 含作用域 post_commit.artifact (true)
+  [PASS] C.artifact: 等待1950ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] C.artifact: 等待1950ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] C.artifact: finish() 返回 true(已提交) (true)
+  [PASS] C.artifact: finish() 后仍为 post_commit_error(未被覆盖为 committed) (post_commit_error)
+  [PASS] D.starBurst: Level.done 未向调用方抛异常 (false)
+  [PASS] D.starBurst: 已提交事务保持 completed === true (true)
+  [PASS] D.starBurst: commitPointReached === true (true)
+  [PASS] D.starBurst: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] D.starBurst: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] D.starBurst: 提交锁已恢复 (false)
+  [PASS] D.starBurst: diagnostics 含作用域 post_commit.starBurst (true)
+  [PASS] D.starBurst: 等待1950ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] D.starBurst: 等待1950ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] D.starBurst: finish() 返回 true(已提交) (true)
+  [PASS] D.starBurst: finish() 后仍为 post_commit_error(未被覆盖为 committed) (post_commit_error)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_post_commit_status_sticky: 52 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 54. test_round4_rollback_memory_verification.js
+       退出码=0  耗时=2.0s
+------ 完整输出 ------
+  [PASS] A. xp: memoryRestored === false (恢复赋值抛错) (false)
+  [PASS] A. xp: 持久化恢复仍成功 (true)
+  [PASS] A. xp: success === false (false)
+  [PASS] A. xp: status === 'rollback_failed' (rollback_failed)
+  [PASS] A. xp: phase === 'rolled_back' (rolled_back)
+  [PASS] A. xp: rollbackVerification 内存 expected/actual 哈希不一致(残留被识别) (1b4f1c8c vs 4fa10800)
+  [PASS] A. xp: 实际残留值 xp=10 未被误报还原 (10)
+  [PASS] B. achievements: memoryRestored === false (false)
+  [PASS] B. achievements: success === false (false)
+  [PASS] B. achievements: status === 'rollback_failed' (rollback_failed)
+  [PASS] B. achievements: 内存 expected/actual 哈希不一致 (1b4f1c8c vs 4bb38d3f)
+  [PASS] B. achievements: 残留值 ['w6_complete'] 未被还原 (["w6_complete"])
+  [PASS] C. 下一关: memoryRestored === false (false)
+  [PASS] C. 下一关: success === false (false)
+  [PASS] C. 下一关: status === 'rollback_failed' (rollback_failed)
+  [PASS] C. 下一关: 内存 expected/actual 哈希不一致 (1b4f1c8c vs 55e33e3e)
+  [PASS] C. 下一关: 残留 completed=true 未被还原 (true)
+  [PASS] D. refresh: 内存已成功还原 (memoryRestored=true) (true)
+  [PASS] D. refresh: derivedStateRefreshed === false (派生刷新抛错) (false)
+  [PASS] D. refresh: 持久化恢复成功 (true)
+  [PASS] D. refresh: success === false (false)
+  [PASS] D. refresh: status === 'rollback_failed' (派生失败, 非 persist_failed) (rollback_failed)
+  [PASS] D. refresh: 内存已还原 xp=0 (0)
+  [PASS] D. refresh: 内存哈希一致(故障在派生层, 非内存) (1b4f1c8c)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_rollback_memory_verification: 26 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 55. test_round4_rollback_persistence_verification.js
+       退出码=0  耗时=2.4s
+------ 完整输出 ------
+  [PASS] 【set_throw】内存恢复成功 (memoryRestored=true) (true)
+  [PASS] 【set_throw】persistenceRestored === false (false)
+  [PASS] 【set_throw】派生刷新成功 (derivedStateRefreshed=true) (true)
+  [PASS] 【set_throw】success === false (false)
+  [PASS] 【set_throw】status === 'rollback_persist_failed' (非 rolled_back) (rollback_persist_failed)
+  [PASS] 【set_throw】phase === 'rolled_back' (rolled_back)
+  [PASS] 【set_throw】rollbackVerification 持久化 expected/actual 哈希不一致(重读≠基线) (052163c0 vs 145c0c9a)
+  [PASS] 【set_throw】diagnostics 含持久化恢复作用域 (true)
+  [PASS] 【set_silent】内存恢复成功 (memoryRestored=true) (true)
+  [PASS] 【set_silent】persistenceRestored === false (false)
+  [PASS] 【set_silent】派生刷新成功 (derivedStateRefreshed=true) (true)
+  [PASS] 【set_silent】success === false (false)
+  [PASS] 【set_silent】status === 'rollback_persist_failed' (非 rolled_back) (rollback_persist_failed)
+  [PASS] 【set_silent】phase === 'rolled_back' (rolled_back)
+  [PASS] 【set_silent】rollbackVerification 持久化 expected/actual 哈希不一致(重读≠基线) (052163c0 vs 145c0c9a)
+  [PASS] 【set_silent】diagnostics 含持久化恢复作用域 (true)
+  [PASS] 【set_wrong】内存恢复成功 (memoryRestored=true) (true)
+  [PASS] 【set_wrong】persistenceRestored === false (false)
+  [PASS] 【set_wrong】派生刷新成功 (derivedStateRefreshed=true) (true)
+  [PASS] 【set_wrong】success === false (false)
+  [PASS] 【set_wrong】status === 'rollback_persist_failed' (非 rolled_back) (rollback_persist_failed)
+  [PASS] 【set_wrong】phase === 'rolled_back' (rolled_back)
+  [PASS] 【set_wrong】rollbackVerification 持久化 expected/actual 哈希不一致(重读≠基线) (052163c0 vs 1ffda664)
+  [PASS] 【set_wrong】diagnostics 含持久化恢复作用域 (true)
+  [PASS] 【remove_silent】内存恢复成功 (memoryRestored=true) (true)
+  [PASS] 【remove_silent】persistenceRestored === false (false)
+  [PASS] 【remove_silent】派生刷新成功 (derivedStateRefreshed=true) (true)
+  [PASS] 【remove_silent】success === false (false)
+  [PASS] 【remove_silent】status === 'rollback_persist_failed' (非 rolled_back) (rollback_persist_failed)
+  [PASS] 【remove_silent】phase === 'rolled_back' (rolled_back)
+  [PASS] 【remove_silent】rollbackVerification 持久化 expected/actual 哈希不一致(重读≠基线) (811c9dc5 vs f122ca4c)
+  [PASS] 【remove_silent】diagnostics 含持久化恢复作用域 (true)
+  [PASS] 【remove_key_remains】内存恢复成功 (memoryRestored=true) (true)
+  [PASS] 【remove_key_remains】persistenceRestored === false (false)
+  [PASS] 【remove_key_remains】派生刷新成功 (derivedStateRefreshed=true) (true)
+  [PASS] 【remove_key_remains】success === false (false)
+  [PASS] 【remove_key_remains】status === 'rollback_persist_failed' (非 rolled_back) (rollback_persist_failed)
+  [PASS] 【remove_key_remains】phase === 'rolled_back' (rolled_back)
+  [PASS] 【remove_key_remains】rollbackVerification 持久化 expected/actual 哈希不一致(重读≠基线) (811c9dc5 vs f122ca4c)
+  [PASS] 【remove_key_remains】diagnostics 含持久化恢复作用域 (true)
+  [PASS] set_silent: 重读仍为故障前内容(≠基线 S0), 证明未静默误报成功 (S1_DIFFERENT_FROM_BASELINE)
+  [PASS] remove_silent: removeItem 静默失败 → key 仍存在(未被清除) (SOMETHING_LEFT_OVER)
+  [PASS] remove_key_remains: removeItem 后 key 仍存在 (SOMETHING_LEFT_OVER)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_rollback_persistence_verification: 45 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 56. test_round4_next_core_snapshot_failure.js
+       退出码=0  耗时=2.5s
+------ 完整输出 ------
+  [PASS] Level.done() 未向调用方抛异常(内部已捕获) (false)
+  [PASS] Level.done() 返回 false (false)
+  [PASS] status === 'preflight_failed' (preflight_failed)
+  [PASS] phase 未残留 validating/idle (mutating)
+  [PASS] commitPointReached === false (false)
+  [PASS] completed === false (无权威写入) (false)
+  [PASS] xp 不变 (0 === 0)
+  [PASS] stars 不变 (0 === 0)
+  [PASS] unlocked 不变 (true === true)
+  [PASS] currentLevel 不变 (ai_camp_1 === ai_camp_1)
+  [PASS] Level._completing === false (false)
+  [PASS] diagnostics 包含 CompletionTransaction.nextCoreOf (true)
+  [PASS] 未创建缺下一关信息的快照 (snapshotFields 为空) (false)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_next_core_snapshot_failure: 15 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round4-P0-R3 精准修复 Node 测试 ──
+[PASS] 57. test_round4_derived_unlock_verification.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] 派生解锁未被恢复: w1_p1.unlocked 仍为 true(静默 no-op 未还原) (true)
+  [PASS] derivedStateRefreshed === false(刷新后与快照不一致) (false)
+  [PASS] 内存已恢复 memoryRestored === true (true)
+  [PASS] 持久化已恢复 persistenceRestored === true (true)
+  [PASS] success === false(派生验证失败不得报告成功) (false)
+  [PASS] status === 'rollback_failed'(不得误报 rolled_back) (rollback_failed)
+  [PASS] phase === 'rolled_back' (rolled_back)
+  [PASS] rollbackVerification 派生哈希不一致(expected=5d4f2d9d vs actual=e6b3a684)
+  [PASS] derivedMismatchedLevelIds 包含 w1_p1 (["w1_p1"])
+  [PASS] 内存已还原 xp=0(非残留 100) (0)
+  [PASS] diagnostics 含 CompletionTransaction.rollback.derived_verify(expected/actual 哈希 + mismatched 仅, 不记录完整存档)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_derived_unlock_verification: 13 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 58. test_round4_submission_block_after_rollback_failure.js
+       退出码=0  耗时=1.9s
+------ 完整输出 ------
+  [PASS] A. 首轮内存回滚失败 → status === 'rollback_failed' (rollback_failed)
+  [PASS] A. 首轮 memoryRestored === false (残留 xp=10) (false)
+  [PASS] A. 首轮 success === false (false)
+  [PASS] A. 失败后 unsafe 提交锁已写入(重试前 isSubmissionBlocked=true) (true)
+  [PASS] A. 第二次 Level.done() 返回 false(被安全锁阻止) (false)
+  [PASS] A. 重试不得完成该关 completed === false (false)
+  [PASS] A. 重试不得越过提交点 commitPointReached === false (false)
+  [PASS] A. 重试不得再增加100 xp, 仍为残留 10 (10)
+  [PASS] A. diagnostics 含 CompletionTransaction.submission_blocked (true)
+  [PASS] B. 首轮持久化回滚失败 → status === 'rollback_persist_failed' (rollback_persist_failed)
+  [PASS] B. 首轮 persistenceRestored === false (false)
+  [PASS] B. 首轮 success === false (false)
+  [PASS] B. 失败后 unsafe 提交锁已写入 (true)
+  [PASS] B. 第二次 Level.done() 返回 false(被安全锁阻止) (false)
+  [PASS] B. 重试不得完成该关 completed === false (false)
+  [PASS] B. 重试不得越过提交点 commitPointReached === false (false)
+  [PASS] B. 重试不得再增加100 xp(内存已还原为 0, 被阻止后仍为 0, 非 100) (0)
+  [PASS] B. diagnostics 含 CompletionTransaction.submission_blocked (true)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_submission_block_after_rollback_failure: 20 pass / 0 fail — ALL PASS ==
+----------------------
+[PASS] 59. test_round4_round3_post_commit_status.js
+       退出码=0  耗时=9.1s
+------ 完整输出 ------
+  [PASS] A.IP.complete: Level.done 未向调用方抛异常 (false)
+  [PASS] A.IP.complete: 已提交事务保持 completed === true (true)
+  [PASS] A.IP.complete: commitPointReached === true (true)
+  [PASS] A.IP.complete: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] A.IP.complete: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] A.IP.complete: 提交锁已恢复 (false)
+  [PASS] A.IP.complete: diagnostics 含 post_commit.round3.ip_complete (true)
+  [PASS] A.IP.complete: 等待1850ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] A.IP.complete: 等待1850ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] A.IP.complete: finish() 返回 true(已提交) (true)
+  [PASS] A.IP.complete: finish() 后仍为 post_commit_error(未被覆盖) (post_commit_error)
+  [PASS] B.IP.clearFailure: Level.done 未向调用方抛异常 (false)
+  [PASS] B.IP.clearFailure: 已提交事务保持 completed === true (true)
+  [PASS] B.IP.clearFailure: commitPointReached === true (true)
+  [PASS] B.IP.clearFailure: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] B.IP.clearFailure: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] B.IP.clearFailure: 提交锁已恢复 (false)
+  [PASS] B.IP.clearFailure: diagnostics 含 post_commit.round3.clearFailure (true)
+  [PASS] B.IP.clearFailure: 等待1850ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] B.IP.clearFailure: 等待1850ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] B.IP.clearFailure: finish() 返回 true(已提交) (true)
+  [PASS] B.IP.clearFailure: finish() 后仍为 post_commit_error(未被覆盖) (post_commit_error)
+  [PASS] C.IP._refreshGate: Level.done 未向调用方抛异常 (false)
+  [PASS] C.IP._refreshGate: 已提交事务保持 completed === true (true)
+  [PASS] C.IP._refreshGate: commitPointReached === true (true)
+  [PASS] C.IP._refreshGate: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] C.IP._refreshGate: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] C.IP._refreshGate: 提交锁已恢复 (false)
+  [PASS] C.IP._refreshGate: diagnostics 含 post_commit.round3.refreshGate (true)
+  [PASS] C.IP._refreshGate: 等待1850ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] C.IP._refreshGate: 等待1850ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] C.IP._refreshGate: finish() 返回 true(已提交) (true)
+  [PASS] C.IP._refreshGate: finish() 后仍为 post_commit_error(未被覆盖) (post_commit_error)
+  [PASS] D.EF.clear: Level.done 未向调用方抛异常 (false)
+  [PASS] D.EF.clear: 已提交事务保持 completed === true (true)
+  [PASS] D.EF.clear: commitPointReached === true (true)
+  [PASS] D.EF.clear: 立即 status === 'post_commit_error' (post_commit_error)
+  [PASS] D.EF.clear: 立即 phase === 'post_commit_error' (post_commit_error)
+  [PASS] D.EF.clear: 提交锁已恢复 (false)
+  [PASS] D.EF.clear: diagnostics 含 post_commit.round3.errorFeedbackClear (true)
+  [PASS] D.EF.clear: 等待1850ms后 status 仍为 post_commit_error (post_commit_error)
+  [PASS] D.EF.clear: 等待1850ms后 phase 仍为 post_commit_error (post_commit_error)
+  [PASS] D.EF.clear: finish() 返回 true(已提交) (true)
+  [PASS] D.EF.clear: finish() 后仍为 post_commit_error(未被覆盖) (post_commit_error)
+  [PASS] 全程 pageerror = 0 (0)
+  [PASS] 全程 requestfailed = 0 (0)
+
+== test_round4_round3_post_commit_status: 46 pass / 0 fail — ALL PASS ==
+----------------------
+
+── Round4-P0-R3 精准修复静态扫描 ──
+[PASS] 60. test_round4_submission_block_static.py
+       退出码=0  耗时=0.0s
+------ 完整输出 ------
+  [PASS] 1. 定义独立 unsafeLevels 生产安全锁(与普通 states 分离)
+  [PASS] 2a. 公共方法 isSubmissionBlocked 已定义
+  [PASS] 2b. 公共方法 getSubmissionBlock 已定义(深拷贝返回)
+  [PASS] 3a. rollback 在失败分支写入 unsafeLevels[levelId] = { blocked: true, ... }
+  [PASS] 3b. 写入条件覆盖 rollback_failed 与 rollback_persist_failed
+  [PASS] 4a. Level.done 提交前检查 isSubmissionBlocked(id)
+  [PASS] 4b. 被阻止时 R3D 记录 submission_blocked
+  [PASS] 4c. 被阻止时 Game.toast 提示重新加载页面
+  [PASS] 5a. 定位 reset 函数块
+  [PASS] 5b. reset() 不得清除/覆盖 unsafeLevels(无 delete/赋值操作)
+  [PASS] 6a. 定位 begin 函数块
+  [PASS] 6b. begin() 不得清除/覆盖 unsafeLevels 安全锁
+  [PASS] 7. 仅 clearSubmissionBlockForTest 清除安全锁(生产/TEST_MODE=false 不自动清理)
+  [PASS] 8a. IP.complete 走 safePostCommit(scope round3.ip_complete.*)
+  [PASS] 8b. IP.clearFailure 走 safePostCommit(scope round3.clearFailure)
+  [PASS] 8c. IP._refreshGate 走 safePostCommit(scope round3.refreshGate)
+  [PASS] 8d. EF.clear 走 safePostCommit(scope round3.errorFeedbackClear)
+
+== test_round4_submission_block_static: 17 pass / 0 fail — ALL PASS ==
+----------------------
+
+==============================================================
+汇总:
+  [PASS] 1. Python 版本检查 (>=3.10)  (退出码=0, 0.0s)
+  [PASS] 2. Node 版本检查 (>=18)  (退出码=0, 0.0s)
+  [PASS] 3. Pillow 检查  (退出码=0, 0.0s)
+  [PASS] 4. playwright-core 检查  (退出码=0, 0.0s)
+  [PASS] 5. Chromium/Edge/Chrome 检查  (退出码=0, 0.0s)
+  [PASS] 6. build_release.py --skeleton  (退出码=0, 0.3s)
+  [PASS] 7. test_static_integrity.py  (退出码=0, 0.1s)
+  [PASS] 8. test_asset_manifest.py  (退出码=0, 0.2s)
+  [PASS] 9. test_skeleton_build.py  (退出码=0, 0.4s)
+  [PASS] 10. test_release_gate.py  (退出码=0, 0.5s)
+  [PASS] 11. test_release_zip_idempotence.py  (退出码=0, 0.6s)
+  [PASS] 12. test_save_migration.js  (退出码=0, 0.1s)
+  [PASS] 13. test_unlock_chain.js  (退出码=0, 0.1s)
+  [PASS] 14. test_c07_c08.js  (退出码=0, 0.1s)
+  [PASS] 15. test_w6_gate.js  (退出码=0, 0.1s)
+  [PASS] 16. test_w7_gate.js  (退出码=0, 0.1s)
+  [PASS] 17. test_runtime_assets.js  (退出码=0, 11.3s)
+  [PASS] 18. test_onboarding.js  (退出码=0, 9.6s)
+  [PASS] 19. test_w6_e2e.js  (退出码=0, 3.6s)
+  [PASS] 20. test_w7_e2e.js  (退出码=0, 5.2s)
+  [PASS] 21. test_level_experience_registry.js  (退出码=0, 1.9s)
+  [PASS] 22. test_completion_tiers.js  (退出码=0, 1.7s)
+  [PASS] 23. test_asset_fallback.js  (退出码=0, 1.8s)
+  [PASS] 24. test_round2_representative_levels.js  (退出码=0, 8.9s)
+  [PASS] 25. test_completion_navigation.js  (退出码=0, 14.3s)
+  [PASS] 26. test_round2_metadata_consistency.js  (退出码=0, 1.9s)
+  [PASS] 27. test_asset_registry_broken.js  (退出码=0, 3.0s)
+  [PASS] 28. Round3 生成夹具 (generate_fixture_assets.py)  (退出码=0, 0.0s)
+  [PASS] 29. Round3 派生构建 (apply_round3.py → round3-dev.html)  (退出码=0, 0.0s)
+  [PASS] 30. test_round3_reproducible_build.py  (退出码=0, 0.2s)
+  [PASS] 31. check_course_invariants.py  (退出码=0, 0.1s)
+  [PASS] 32. test_round3_interaction_progress.js  (退出码=0, 1.9s)
+  [PASS] 33. test_round3_error_feedback.js  (退出码=0, 1.8s)
+  [PASS] 34. test_round3_key_levels.js  (退出码=0, 2.8s)
+  [PASS] 35. test_round3_live_progress.js  (退出码=0, 2.6s)
+  [PASS] 36. test_round3_gate_fail_closed.js  (退出码=0, 2.5s)
+  [PASS] 37. test_round3_no_answer_leak.js  (退出码=0, 2.2s)
+  [PASS] 38. test_round3_gate_missing_state.js  (退出码=0, 2.4s)
+  [PASS] 39. test_round3_completion_state.js  (退出码=0, 2.3s)
+  [PASS] 40. test_round3_engine_gate_submission.js  (退出码=0, 3.7s)
+  [PASS] 41. test_round3_no_empty_catch.py  (退出码=0, 0.0s)
+  [PASS] 42. Round4 派生构建 (apply_round4.py → round4-p0.html)  (退出码=0, 0.0s)
+  [PASS] 43. test_round4_completion_transaction.js  (退出码=0, 3.4s)
+  [PASS] 44. test_round4_transaction_rollback.js  (退出码=0, 1.7s)
+  [PASS] 45. test_round4_commit_point.js  (退出码=0, 1.8s)
+  [PASS] 46. test_round4_post_commit_error.js  (退出码=0, 3.4s)
+  [PASS] 47. test_round4_persistence_failure.js  (退出码=0, 1.7s)
+  [PASS] 48. test_round4_transaction_static.py  (退出码=0, 0.0s)
+  [PASS] 49. test_round4_full_persisted_state.js  (退出码=0, 1.9s)
+  [PASS] 50. test_round4_absent_save_restore.js  (退出码=0, 2.1s)
+  [PASS] 51. test_round4_side_effect_atomicity.js  (退出码=0, 3.6s)
+  [PASS] 52. test_round4_snapshot_failure.js  (退出码=0, 1.7s)
+  [PASS] 53. test_round4_post_commit_status_sticky.js  (退出码=0, 9.5s)
+  [PASS] 54. test_round4_rollback_memory_verification.js  (退出码=0, 2.0s)
+  [PASS] 55. test_round4_rollback_persistence_verification.js  (退出码=0, 2.4s)
+  [PASS] 56. test_round4_next_core_snapshot_failure.js  (退出码=0, 2.5s)
+  [PASS] 57. test_round4_derived_unlock_verification.js  (退出码=0, 1.9s)
+  [PASS] 58. test_round4_submission_block_after_rollback_failure.js  (退出码=0, 1.9s)
+  [PASS] 59. test_round4_round3_post_commit_status.js  (退出码=0, 9.1s)
+  [PASS] 60. test_round4_submission_block_static.py  (退出码=0, 0.0s)
+==============================================================
+原始 27/27 测试组: 全部通过 (27/27)
+   · 环境检查 1-5: 全部通过 (5/5)
+   · 骨架构建 6: 全部通过 (1/1)
+   · 原始 Python 测试 7-11: 全部通过 (5/5)
+   · 原始 Node 测试 12-20: 全部通过 (9/9)
+   · Round2 骨架扩展 21-24: 全部通过 (4/4)
+   · Round2-R1 精准修复 25-26: 全部通过 (2/2)
+   · Round2-R2 阻断修复 27: 全部通过 (1/1)
+Round3 相关 14 步(夹具生成+派生构建+2 派生 Python+9 新增 Node 测试+1 静态扫描): 全部通过 (14/14)
+   · Round3 派生构建 28-29: 全部通过 (2/2)
+   · Round3 新增 Python 测试 30-31: 全部通过 (2/2)
+   · Round3 新增 Node 测试 32-40: 全部通过 (9/9)
+   · Round3 静态扫描 41: 全部通过 (1/1)
+Round4-P0 相关 19 步(派生构建+5 Node+1 静态 + R1 4 Node + R2 4 Node + R3 3 Node + R3 1 静态): 全部通过 (19/19)
+   · Round4-P0 派生构建 42: 全部通过 (1/1)
+   · Round4-P0 新增 Node 测试 43-47: 全部通过 (5/5)
+   · Round4-P0 静态扫描 48: 全部通过 (1/1)
+   · Round4-P0-R1 精准修复新增 Node 测试 49-52: 全部通过 (4/4)
+   · Round4-P0-R2 精准修复新增 Node 测试 53-56: 全部通过 (4/4)
+   · Round4-P0-R3 精准修复新增 Node 测试 57-59: 全部通过 (3/3)
+   · Round4-P0-R3 精准修复静态扫描 60: 全部通过 (1/1)
+==============================================================
+ALL TESTS PASS

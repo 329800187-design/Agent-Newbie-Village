@@ -1,0 +1,2298 @@
+{
+  "asset_count": 172,
+  "classification_counts": {
+    "low_res_preview": 64,
+    "placeholder": 108
+  },
+  "dimensions": {
+    "(8, 8)": 172
+  },
+  "historically_referenced_but_missing": [],
+  "recovered_original_count": 0,
+  "invalid_or_corrupt_count": 0,
+  "online_release_download": "NOT_RUN",
+  "local_release_archives": [
+    {
+      "path": "Agent新手村_v1.0_骨架预览版.zip",
+      "entries": 176,
+      "png_entries": 171,
+      "read_only_inspected": true
+    }
+  ],
+  "git_png_history_excerpt": [
+    "5ace391a3f2f3eba13aa92e866cb4ea7387f3d5d fix(R1.2-round3): 提交 CI 缺失源文件使原始 27 测试可在 CI 运行",
+    "",
+    "A\tassets_candidates/splash/J02_1.png",
+    "A\tassets_candidates/splash/J02_2.png",
+    "A\tassets_candidates/splash/J02_3.png",
+    "A\tassets_candidates/splash/J02_4.png",
+    "A\tassets_candidates/splash/J02_5.png",
+    "A\tassets_candidates/splash/J02_6.png",
+    "7b70f6253434421810e494939a2eceb1096272ce chore: 提交基础版游戏源文件与 assets 以使原始 40 测试可在 CI 运行",
+    "",
+    "A\tassets/bg/B01.png",
+    "A\tassets/bg/B03.png",
+    "A\tassets/bg/B05.png",
+    "A\tassets/bg/B07.png",
+    "A\tassets/bg/B09.png",
+    "A\tassets/bg/B11.png",
+    "A\tassets/bg/B13.png",
+    "A\tassets/bg/B15.png",
+    "A\tassets/boss/D01.png",
+    "A\tassets/boss/D02.png",
+    "A\tassets/boss/D03.png",
+    "A\tassets/boss/D04.png",
+    "A\tassets/boss/D05.png",
+    "A\tassets/boss/D06.png",
+    "A\tassets/boss/D07.png",
+    "A\tassets/boss/D08.png",
+    "A\tassets/cert/E01.png",
+    "A\tassets/cert/E02.png",
+    "A\tassets/cert/E03.png",
+    "A\tassets/cert/E04.png"
+  ],
+  "rows": [
+    {
+      "path": "assets/bg/B01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/bg/B03.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/bg/B05.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/bg/B07.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/bg/B09.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/bg/B11.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/bg/B13.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/bg/B15.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/boss/D01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/boss/D02.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/boss/D03.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/boss/D04.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/boss/D05.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/boss/D06.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/boss/D07.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/boss/D08.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/cert/E01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/cert/E02.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/cert/E03.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/cert/E04.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/cert/E05.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/cert/E06.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/cert/E07.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/cert/E08.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G02.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G03.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G04.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G05.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G06.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G07.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G08.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G09.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G10.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G11.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G12.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G13.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G14.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G15.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G16.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G17.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G18.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G19.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G20.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G21.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G22.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G23.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G24.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G25.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/done/G26.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G27.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G28.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G29.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G30.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G31.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G32.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G33.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G34.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G35.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G36.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G37.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G38.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G39.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G40.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G41.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G42.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G43.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G44.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G45.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G46.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G47.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G48.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G49.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G50.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G51.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G52.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G53.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G54.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G55.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G56.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G57.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G58.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G59.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G60.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G61.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G62.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G63.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G64.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G65.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G66.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G67.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G68.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G69.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/done/G70.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/kuro/H01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C02.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C03.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C04.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C05.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C06.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C07.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C08.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C09.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C10.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C11.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C12.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C13.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C14.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C15.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C16.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C17.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C18.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C19.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C20.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C21.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C22.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C23.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C24.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C25.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/nodes/C26.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C27.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C28.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C29.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C30.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C31.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C32.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C33.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C34.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C35.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C36.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C37.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C38.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C39.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C40.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C41.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C42.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C43.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C44.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C45.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C46.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C47.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C48.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C49.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C50.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C51.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C52.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C53.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C54.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C55.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C56.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C57.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C58.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C59.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C60.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C61.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C62.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C63.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C64.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C65.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C66.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C67.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C68.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C69.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/nodes/C70.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/onboard/K01.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/onboard/K02.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/onboard/K03.png",
+      "manifest_status": "placeholder",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "placeholder",
+      "recommended_next_state": "recreate_after_approval",
+      "historical_evidence": "骨架占位素材，正式美术同名替换后改 status=final"
+    },
+    {
+      "path": "assets/peipei/A07.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/splash/J01.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "ea543cafd83d4cb3f6a79de7279dc7a9ec1ecaee4d6682e5409baaa6246da8c2",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": ""
+    },
+    {
+      "path": "assets/splash/J02.png",
+      "manifest_status": "final",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "2cee69d4276f80142fe80ddf6ab8ee403e019d792d70256f0be5f9b912477fac",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": "splash 唯一规范预留文件（brief 第九节）；候选版本 J02_1~6 已移至 assets_candidates/splash/"
+    },
+    {
+      "path": "assets/ui/U01.png",
+      "manifest_status": "candidate",
+      "size": [
+        8,
+        8
+      ],
+      "format": "PNG",
+      "sha256": "75f1f98e6f383cd1a355ee3d276af78153b1100065a69db1347cda665a42003a",
+      "classification": "low_res_preview",
+      "recommended_next_state": "low_res_preview",
+      "historical_evidence": "运行时未引用；不进入用户 ZIP；贴皮阶段决定接入或废弃"
+    }
+  ],
+  "safety": {
+    "existing_assets_modified": false,
+    "release_assets_overwritten": false,
+    "generated_images": false,
+    "release_binaries_executed": false
+  }
+}

@@ -1,0 +1,10 @@
+NODE_RUNTIME
+{"version":"v20.20.2","execPath":"/opt/homebrew/Cellar/node@20/20.20.2/bin/node","arch":"arm64","platform":"darwin","playwright":"1.61.1","vite":"7.3.7","vitest":"4.1.12"}
+PYTHON_RUNTIME
+{'version': '3.14.6', 'executable': '/Users/mac/Documents/ChatGPT/.venvs/agent-village-phase2/bin/python', 'pillow': '13.0.0'}
+CHROMIUM_PATH
+/Users/mac/Library/Caches/ms-playwright/chromium-1234/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing
+CHROMIUM_LAUNCH
+{ health: 1 }
+PACKAGE_AUDIT_SUMMARY
+{'auditVersion': 2, 'vulnerabilities': {'info': 0, 'low': 0, 'moderate': 0, 'high': 0, 'critical': 0, 'total': 0}}

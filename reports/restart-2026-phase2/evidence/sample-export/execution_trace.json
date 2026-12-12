@@ -1,0 +1,69 @@
+{
+  "schemaVersion": "phase2-trace-v1",
+  "scenario": "work-brief-structured-summary",
+  "provider": "MockProvider",
+  "providerVersion": "mock-provider-v1",
+  "runId": "run-cc45232a-2937-48b5-8630-d59c9b2f2a15",
+  "requestHash": "41b5d814fd958dd2bfe48f49aaafbe5bcbf64db3ef50efb354001700afe03959",
+  "semanticOutputHash": "9baaa05d303a986688ed0c7345e7f043a2ebc9f0d493adda9057ead8a86ecd54",
+  "artifactHash": "749bcac7b464ce1dbe0ba909bd55be28b9c0815501fb7ffa2abeea253c9cc079",
+  "steps": [
+    {
+      "runId": "run-a747ebc2-4805-47ab-81fd-18476d979a08",
+      "status": "contract_error",
+      "errorCode": "OUTPUT_SCHEMA_MISSING",
+      "validator": {
+        "valid": false,
+        "checks": {
+          "providerReturnedSuccess": false,
+          "hasSummary": false,
+          "hasFacts": false,
+          "hasUnknowns": false,
+          "hasNextSteps": false
+        },
+        "errorCode": "OUTPUT_SCHEMA_MISSING"
+      }
+    },
+    {
+      "runId": "run-cc45232a-2937-48b5-8630-d59c9b2f2a15",
+      "status": "ok",
+      "validator": {
+        "valid": true,
+        "checks": {
+          "providerReturnedSuccess": true,
+          "hasSummary": true,
+          "hasFacts": true,
+          "hasUnknowns": true,
+          "hasNextSteps": true
+        }
+      }
+    }
+  ],
+  "diagnosis": [
+    {
+      "code": "output-contract-missing",
+      "message": "目标存在，但输出结构没有提供。"
+    }
+  ],
+  "repairs": [
+    {
+      "repairId": "repair-3cc2a657-7c73-4205-9d3f-b75c5b786692",
+      "fromRunId": "run-a747ebc2-4805-47ab-81fd-18476d979a08",
+      "action": "add_output_schema",
+      "createdAt": "2026-12-12T14:44:33.234Z"
+    }
+  ],
+  "validator": {
+    "valid": true,
+    "checks": {
+      "providerReturnedSuccess": true,
+      "hasSummary": true,
+      "hasFacts": true,
+      "hasUnknowns": true,
+      "hasNextSteps": true
+    }
+  },
+  "elapsed_seconds": 0,
+  "stage_durations": {},
+  "blocking_points": []
+}

@@ -1,0 +1,13 @@
+
+> test:phase2
+> vitest run --config vitest.config.ts
+
+
+ RUN  v4.1.12 /Users/mac/Documents/ChatGPT/软件/.worktrees/phase2-foundation
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  22:48:21
+   Duration  290ms (transform 197ms, setup 0ms, import 228ms, tests 40ms, environment 0ms)
+

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "phase2-artifact-manifest-v1",
+  "scenario": "work-brief-structured-summary",
+  "runId": "run-cc45232a-2937-48b5-8630-d59c9b2f2a15",
+  "requestHash": "41b5d814fd958dd2bfe48f49aaafbe5bcbf64db3ef50efb354001700afe03959",
+  "semanticOutputHash": "9baaa05d303a986688ed0c7345e7f043a2ebc9f0d493adda9057ead8a86ecd54",
+  "artifactContentHash": "749bcac7b464ce1dbe0ba909bd55be28b9c0815501fb7ffa2abeea253c9cc079",
+  "artifactHash": "749bcac7b464ce1dbe0ba909bd55be28b9c0815501fb7ffa2abeea253c9cc079",
+  "bundleHash": "3c463a156ea866a6b097328f3145e01578e2099b7486ad9a420a47638dec9ff1",
+  "artifactFileHashes": {
+    "execution_trace.json": "58720e1e3cd847b7b8d05f6b39216a64a6bac3b5896aef94f164e72de6a800cd",
+    "prompt.md": "2142d105201b582d447426216c1b1c58a21059f8883658f9b5536be8f519aab0",
+    "work_brief.md": "da1df225f23425b1782155062016e69b905794dbd95c53d045935da3d85369e2"
+  },
+  "hashExclusions": [
+    "runId",
+    "timestamp",
+    "createdAt",
+    "elapsed_seconds",
+    "stage_durations",
+    "artifactHash",
+    "artifact-manifest.json"
+  ]
+}
