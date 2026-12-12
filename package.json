@@ -1,12 +1,20 @@
 {
   "name": "agent-village-skeleton-tests",
   "private": true,
+  "workspaces": ["apps/learner"],
   "scripts": {
     "test:runtime": "node tests/test_runtime_assets.js",
     "test:onboarding": "node tests/test_onboarding.js",
-    "test:browser": "npm run test:runtime && npm run test:onboarding"
+    "test:browser": "npm run test:runtime && npm run test:onboarding",
+    "test:phase2": "vitest run --config vitest.config.ts",
+    "typecheck:phase2": "tsc -p tsconfig.phase2.json --noEmit",
+    "build:learner": "vite build --config apps/learner/vite.config.ts",
+    "dev:learner": "vite --config apps/learner/vite.config.ts"
   },
   "devDependencies": {
-    "playwright-core": "1.61.1"
+    "playwright-core": "1.61.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vitest": "4.1.12"
   }
 }

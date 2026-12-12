@@ -7,7 +7,9 @@
 
 # Node
 node_modules/
-package-lock.json
+
+# Phase 2 build output
+dist/
 
 # Workbuddy / IDE
 .workbuddy/
