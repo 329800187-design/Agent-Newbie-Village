@@ -186,4 +186,3 @@ export function createVerticalSlice(root: HTMLElement): void {
   });
   render();
 }
-

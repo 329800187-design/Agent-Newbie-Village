@@ -37,7 +37,6 @@ function detectCycles(units: CourseUnit[]): string[] {
   for (const unit of units) visit(unit.unitId, []);
   return errors;
 }
-
 export function validateCourseSchema(units: CourseUnit[], mappings: LegacyMapping[]): CourseValidationResult {
   const errors: string[] = [];
   const unitIds = new Set(units.map((unit) => unit.unitId));
@@ -89,4 +88,3 @@ export function validateCourseSchema(units: CourseUnit[], mappings: LegacyMappin
   }
   return { valid: errors.length === 0, errors, checkedUnits: units.length, checkedLegacyIds: mappings.length };
 }
-

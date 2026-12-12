@@ -413,7 +413,6 @@ export const COURSE_UNITS: CourseUnit[] = [
     "implementationStatus": "SPEC_ONLY"
   }
 ];
-
 export const NEW_UNIT_SOURCES: NewUnitSource[] = [
   {
     "unitId": "m1_git",
@@ -455,4 +454,3 @@ export const NEW_UNIT_SOURCES: NewUnitSource[] = [
     ]
   }
 ];
-

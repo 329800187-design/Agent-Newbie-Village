@@ -17,7 +17,6 @@ export interface CourseUnit {
   sourceStatus: CourseSourceStatus;
   implementationStatus: CourseImplementationStatus;
 }
-
 export interface MigrationRule {
   type: MigrationType;
   sourceLegacyId: string;
@@ -52,4 +51,3 @@ export interface CourseValidationResult {
   checkedUnits: number;
   checkedLegacyIds: number;
 }
-

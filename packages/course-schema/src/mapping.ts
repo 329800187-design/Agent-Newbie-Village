@@ -1530,4 +1530,3 @@ export const LEGACY_MAPPINGS: LegacyMapping[] = [
     ]
   }
 ];
-
