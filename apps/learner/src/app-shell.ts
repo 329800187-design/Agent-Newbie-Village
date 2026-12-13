@@ -1,5 +1,5 @@
-import { createVerticalSlice } from "./vertical-slice";
+import { createProductShell } from "./product-shell";
 
 export function createAppShell(root: HTMLElement): void {
-  createVerticalSlice(root);
+  createProductShell(root);
 }
