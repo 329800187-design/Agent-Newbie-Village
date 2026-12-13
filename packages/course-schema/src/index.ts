@@ -5,3 +5,5 @@ export * from "./validate";
 export * from "./content-types";
 export * from "./content-registry";
 export * from "./content-validate";
+export * from "./lesson-registry";
+export * from "./status-matrix";
