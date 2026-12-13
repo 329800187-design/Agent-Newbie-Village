@@ -18,6 +18,17 @@ describe("Phase 3 Python worker isolation contract", () => {
     await expect(promise).resolves.toMatchObject({ stdout: "2\n", status: "ok" });
   });
 
+  it("keeps policy enforcement explicitly unverified for an injected real worker", async () => {
+    const worker = new ScriptedWorker();
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => worker });
+    const promise = runtime.execute({ code: "print(4)", input: {} });
+    const request = worker.posted[0] as { requestId: string };
+    worker.emit({ type: "result", requestId: request.requestId, result: { mode: "PYODIDE", status: "ok", stdout: "4\n", stderr: "", trace: [] } });
+    const result = await promise;
+    expect(result.status).toBe("ok");
+    expect(result.mode).toBe("PYODIDE");
+  });
+
   it("rejects an unknown worker message without updating the active request", async () => {
     const worker = new ScriptedWorker();
     const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => worker });
