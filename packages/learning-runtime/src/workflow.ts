@@ -1,7 +1,7 @@
 import { canonicalJson } from "./canonical";
 import { isRecord, stepLimit, type ApprovalEvent, type LabArgs, type LabResult, type LabStatus,
   type LabValue, type ToolAccess } from "./agent-types";
-import { ToolContractError, ToolRegistry } from "./tool-registry";
+import { ToolContractError, ToolRegistry, toolErrorMessage } from "./tool-registry";
 
 export type WorkflowNode = { id: string } & (
   | { type: "start" | "input"; next: string }
@@ -15,6 +15,12 @@ export type WorkflowNode = { id: string } & (
 );
 export interface WorkflowGraph { start: string; nodes: WorkflowNode[] }
 
+export interface WorkflowConfig extends ToolAccess {
+  maxSteps?: number;
+  // Occurrences are one-based visits to this gate within a single run.
+  approvals?: readonly (ApprovalEvent & { gateId: string; occurrence: number })[];
+}
+
 function bind(arg: LabValue, value: LabValue): LabValue {
   if (Array.isArray(arg)) return arg.map(item => bind(item, value));
   if (!isRecord(arg)) return arg;
@@ -25,13 +31,14 @@ function bind(arg: LabValue, value: LabValue): LabValue {
 export class WorkflowRuntime {
   constructor(private readonly registry = new ToolRegistry()) {}
 
-  async run(graph: WorkflowGraph, input: LabValue, config: ToolAccess & { maxSteps?: number } = {}): Promise<LabResult> {
+  async run(graph: WorkflowGraph, input: LabValue, config: WorkflowConfig = {}): Promise<LabResult> {
     const nodes = new Map(graph.nodes.map(n => [n.id, n]));
     const loops = new Map<string, number>();
     let nodeId = graph.start;
     let value = structuredClone(input);
     let approval = config.approval;
-    let granted: ApprovalEvent | undefined;
+    const gateVisits = new Map<string, number>();
+    const grants: ApprovalEvent[] = [];
     const trace: LabResult["trace"] = [];
     const artifacts: LabResult["artifacts"] = [];
     const stop = (status: LabStatus, stoppedReason: string): LabResult => {
@@ -65,25 +72,35 @@ export class WorkflowRuntime {
           loops.delete(nodeId);
           break;
         }
-        case "approval":
-          if (approval?.type !== "approved" || approval.toolId !== node.toolId) return stop("awaiting_approval", "approval_required");
-          granted = approval;
-          approval = undefined;
+        case "approval": {
+          const occurrence = (gateVisits.get(nodeId) ?? 0) + 1;
+          gateVisits.set(nodeId, occurrence);
+          let grant: ApprovalEvent | undefined = config.approvals?.find(event =>
+            event.gateId === nodeId && event.occurrence === occurrence &&
+            event.type === "approved" && event.toolId === node.toolId);
+          if (!grant && approval?.type === "approved" && approval.toolId === node.toolId) {
+            grant = approval;
+            approval = undefined;
+          }
+          if (!grant) return stop("awaiting_approval", "approval_required");
+          grants.push(grant);
           trace.push({ type: "approved", toolId: node.toolId, nodeId });
           break;
+        }
         case "tool": {
           const toolId = node.toolId;
-          const access = { allowedTools: config.allowedTools, approval: granted };
-          granted = undefined;
+          const grantIndex = grants.findIndex(grant => grant.toolId === toolId);
+          const access = { allowedTools: config.allowedTools, approval: grants[grantIndex] };
           try {
-            this.registry.authorize(toolId, access);
+            const metadata = this.registry.authorize(toolId, access);
+            if (metadata.permissionLevel === "write") grants.splice(grantIndex, 1);
             const args = Object.fromEntries(Object.entries(node.args).map(([key, arg]) => [key, bind(arg, value)]));
             trace.push({ type: "tool_call", toolId, nodeId, value: args });
             value = await this.registry.execute(toolId, args, access);
             trace.push({ type: "tool_result", toolId, nodeId, value });
             if (toolId === "write_artifact") artifacts.push({ name: String(args.name), value: args.value });
           } catch (err) {
-            const reason = err instanceof Error ? err.message : "tool_error";
+            const reason = toolErrorMessage(err);
             trace.push({ type: "tool_error", nodeId, toolId, value: reason });
             return stop(err instanceof ToolContractError && reason === "approval_required" ? "awaiting_approval" : "failed", reason);
           }

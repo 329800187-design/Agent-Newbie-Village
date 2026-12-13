@@ -12,7 +12,7 @@ describe("deterministic Agent Lab", () => {
     expect(r.list()).toHaveLength(6);
     for (const t of r.list()) expect(t).toMatchObject({ name: expect.any(String), description: expect.any(String),
       inputSchema: expect.any(Object), outputSchema: expect.any(Object), timeoutMs: expect.any(Number),
-      permissionLevel: expect.any(String), retryPolicy: expect.any(Object), executionHandler: expect.any(Function) });
+      permissionLevel: expect.any(String), retryPolicy: expect.any(Object) });
     expect(await r.execute("search_fixture", { query: "Sprite" })).toEqual(["wisp"]);
     expect(await r.execute("validate_json", { value: { n: 0 }, required: ["n"] })).toBe(true);
     expect(await r.execute("validate_json", { value: {}, required: ["n"] })).toBe(false);
@@ -85,4 +85,58 @@ it("keeps an exhausted retry policy terminal across checkpoint recovery", async 
 it("identifies model decisions as SIMULATION in the observable trace", async () => {
   const run = await new lab.AgentRuntime().run({}, { values: [3] });
   expect(run.trace).toContainEqual({ type: "model_decision", toolId: "calculate", value: "SIMULATION: deterministic mock model" });
+});
+
+it("exposes metadata only through get, list and authorize", () => {
+  const r = registry();
+  for (const meta of [r.get("write_artifact"), ...r.list(), r.authorize("write_artifact", { approval })]) {
+    expect(meta).toHaveProperty("permissionLevel");
+    expect(meta).not.toHaveProperty("executionHandler");
+  }
+});
+
+it("requires matching approval on direct, agent, resume and workflow write paths", async () => {
+  const r = registry();
+  const args = { name: "slip", value: 1 };
+  const wrong = { approval: { type: "approved", toolId: "calculate" } } as const;
+  await expect(r.execute("write_artifact", args, wrong)).rejects.toThrow("approval_required");
+  const rt = new lab.AgentRuntime(r);
+  const waiting = await rt.run(wrong, { fixture: "wisp", artifactName: "slip" });
+  const resumed = await rt.resume(waiting.state, wrong);
+  const directWrite: lab.WorkflowGraph = { start: "w", nodes: [
+    { id: "w", type: "tool", toolId: "write_artifact", args, next: "out" }, { id: "out", type: "output" },
+  ] };
+  for (const result of [waiting, resumed, await new lab.WorkflowRuntime(r).run(directWrite, null, wrong)]) {
+    expect(result).toMatchObject({ status: "awaiting_approval", artifacts: [] });
+    expect(result.trace.some(e => e.toolId === "write_artifact" && e.type === "tool_call")).toBe(false);
+  }
+});
+
+it.each([
+  [{ maxSteps: 0 }, "max_steps"],
+  [{ interruptAfter: 0 }, "interrupted"],
+] as const)("labels the decision even when configuration %j stops execution", async (config, reason) => {
+  const run = await new lab.AgentRuntime().run(config, { values: [2] });
+  expect(run.stoppedReason).toBe(reason);
+  expect(run.trace.map(e => e.type)).toEqual(["model_decision", "stopped"]);
+  expect(run.trace[0]).toMatchObject({ toolId: "calculate", value: "SIMULATION: deterministic mock model" });
+});
+
+it("records one labeled finish decision before completion", async () => {
+  const run = await new lab.AgentRuntime().run({}, { values: [2] });
+  expect(run.trace.slice(-2)).toEqual([
+    { type: "model_decision", value: "SIMULATION: deterministic mock model (finish)" },
+    { type: "completed", value: "completed" },
+  ]);
+});
+
+it.each(["agent", "workflow"])("preserves string rejection diagnostics in the %s runtime", async entry => {
+  const r = new lab.ToolRegistry({}, false);
+  r.register({ ...registry().get("calculate")!, executionHandler: async () => Promise.reject("fixture unavailable") });
+  const run = entry === "agent" ? await new lab.AgentRuntime(r).run({}, { values: [2] }) :
+    await new lab.WorkflowRuntime(r).run({ start: "c", nodes: [
+      { id: "c", type: "tool", toolId: "calculate", args: { values: [2] }, next: "out" },
+    ] }, null);
+  expect(run.stoppedReason).toBe("fixture unavailable");
+  expect(run.trace.find(e => e.type === "tool_error")?.value).toBe("fixture unavailable");
 });

@@ -1,5 +1,5 @@
 import { canonicalJson } from "./canonical";
-import { isRecord, type LabArgs, type LabValue, type ToolAccess, type ToolDefinition, type ValueKind } from "./agent-types";
+import { isRecord, type LabArgs, type LabValue, type ToolAccess, type ToolDefinition, type ToolMetadata, type ValueKind } from "./agent-types";
 
 function matches(value: unknown, kind: ValueKind): boolean {
   switch (kind) {
@@ -19,8 +19,13 @@ function matches(value: unknown, kind: ValueKind): boolean {
 // Policy errors are terminal. Retrying them cannot grant access or repair a schema.
 export class ToolContractError extends Error {}
 
+export function toolErrorMessage(err: unknown): string {
+  if (err instanceof Error) return err.message;
+  return typeof err === "string" ? err : "tool_error";
+}
+
 export class ToolRegistry {
-  private readonly definitions = new Map<string, ToolDefinition>();
+  readonly #entries = new Map<string, { metadata: ToolMetadata; handler: ToolDefinition["executionHandler"] }>();
 
   constructor(fixtures: LabArgs = { lantern: { owner: "Moon Sprite", count: 4 } }, builtins = true) {
     if (!builtins) return;
@@ -53,27 +58,37 @@ export class ToolRegistry {
   }
 
   register(def: ToolDefinition): void {
-    if (this.definitions.has(def.toolId)) throw new Error("duplicate_tool");
+    if (this.#entries.has(def.toolId)) throw new Error("duplicate_tool");
     if (!Number.isSafeInteger(def.retryPolicy.maxRetries) || def.retryPolicy.maxRetries < 0 ||
       !Number.isSafeInteger(def.timeoutMs) || def.timeoutMs < 1 || def.timeoutMs > 2147483647 ||
       (def.toolId === "write_artifact" && def.permissionLevel !== "write")) throw new Error("invalid_tool_policy");
-    this.definitions.set(def.toolId, Object.freeze({ ...def, inputSchema: Object.freeze({ ...def.inputSchema }),
-      outputSchema: Object.freeze({ ...def.outputSchema }), retryPolicy: Object.freeze({ ...def.retryPolicy }) }));
+    const metadata: ToolMetadata = Object.freeze({
+      toolId: def.toolId, name: def.name, description: def.description,
+      permissionLevel: def.permissionLevel, timeoutMs: def.timeoutMs,
+      inputSchema: Object.freeze({ ...def.inputSchema }),
+      outputSchema: Object.freeze({ ...def.outputSchema }),
+      retryPolicy: Object.freeze({ ...def.retryPolicy }),
+    });
+    this.#entries.set(def.toolId, { metadata, handler: def.executionHandler });
   }
-  get(id: string) { return this.definitions.get(id); }
-  list() { return Array.from(this.definitions.values()); }
+  get(id: string) { return this.#entries.get(id)?.metadata; }
+  list() { return Array.from(this.#entries.values(), entry => entry.metadata); }
 
-  authorize(id: string, access: ToolAccess): ToolDefinition {
-    const def = this.get(id);
-    if (!def) throw new ToolContractError("unknown_tool");
+  authorize(id: string, access: ToolAccess): ToolMetadata {
+    return this.#authorizedEntry(id, access).metadata;
+  }
+
+  #authorizedEntry(id: string, access: ToolAccess) {
+    const entry = this.#entries.get(id);
+    if (!entry) throw new ToolContractError("unknown_tool");
     if (access.allowedTools && !access.allowedTools.includes(id)) throw new ToolContractError("permission_denied");
-    if (def.permissionLevel === "write" && !(access.approval?.type === "approved" && access.approval.toolId === id))
+    if (entry.metadata.permissionLevel === "write" && !(access.approval?.type === "approved" && access.approval.toolId === id))
       throw new ToolContractError("approval_required");
-    return def;
+    return entry;
   }
 
   async execute(id: string, args: LabArgs, access: ToolAccess = {}): Promise<LabValue> {
-    const def = this.authorize(id, access);
+    const { metadata: def, handler } = this.#authorizedEntry(id, access);
     for (const [key, kind] of Object.entries(def.inputSchema)) {
       if (!Object.hasOwn(args, key) || !matches(args[key], kind)) throw new ToolContractError("invalid_input");
     }
@@ -82,7 +97,7 @@ export class ToolRegistry {
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("tool_timeout")), def.timeoutMs);
       });
-      const value = await Promise.race([def.executionHandler(structuredClone(args)), timeout]);
+      const value = await Promise.race([handler(structuredClone(args)), timeout]);
       if (!matches(value, def.outputSchema.type)) throw new ToolContractError("invalid_output");
       return structuredClone(value);
     } finally {

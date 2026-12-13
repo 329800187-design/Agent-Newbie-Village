@@ -12,6 +12,7 @@ export interface ToolDefinition {
   retryPolicy: { maxRetries: number };
   executionHandler(args: LabArgs): LabValue | Promise<LabValue>;
 }
+export type ToolMetadata = Readonly<Omit<ToolDefinition, "executionHandler">>;
 export interface ApprovalEvent { type: "approved"; toolId: string }
 export interface ToolAccess { allowedTools?: readonly string[]; approval?: ApprovalEvent }
 export interface AgentConfig extends ToolAccess { maxSteps?: number; interruptAfter?: number }

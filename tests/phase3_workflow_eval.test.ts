@@ -38,3 +38,52 @@ it("scores output and ordered observable events separately, including absent and
   expect(engine.evaluate({ expectedOutput: 9, trajectory: [result, call] }, run)).toMatchObject({ outputScore: 0, trajectoryScore: 0.5 });
   expect(engine.evaluate({ expectedOutput: 6, trajectory: [call] }, { ...run, trace: [] })).toMatchObject({ outputScore: 1, trajectoryScore: 0, score: 0.5 });
 });
+
+const writeApproval = { type: "approved", toolId: "write_artifact" } as const;
+function writeNode(id: string, next: string): lab.WorkflowNode {
+  return { id, type: "tool", toolId: "write_artifact", args: { name: id, value: { $ref: "value" } }, next };
+}
+
+it("retains a grant across calculate and consumes it on exactly one write", async () => {
+  const run = await new lab.WorkflowRuntime().run({ start: "gate", nodes: [
+    { id: "gate", type: "approval", toolId: "write_artifact", next: "sum" },
+    { id: "sum", type: "tool", toolId: "calculate", args: { values: [5,2] }, next: "first" },
+    writeNode("first", "second"), writeNode("second", "out"), { id: "out", type: "output" },
+  ] }, null, { approval: writeApproval });
+  expect(run.trace.filter(e => e.type === "tool_result").map(e => e.nodeId)).toEqual(["sum", "first"]);
+  expect(run).toMatchObject({ status: "awaiting_approval", artifacts: [{ name: "first", value: 7 }] });
+});
+
+it("runs two separately approved gates and performs each write once", async () => {
+  const wf = new lab.WorkflowRuntime();
+  const twoGates: lab.WorkflowGraph = { start: "a", nodes: [
+    { id: "a", type: "approval", toolId: "write_artifact", next: "first" }, writeNode("first", "b"),
+    { id: "b", type: "approval", toolId: "write_artifact", next: "second" }, writeNode("second", "out"),
+    { id: "out", type: "output" },
+  ] };
+  const a = { ...writeApproval, gateId: "a", occurrence: 1 };
+  const b = { ...writeApproval, gateId: "b", occurrence: 1 };
+  const run = await wf.run(twoGates, 1, { approvals: [b, a] });
+  expect(run.status).toBe("completed");
+  expect(run.artifacts.map(x => x.name)).toEqual(["first","second"]);
+  expect(run.trace.filter(e => e.type === "tool_call").map(e => e.nodeId)).toEqual(["first","second"]);
+  expect(await wf.run(twoGates, 1, { approvals: [a, a] })).toMatchObject({
+    status: "awaiting_approval", artifacts: [{ name: "first", value: 1 }],
+  });
+});
+
+it("requires a separate occurrence grant on each visit to the same loop gate", async () => {
+  const repeated: lab.WorkflowGraph = { start: "loop", nodes: [
+    { id: "loop", type: "loop", iterations: 2, body: "gate", next: "out" },
+    { id: "gate", type: "approval", toolId: "write_artifact", next: "save" },
+    writeNode("save", "loop"), { id: "out", type: "output" },
+  ] };
+  const grant = { ...writeApproval, gateId: "gate", occurrence: 1 };
+  const wf = new lab.WorkflowRuntime();
+  const waiting = await wf.run(repeated, 1, { approvals: [grant, grant] });
+  expect(waiting.artifacts).toHaveLength(1);
+  expect(waiting.status).toBe("awaiting_approval");
+  const done = await wf.run(repeated, 1, { approvals: [grant, { ...grant, occurrence: 2 }] });
+  expect(done.status).toBe("completed");
+  expect(done.artifacts).toHaveLength(2);
+});

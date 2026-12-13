@@ -1,4 +1,4 @@
-import { ToolContractError, ToolRegistry } from "./tool-registry";
+import { ToolContractError, ToolRegistry, toolErrorMessage } from "./tool-registry";
 import { stepLimit, type AgentConfig, type AgentInput, type AgentResult, type AgentState,
   type LabArgs, type LabStatus } from "./agent-types";
 
@@ -47,11 +47,13 @@ export class AgentRuntime {
     for (;;) {
       try {
         const call = this.model.decide(state);
+        state.trace.push(call
+          ? { type: "model_decision", toolId: call.toolId, value: "SIMULATION: deterministic mock model" }
+          : { type: "model_decision", value: "SIMULATION: deterministic mock model (finish)" });
         if (!call) return stop("completed", "completed");
         if (state.steps >= state.maxSteps) return stop("failed", "max_steps");
         if (config.interruptAfter !== undefined && state.steps >= config.interruptAfter) return stop("interrupted", "interrupted");
         const { toolId, args } = call;
-        state.trace.push({ type: "model_decision", toolId, value: "SIMULATION: deterministic mock model" });
         const def = this.registry.authorize(toolId, access);
         if (def.permissionLevel === "write") state.trace.push({ type: "approved", toolId });
         state.steps++;
@@ -59,7 +61,7 @@ export class AgentRuntime {
         try {
           state.value = await this.registry.execute(toolId, args, access);
         } catch (err) {
-          state.trace.push({ type: "tool_error", toolId, value: err instanceof Error ? err.message : "tool_error" });
+          state.trace.push({ type: "tool_error", toolId, value: toolErrorMessage(err) });
           if (err instanceof ToolContractError || state.retries >= def.retryPolicy.maxRetries || state.steps >= state.maxSteps) throw err;
           state.retries++;
           state.trace.push({ type: "retry", toolId });
@@ -70,7 +72,7 @@ export class AgentRuntime {
         state.retries = 0;
         if (toolId === "write_artifact") state.artifacts.push({ name: String(args.name), value: args.value });
       } catch (err) {
-        const reason = err instanceof Error ? err.message : "tool_error";
+        const reason = toolErrorMessage(err);
         return stop(err instanceof ToolContractError && reason === "approval_required" ? "awaiting_approval" : "failed", reason);
       }
     }
