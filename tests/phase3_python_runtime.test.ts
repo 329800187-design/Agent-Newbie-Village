@@ -42,6 +42,9 @@ describe("Phase 3 Python execution boundary", () => {
     const nestedLoop = await runtime.execute({ code: "if False:\n  while True:\n    pass", input: {} });
     expect(nestedLoop.status).toBe("error");
     expect(nestedLoop.stderr).toContain("TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
+    const unreachableLoop = await runtime.execute({ code: "while False:\n  while True:\n    pass", input: {} });
+    expect(unreachableLoop.status).toBe("error");
+    expect(unreachableLoop.stderr).toContain("TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
   });
 
   it("stops known runaway code at the configured timeout", async () => {
