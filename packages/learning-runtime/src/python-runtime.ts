@@ -1,0 +1,234 @@
+import {
+  makePythonWorkerRequest,
+  type PythonExecutionMode,
+  type PythonExecutionStatus,
+  type PythonTraceEvent,
+  type PythonWorkerLike,
+  type PythonWorkerRequest,
+  type PythonWorkerResponse,
+  type PythonWorkerResult,
+} from "./python-worker";
+
+export type {
+  PythonExecutionMode,
+  PythonExecutionStatus,
+  PythonTraceEvent,
+  PythonWorkerLike,
+  PythonWorkerRequest,
+  PythonWorkerResponse,
+  PythonWorkerResult,
+};
+
+export interface PythonExecutionRequest {
+  code: string;
+  input?: Record<string, unknown>;
+  timeoutMs?: number;
+}
+
+export interface PythonExecutionResult extends PythonWorkerResult {
+  requestId: string;
+}
+
+export interface PythonRuntimeOptions {
+  mode?: PythonExecutionMode;
+  defaultTimeoutMs?: number;
+  workerFactory?: () => PythonWorkerLike;
+}
+
+interface ActiveWorkerRun {
+  requestId: string;
+  worker: PythonWorkerLike;
+  resolve: (result: PythonExecutionResult) => void;
+  timer: ReturnType<typeof setTimeout>;
+}
+
+export class PythonRuntime {
+  private readonly mode: PythonExecutionMode;
+  private readonly defaultTimeoutMs: number;
+  private readonly workerFactory?: () => PythonWorkerLike;
+  private sequence = 0;
+  private active?: ActiveWorkerRun;
+
+  constructor(options: PythonRuntimeOptions = {}) {
+    this.mode = options.mode ?? "TRACE_SIMULATION";
+    this.defaultTimeoutMs = options.defaultTimeoutMs ?? 1000;
+    this.workerFactory = options.workerFactory;
+  }
+
+  async execute(request: PythonExecutionRequest): Promise<PythonExecutionResult> {
+    const requestId = `python-${++this.sequence}`;
+    const timeoutMs = request.timeoutMs ?? this.defaultTimeoutMs;
+    if (this.mode === "TRACE_SIMULATION") {
+      return { requestId, ...simulatePython(request.code, request.input ?? {}, timeoutMs) };
+    }
+    if (!this.workerFactory) {
+      return {
+        requestId,
+        mode: "PYODIDE",
+        status: "error",
+        stdout: "",
+        stderr: "PYODIDE_RUNTIME_NOT_BUNDLED",
+        trace: [{ kind: "POLICY", message: "PYODIDE_RUNTIME_NOT_BUNDLED" }],
+      };
+    }
+    return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs);
+  }
+
+  async terminate(): Promise<void> {
+    const active = this.active;
+    if (!active) return;
+    clearTimeout(active.timer);
+    this.active = undefined;
+    active.worker.terminate();
+    active.resolve({
+      requestId: active.requestId,
+      mode: "PYODIDE",
+      status: "terminated",
+      stdout: "",
+      stderr: "TERMINATED",
+      trace: [{ kind: "POLICY", message: "TERMINATED" }],
+    });
+  }
+
+  private executeInWorker(
+    requestId: string,
+    code: string,
+    input: Record<string, unknown>,
+    timeoutMs: number,
+  ): Promise<PythonExecutionResult> {
+    const worker = this.workerFactory!();
+    return new Promise((resolve) => {
+      const finish = (result: PythonExecutionResult): void => {
+        const active = this.active;
+        if (!active || active.requestId !== requestId) return;
+        clearTimeout(active.timer);
+        this.active = undefined;
+        resolve(result);
+      };
+      const timer = setTimeout(() => {
+        const active = this.active;
+        if (!active || active.requestId !== requestId) return;
+        this.active = undefined;
+        worker.terminate();
+        resolve({
+          requestId,
+          mode: "PYODIDE",
+          status: "timeout",
+          stdout: "",
+          stderr: "TIMEOUT",
+          trace: [{ kind: "POLICY", message: "TIMEOUT" }],
+        });
+      }, timeoutMs);
+      this.active = { requestId, worker, resolve, timer };
+      worker.onmessage = (event) => {
+        const message = event.data as PythonWorkerResponse;
+        if (message.type !== "result" || message.requestId !== requestId) return;
+        finish({ requestId, ...message.result });
+      };
+      worker.onerror = (event) => {
+        finish({
+          requestId,
+          mode: "PYODIDE",
+          status: "error",
+          stdout: "",
+          stderr: event.message || "PYODIDE_WORKER_ERROR",
+          trace: [{ kind: "ERROR", message: event.message || "PYODIDE_WORKER_ERROR" }],
+        });
+      };
+      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs));
+    });
+  }
+}
+
+function simulatePython(code: string, input: Record<string, unknown>, timeoutMs: number): PythonWorkerResult {
+  const trace: PythonTraceEvent[] = [{ kind: "SIMULATION", message: "TRACE_SIMULATION: no Python interpreter was invoked" }];
+  const source = code.replaceAll("\r\n", "\n");
+  if (/\bwhile\s+True\b|\bwhile\s+1\s*:/u.test(source)) {
+    trace.push({ kind: "POLICY", message: `TIMEOUT after ${timeoutMs}ms` });
+    return { mode: "TRACE_SIMULATION", status: "timeout", stdout: "", stderr: "TIMEOUT", trace };
+  }
+  if (/\b(open|Path)\s*\(/u.test(source)) return policyError(trace, "HOST_FILE_ACCESS_DISABLED");
+  if (/\b(import|from)\s+(requests|urllib|socket|httpx)\b/u.test(source)) return policyError(trace, "NETWORK_DISABLED");
+  if (/\b(pip|micropip|subprocess)\b|\binstall\s*\(/u.test(source)) return policyError(trace, "PACKAGE_INSTALL_DISABLED");
+  if (!balanced(source)) return runtimeError(trace, "SyntaxError: unbalanced delimiters");
+  const raiseMatch = source.match(/\braise\s+\w+\(["']([^"']*)["']\)/u);
+  if (raiseMatch) return runtimeError(trace, raiseMatch[1]);
+
+  const values: Record<string, unknown> = { ...input };
+  const stdout: string[] = [];
+  const lines = source.split("\n");
+  for (const [index, rawLine] of lines.entries()) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    trace.push({ kind: "TRACE", message: `simulated line ${index + 1}`, line: index + 1 });
+    const assignment = line.match(/^([A-Za-z_]\w*)\s*=\s*(.+)$/u);
+    if (assignment && !line.includes("==")) {
+      values[assignment[1]] = evaluateExpression(assignment[2], values);
+      continue;
+    }
+    const printMatch = line.match(/^print\((.*)\)\s*$/u);
+    if (printMatch) {
+      stdout.push(formatValue(evaluateExpression(printMatch[1], values)));
+      continue;
+    }
+    if (/^(def|for|if|else:|elif|return\b|try:|except\b)/u.test(line)) continue;
+    if (!/^[A-Za-z_]\w*\s*\(/u.test(line)) return runtimeError(trace, `TraceSimulation cannot model line ${index + 1}`);
+  }
+  return { mode: "TRACE_SIMULATION", status: "ok", stdout: stdout.length ? `${stdout.join("\n")}\n` : "", stderr: "", trace };
+}
+
+function policyError(trace: PythonTraceEvent[], code: string): PythonWorkerResult {
+  trace.push({ kind: "POLICY", message: code });
+  return { mode: "TRACE_SIMULATION", status: "error", stdout: "", stderr: code, trace };
+}
+
+function runtimeError(trace: PythonTraceEvent[], message: string): PythonWorkerResult {
+  trace.push({ kind: "ERROR", message });
+  return { mode: "TRACE_SIMULATION", status: "error", stdout: "", stderr: message, trace };
+}
+
+function balanced(source: string): boolean {
+  const pairs: Record<string, string> = { ")": "(", "]": "[", "}": "{" };
+  const stack: string[] = [];
+  for (const character of source) {
+    if ("([{\"'".includes(character)) stack.push(character);
+    if (")]}'\"".includes(character)) {
+      const expected = pairs[character];
+      const previous = stack.pop();
+      if (character === "'" || character === '"') continue;
+      if (previous !== expected) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+function evaluateExpression(expression: string, values: Record<string, unknown>): unknown {
+  const trimmed = expression.trim();
+  if ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'"))) return trimmed.slice(1, -1);
+  if (/^-?\d+(?:\.\d+)?$/u.test(trimmed)) return Number(trimmed);
+  if (trimmed in values) return values[trimmed];
+  const lenMatch = trimmed.match(/^len\((.+)\)$/u);
+  if (lenMatch) {
+    const value = evaluateExpression(lenMatch[1], values);
+    return typeof value === "string" || Array.isArray(value) ? value.length : 0;
+  }
+  if ((trimmed.startsWith("[") && trimmed.endsWith("]")) || (trimmed.startsWith("{") && trimmed.endsWith("}"))) {
+    try { return JSON.parse(trimmed.replaceAll("'", '"')); } catch { return trimmed; }
+  }
+  const arithmetic = trimmed.match(/^(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)$/u);
+  if (arithmetic) {
+    const left = Number(arithmetic[1]);
+    const right = Number(arithmetic[3]);
+    if (arithmetic[2] === "+") return left + right;
+    if (arithmetic[2] === "-") return left - right;
+    if (arithmetic[2] === "*") return left * right;
+    return right === 0 ? 0 : left / right;
+  }
+  return trimmed;
+}
+
+function formatValue(value: unknown): string {
+  if (typeof value === "string") return value;
+  if (value === undefined) return "None";
+  return JSON.stringify(value);
+}
