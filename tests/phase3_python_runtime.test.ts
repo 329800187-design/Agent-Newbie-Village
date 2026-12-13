@@ -52,6 +52,8 @@ describe("Phase 3 Python execution boundary", () => {
     const result = await runtime.execute({ code: "while True:\n  pass", input: {}, timeoutMs: 5 });
     expect(result.status).toBe("timeout");
     expect(result.stderr).toContain("TIMEOUT");
+    const commented = await runtime.execute({ code: "\n# keep running\nwhile True:\n  pass", input: {}, timeoutMs: 5 });
+    expect(commented.status).toBe("timeout");
   });
 
   it("rejects host file, network, and unknown package access", async () => {

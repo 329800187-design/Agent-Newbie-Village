@@ -145,7 +145,9 @@ function simulatePython(code: string, input: Record<string, unknown>, timeoutMs:
   const trace: PythonTraceEvent[] = [{ kind: "SIMULATION", message: "TRACE_SIMULATION: no Python interpreter was invoked" }];
   const source = code.replaceAll("\r\n", "\n");
   const hasUnsupportedControlFlow = /^\s*(if|elif|else|for|def|try|except|while)\b/um.test(source);
-  const standaloneRunaway = /^while\s+(?:True|1)\s*:/u.test(source);
+  const firstSubstantiveLine = source.split("\n").find((line) => line.trim() && !line.trim().startsWith("#"))?.trimEnd() ?? "";
+  const standaloneRunaway = firstSubstantiveLine === firstSubstantiveLine.trimStart()
+    && /^while\s+(?:True|1)\s*:/u.test(firstSubstantiveLine);
   if (standaloneRunaway) {
     trace.push({ kind: "POLICY", message: `TIMEOUT after ${timeoutMs}ms` });
     return { mode: "TRACE_SIMULATION", status: "timeout", stdout: "", stderr: "TIMEOUT", trace };
