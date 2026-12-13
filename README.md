@@ -121,3 +121,18 @@ Agent-Newbie-Village/
 ## 许可
 
 私有仓库。代码仅供学习参考。
+
+---
+
+## Phase 3 核心产品开发状态
+
+Phase 3 在独立分支 `restart-2026/phase3-core-product` 提供新的游戏化学习工作台：世界地图、课程内容、可验证练习、失败诊断与重试、IndexedDB 原型进度、作品导出，以及三个离线项目夹具。
+
+```bash
+export PATH=/opt/homebrew/opt/node@20/bin:$PATH
+npm run dev:learner
+```
+
+项目要求 Node `>=20.19.0 <21`。`tools/start.command` 和 `tools/start.bat` 只使用本地依赖并在启动前执行离线环境检查，不会自动安装依赖或访问线上 Provider。
+
+当前验证范围：Phase 3 浏览器回归、旧 Phase 2 浏览器兼容回归、确定性运行时和构建均已通过；真实 Provider、真实 Pyodide 执行、产品负责人手工 UAT 和正式 Release 仍未运行或未验证。Phase 3 交付证据位于 `reports/restart-2026-phase3/`。
