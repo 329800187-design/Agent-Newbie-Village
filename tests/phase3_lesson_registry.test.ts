@@ -41,6 +41,30 @@ describe("work-brief lesson registry", () => {
       .toThrow(/duplicate lesson text/);
   });
 
+  it("distinguishes the state exercise readiness rule from an empty-source prototype run", () => {
+    const lesson = LESSON_REGISTRY.find((item) => item.unitId === "m2_state")!;
+
+    expect(lesson.explanation).toContain("练习模型");
+    expect(lesson.explanation).toMatch(/Phase 2.*MockProvider.*资料为空.*通过结构校验/);
+    expect(lesson.operation.instructions).toMatch(/0 份资料.*填齐四个必需字段/);
+    expect(lesson.validationRules.join(" ")).toMatch(/0 份资料.*字段齐全.*未就绪/);
+  });
+
+  it.each(["m2_control_flow", "m2_function_io"])("scopes %s to the learner's exercise model", (unitId) => {
+    const lesson = LESSON_REGISTRY.find((item) => item.unitId === unitId)!;
+
+    expect(lesson.explanation).toContain("练习模型");
+    expect(lesson.operation.instructions).toContain("0 份资料");
+  });
+
+  it("requires terminal evidence of reading the same file by both path types", () => {
+    const lesson = LESSON_REGISTRY.find((item) => item.unitId === "m1_terminal")!;
+
+    expect(lesson.operation.instructions).toMatch(/绝对路径.*cat/);
+    expect(lesson.validationRules.join(" ")).toMatch(/相对路径.*绝对路径.*相同/);
+    expect(lesson.artifact.description).toContain("绝对路径");
+  });
+
   it("links the prompt lesson to the shipped Prompt Builder exercise", () => {
     expect(LESSON_REGISTRY).toBeDefined();
     const lesson = LESSON_REGISTRY.find((item) => item.unitId === "m0_prompt_context");
