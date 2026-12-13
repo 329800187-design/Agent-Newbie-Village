@@ -7,16 +7,17 @@ PYODIDE_PACKAGE=314.0.8
 PYODIDE_LICENSE=MPL-2.0
 PYODIDE_OFFICIAL_DOCS=https://pyodide.org/en/stable/usage/webworker.html
 PYODIDE_LOCAL_BUNDLE=NOT_INCLUDED
-PYODIDE_EXECUTION=NOT_VERIFIED
+PYODIDE_EXECUTION=PYODIDE_NOT_VERIFIED
 TRACE_SIMULATION=IMPLEMENTED
-NETWORK_DEFAULT=DISABLED
-HOST_FILE_DEFAULT=DISABLED
-UNKNOWN_PACKAGE_INSTALL=DISABLED
+SIMULATION_NETWORK_POLICY=DISABLED
+SIMULATION_HOST_FILE_POLICY=DISABLED
+SIMULATION_UNKNOWN_PACKAGE_POLICY=DISABLED
+PYODIDE_WORKER_ISOLATION=NOT_VERIFIED
 ```
 
 The runtime exposes `PYODIDE` only through an injected Worker boundary. Because this repository does not yet include the complete self-hosted Pyodide distribution, a `PythonRuntime({ mode: "PYODIDE" })` without a Worker returns `PYODIDE_RUNTIME_NOT_BUNDLED`; it never silently falls back to the simulation. The default runtime is explicitly `TRACE_SIMULATION`, and its result carries the simulation label.
 
-The official Pyodide documentation states that browser execution can run in a module Web Worker and that a self-hosted deployment requires the Pyodide distribution files. This implementation does not load a CDN and does not claim that the simulation is real Python.
+The official Pyodide documentation states that browser execution can run in a module Web Worker and that a self-hosted deployment requires the Pyodide distribution files. This implementation does not load a CDN and does not claim that the simulation is real Python. The three policy flags are enforced by the trace simulator; enforcement by an injected real Worker remains `NOT_VERIFIED`.
 
 ## Automated evidence
 

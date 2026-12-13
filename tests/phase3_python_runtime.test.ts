@@ -7,7 +7,7 @@ import {
 describe("Phase 3 Python execution boundary", () => {
   it("runs a labeled trace simulation with input-dependent output", async () => {
     const runtime = new PythonRuntime();
-    const result = await runtime.execute({ code: 'print("hello")', input: {} });
+    const result = await runtime.execute({ code: "print(value)", input: { value: "hello" } });
     expect(result.mode).toBe("TRACE_SIMULATION");
     expect(result.status).toBe("ok");
     expect(result.stdout).toBe("hello\n");
@@ -30,6 +30,13 @@ describe("Phase 3 Python execution boundary", () => {
     expect(syntax.stderr).toContain("SyntaxError");
     expect(runtimeError.status).toBe("error");
     expect(runtimeError.stderr).toContain("bad input");
+  });
+
+  it("does not pretend to execute unsupported control flow in simulation", async () => {
+    const runtime = new PythonRuntime();
+    const result = await runtime.execute({ code: 'if False:\n  print("wrong")', input: {} });
+    expect(result.status).toBe("error");
+    expect(result.stderr).toContain("TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
   });
 
   it("stops known runaway code at the configured timeout", async () => {
@@ -55,9 +62,33 @@ describe("Phase 3 Python execution boundary", () => {
   it("reports unavailable real Python instead of silently simulating it", async () => {
     const runtime = new PythonRuntime({ mode: "PYODIDE" });
     const result = await runtime.execute({ code: "print(1)", input: {} });
-    expect(result.mode).toBe("PYODIDE");
+    expect(result.mode).toBe("TRACE_SIMULATION");
     expect(result.status).toBe("error");
     expect(result.stderr).toContain("PYODIDE_RUNTIME_NOT_BUNDLED");
+  });
+
+  it("terminates an earlier worker before accepting a newer execution", async () => {
+    const workers: DeferredWorker[] = [];
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => {
+      const worker = new DeferredWorker();
+      workers.push(worker);
+      return worker;
+    } });
+    const first = runtime.execute({ code: "print(1)", input: {} });
+    const second = runtime.execute({ code: "print(2)", input: {} });
+    await expect(first).resolves.toMatchObject({ status: "terminated", stderr: "TERMINATED" });
+    expect(workers[0].terminated).toBe(true);
+    const request = workers[1].posted[0] as { requestId: string };
+    workers[1].emit({ type: "result", requestId: request.requestId, result: { mode: "PYODIDE", status: "ok", stdout: "2\n", stderr: "", trace: [] } });
+    await expect(second).resolves.toMatchObject({ status: "ok", stdout: "2\n" });
+  });
+
+  it("terminates a worker when its real deadline expires", async () => {
+    const worker = new DeferredWorker();
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => worker });
+    const result = await runtime.execute({ code: "print(1)", input: {}, timeoutMs: 1 });
+    expect(result.status).toBe("timeout");
+    expect(worker.terminated).toBe(true);
   });
 
   it("can explicitly terminate a worker-backed execution", async () => {
@@ -83,5 +114,9 @@ class DeferredWorker implements PythonWorkerLike {
 
   terminate(): void {
     this.terminated = true;
+  }
+
+  emit(response: PythonWorkerResponse): void {
+    this.onmessage?.({ data: response } as MessageEvent<PythonWorkerResponse>);
   }
 }

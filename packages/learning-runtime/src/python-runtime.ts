@@ -61,14 +61,15 @@ export class PythonRuntime {
     if (this.mode === "TRACE_SIMULATION") {
       return { requestId, ...simulatePython(request.code, request.input ?? {}, timeoutMs) };
     }
+    if (this.active) await this.terminate();
     if (!this.workerFactory) {
       return {
         requestId,
-        mode: "PYODIDE",
+        mode: "TRACE_SIMULATION",
         status: "error",
         stdout: "",
         stderr: "PYODIDE_RUNTIME_NOT_BUNDLED",
-        trace: [{ kind: "POLICY", message: "PYODIDE_RUNTIME_NOT_BUNDLED" }],
+        trace: [{ kind: "POLICY", message: "PYODIDE_NOT_VERIFIED: PYODIDE_RUNTIME_NOT_BUNDLED" }],
       };
     }
     return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs);
@@ -146,6 +147,9 @@ function simulatePython(code: string, input: Record<string, unknown>, timeoutMs:
   if (/\bwhile\s+True\b|\bwhile\s+1\s*:/u.test(source)) {
     trace.push({ kind: "POLICY", message: `TIMEOUT after ${timeoutMs}ms` });
     return { mode: "TRACE_SIMULATION", status: "timeout", stdout: "", stderr: "TIMEOUT", trace };
+  }
+  if (/^\s*(if|elif|else|for|def|try|except|while)\b/um.test(source)) {
+    return runtimeError(trace, "TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
   }
   if (/\b(open|Path)\s*\(/u.test(source)) return policyError(trace, "HOST_FILE_ACCESS_DISABLED");
   if (/\b(import|from)\s+(requests|urllib|socket|httpx)\b/u.test(source)) return policyError(trace, "NETWORK_DISABLED");
