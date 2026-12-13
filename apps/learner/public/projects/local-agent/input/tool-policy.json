@@ -1,0 +1,6 @@
+{
+  "allowed_read_tools": ["read_fixture", "extract_fields", "validate_json"],
+  "write_tools_require_approval": ["write_artifact"],
+  "network": "disabled",
+  "host_filesystem": "disabled"
+}

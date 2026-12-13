@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "phase3-project-v1",
+  "projectId": "work-brief",
+  "title": "工作资料整理与结构化简报",
+  "lessonUnitIds": ["m0_prompt_context", "m1_artifact", "m2_trace"],
+  "inputData": {
+    "entrypoint": "input/meeting_notes.md",
+    "files": [
+      { "path": "input/meeting_notes.md", "role": "context", "description": "会议决定和待办" },
+      { "path": "input/weekly_updates.md", "role": "source", "description": "进展与待确认风险" },
+      { "path": "input/output_template.md", "role": "output-contract", "description": "四个必需输出字段" }
+    ]
+  },
+  "workflow": {
+    "id": "work-brief-repair",
+    "deterministic": true,
+    "offlineOnly": true,
+    "provider": "MockProvider",
+    "steps": [
+      { "id": "read-input", "action": "read_local_files", "input": "input/*.md", "output": "source_bundle" },
+      { "id": "build-prompt", "action": "build_structured_prompt", "input": "source_bundle", "output": "prompt.md" },
+      { "id": "validate-contract", "action": "validate_output_schema", "input": "prompt.md", "output": "validation" },
+      { "id": "export-artifact", "action": "export_local_artifact", "input": "validation", "output": "exports/" }
+    ]
+  },
+  "intentionalFailure": {
+    "id": "missing-unknowns-field",
+    "trigger": "Remove unknowns from output_schema before the MockProvider run",
+    "expectedStatus": "FAILED",
+    "expectedErrorCode": "OUTPUT_SCHEMA_INCOMPLETE",
+    "visibleEvidence": ["A failed run remains visible", "The validator names the missing unknowns field", "The diagnosis suggests checking the output template"]
+  },
+  "repairPath": {
+    "steps": ["Open input/output_template.md", "Add unknowns to the output schema", "Retry the same deterministic fixture", "Compare the new validation evidence with the failed run"],
+    "successEvidence": ["The validator passes", "The failed run and repair are both retained", "The exported artifact lists the repaired run"]
+  },
+  "validationRule": {
+    "id": "work-brief-output-contract",
+    "checks": ["summary exists", "facts exists", "unknowns exists", "next_steps exists", "source paths remain traceable", "the output has no unsupported external claim"],
+    "successState": "VALIDATOR_PASS with an exportable brief and execution trace"
+  },
+  "exportManifest": {
+    "schemaVersion": "phase3-project-export-v1",
+    "format": "offline-files",
+    "artifactType": "structured-work-brief",
+    "files": ["exports/prompt.md", "exports/work_brief.md", "exports/execution_trace.json", "exports/artifact-manifest.json"]
+  }
+}

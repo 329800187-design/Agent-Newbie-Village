@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "phase3-project-v1",
+  "projectId": "local-agent",
+  "title": "在本地资料上追踪一个受控 Agent 工作流",
+  "lessonUnitIds": ["m4_agent_model", "m4_tool_call", "m4_agent_trace", "m5_workflow", "m6_guardrail_approval"],
+  "inputData": {
+    "entrypoint": "input/support_requests.json",
+    "files": [
+      { "path": "input/support_requests.json", "role": "fixture-requests", "description": "不含个人敏感信息的虚构支持请求" },
+      { "path": "input/tool-policy.json", "role": "tool-policy", "description": "本地读工具和写工具的权限边界" }
+    ]
+  },
+  "workflow": {
+    "id": "local-agent-approval",
+    "deterministic": true,
+    "offlineOnly": true,
+    "provider": "DeterministicMockModel",
+    "steps": [
+      { "id": "read-request", "action": "read_fixture", "input": "input/support_requests.json", "output": "request" },
+      { "id": "classify", "action": "extract_fields", "input": "request", "output": "decision" },
+      { "id": "approval-gate", "action": "require_write_approval", "input": "decision", "output": "approval" },
+      { "id": "write-artifact", "action": "write_local_artifact_after_approval", "input": "decision", "output": "exports/" },
+      { "id": "evaluate-trace", "action": "validate_trace_order", "input": "execution_trace.json", "output": "validation" }
+    ]
+  },
+  "intentionalFailure": {
+    "id": "write-without-approval",
+    "trigger": "Run the workflow without supplying the explicit approval event for the write_artifact tool",
+    "expectedStatus": "FAILED",
+    "expectedErrorCode": "AWAITING_APPROVAL",
+    "visibleEvidence": ["The trace stops at the approval gate", "No write artifact is produced", "The learner sees which tool needs approval"]
+  },
+  "repairPath": {
+    "steps": ["Inspect the trace until the approval gate", "Confirm the tool name and requested artifact", "Submit one explicit approval event", "Resume from the checkpoint", "Validate the final trace order and export manifest"],
+    "successEvidence": ["The approval event precedes the write call", "The write artifact is listed once", "The evaluation reports the expected output and trajectory"]
+  },
+  "validationRule": {
+    "id": "local-agent-controlled-trace",
+    "checks": ["all tool calls are in the allow-list", "read runs before extract", "approval precedes write", "write produces one named artifact", "final output matches the fixture expectation"],
+    "successState": "EVALUATION_PASS with an approval-aware execution trace"
+  },
+  "exportManifest": {
+    "schemaVersion": "phase3-project-export-v1",
+    "format": "offline-files",
+    "artifactType": "agent-workflow-evidence",
+    "files": ["exports/decision.json", "exports/execution_trace.json", "exports/approval_log.json", "exports/artifact-manifest.json"]
+  }
+}

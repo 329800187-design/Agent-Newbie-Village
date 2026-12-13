@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "phase3-project-v1",
+  "projectId": "python-cleaning",
+  "title": "用 Python 清理一份离线交易表",
+  "lessonUnitIds": ["m3_python_basics", "m3_data_json", "m3_python_control_flow", "m3_script"],
+  "inputData": {
+    "entrypoint": "input/transactions.csv",
+    "files": [
+      { "path": "input/transactions.csv", "role": "source-table", "description": "含空白金额和重复订单的虚构交易表" }
+    ]
+  },
+  "workflow": {
+    "id": "python-cleaning-repair",
+    "deterministic": true,
+    "offlineOnly": true,
+    "provider": "TRACE_SIMULATION",
+    "steps": [
+      { "id": "read-csv", "action": "read_fixture_table", "input": "input/transactions.csv", "output": "rows" },
+      { "id": "normalize", "action": "trim_and_parse_amounts", "input": "rows", "output": "clean_rows" },
+      { "id": "validate", "action": "validate_required_columns_and_amounts", "input": "clean_rows", "output": "validation" },
+      { "id": "export", "action": "export_json_and_trace", "input": "validation", "output": "exports/" }
+    ]
+  },
+  "intentionalFailure": {
+    "id": "untrimmed-amount",
+    "trigger": "Submit the rows without trimming the amount column and without rejecting a duplicate order id",
+    "expectedStatus": "FAILED",
+    "expectedErrorCode": "VALIDATION_FAILED",
+    "visibleEvidence": ["The failed row number is shown", "The validator reports a non-numeric amount or duplicate order", "The trace records the rejected validation step"]
+  },
+  "repairPath": {
+    "steps": ["Inspect the failing row in the table preview", "Trim the amount string before parsing", "Keep the first occurrence of an order id and record the duplicate", "Retry the validator", "Export the cleaned rows and trace"],
+    "successEvidence": ["Every retained row has a numeric amount", "The duplicate is recorded as a warning rather than silently retained", "The JSON export and trace agree"]
+  },
+  "validationRule": {
+    "id": "python-cleaning-table-contract",
+    "checks": ["order_id is non-empty", "amount parses as a finite number", "order_id is unique in retained rows", "all input rows are accounted for", "warnings are explicit"],
+    "successState": "VALIDATOR_PASS with cleaned JSON, warning list, and execution trace"
+  },
+  "exportManifest": {
+    "schemaVersion": "phase3-project-export-v1",
+    "format": "offline-files",
+    "artifactType": "cleaned-table",
+    "files": ["exports/cleaned_transactions.json", "exports/validation_report.json", "exports/execution_trace.json"]
+  }
+}
