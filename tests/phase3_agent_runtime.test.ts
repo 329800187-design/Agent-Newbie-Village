@@ -140,3 +140,22 @@ it.each(["agent", "workflow"])("preserves string rejection diagnostics in the %s
   expect(run.stoppedReason).toBe("fixture unavailable");
   expect(run.trace.find(e => e.type === "tool_error")?.value).toBe("fixture unavailable");
 });
+
+it("invokes a registered write method with its tool definition as receiver after approval", async () => {
+  const r = new lab.ToolRegistry({}, false);
+  let calls = 0;
+  r.register({
+    ...registry().get("write_artifact")!,
+    retryPolicy: { maxRetries: 2 },
+    executionHandler() {
+      calls++;
+      return { attemptsAllowed: this.retryPolicy.maxRetries + 1 };
+    },
+  });
+  const args = { name: "slip", value: 7 };
+  await expect(r.execute("write_artifact", args)).rejects.toThrow("approval_required");
+  expect(calls).toBe(0);
+  expect(await r.execute("write_artifact", args, { approval })).toEqual({ attemptsAllowed: 3 });
+  expect(calls).toBe(1);
+  expect(r.get("write_artifact")).not.toHaveProperty("executionHandler");
+});

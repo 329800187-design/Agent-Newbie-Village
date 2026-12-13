@@ -25,7 +25,7 @@ export function toolErrorMessage(err: unknown): string {
 }
 
 export class ToolRegistry {
-  readonly #entries = new Map<string, { metadata: ToolMetadata; handler: ToolDefinition["executionHandler"] }>();
+  readonly #entries = new Map<string, { metadata: ToolMetadata; definition: ToolDefinition }>();
 
   constructor(fixtures: LabArgs = { lantern: { owner: "Moon Sprite", count: 4 } }, builtins = true) {
     if (!builtins) return;
@@ -69,7 +69,8 @@ export class ToolRegistry {
       outputSchema: Object.freeze({ ...def.outputSchema }),
       retryPolicy: Object.freeze({ ...def.retryPolicy }),
     });
-    this.#entries.set(def.toolId, { metadata, handler: def.executionHandler });
+    const definition = Object.freeze({ ...def, ...metadata, executionHandler: def.executionHandler });
+    this.#entries.set(def.toolId, { metadata, definition });
   }
   get(id: string) { return this.#entries.get(id)?.metadata; }
   list() { return Array.from(this.#entries.values(), entry => entry.metadata); }
@@ -88,7 +89,7 @@ export class ToolRegistry {
   }
 
   async execute(id: string, args: LabArgs, access: ToolAccess = {}): Promise<LabValue> {
-    const { metadata: def, handler } = this.#authorizedEntry(id, access);
+    const { definition: def } = this.#authorizedEntry(id, access);
     for (const [key, kind] of Object.entries(def.inputSchema)) {
       if (!Object.hasOwn(args, key) || !matches(args[key], kind)) throw new ToolContractError("invalid_input");
     }
@@ -97,7 +98,7 @@ export class ToolRegistry {
       const timeout = new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error("tool_timeout")), def.timeoutMs);
       });
-      const value = await Promise.race([handler(structuredClone(args)), timeout]);
+      const value = await Promise.race([def.executionHandler(structuredClone(args)), timeout]);
       if (!matches(value, def.outputSchema.type)) throw new ToolContractError("invalid_output");
       return structuredClone(value);
     } finally {

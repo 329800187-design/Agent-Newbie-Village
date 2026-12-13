@@ -87,3 +87,36 @@ it("requires a separate occurrence grant on each visit to the same loop gate", a
   expect(done.status).toBe("completed");
   expect(done.artifacts).toHaveLength(2);
 });
+
+it("resumes at gate B without replaying the first write handler", async () => {
+  const calls: string[] = [];
+  const registry = new lab.ToolRegistry({}, false);
+  registry.register({
+    ...new lab.ToolRegistry().get("write_artifact")!,
+    executionHandler({ name, value }) {
+      calls.push(String(name));
+      return { name, value };
+    },
+  });
+  const wf = new lab.WorkflowRuntime(registry);
+  const gates: lab.WorkflowGraph = { start: "a", nodes: [
+    { id: "a", type: "approval", toolId: "write_artifact", next: "first" }, writeNode("first", "b"),
+    { id: "b", type: "approval", toolId: "write_artifact", next: "second" }, writeNode("second", "out"),
+    { id: "out", type: "output" },
+  ] };
+  const a = { ...writeApproval, gateId: "a", occurrence: 1 };
+  const b = { ...writeApproval, gateId: "b", occurrence: 1 };
+  const paused = await wf.run(gates, 7, { approvals: [a], maxSteps: 5 });
+  expect(calls).toEqual(["first"]);
+  expect(paused.checkpoint).toMatchObject({ gateId: "b", occurrence: 1 });
+  const waiting = await wf.resume(paused.checkpoint!, { approvals: [a] });
+  expect(waiting.status).toBe("awaiting_approval");
+  const completed = wf.resume(waiting.checkpoint!, { approvals: [b] });
+  await expect(wf.resume(waiting.checkpoint!, { approvals: [b] })).rejects.toThrow("invalid_checkpoint");
+  const done = await completed;
+  expect(done.status).toBe("completed");
+  expect(calls).toEqual(["first", "second"]);
+  expect(done.artifacts).toEqual([{ name: "first", value: 7 }, { name: "second", value: { name: "first", value: 7 } }]);
+  expect(done.trace.filter(e => e.type === "node").map(e => e.nodeId)).toEqual(["a", "first", "b", "second", "out"]);
+  expect(paused.artifacts).toHaveLength(1);
+});
