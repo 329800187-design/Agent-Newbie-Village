@@ -25,7 +25,7 @@ export function toolErrorMessage(err: unknown): string {
 }
 
 export class ToolRegistry {
-  readonly #entries = new Map<string, { metadata: ToolMetadata; definition: ToolDefinition }>();
+  readonly #entries = new Map<string, { metadata: ToolMetadata; handler: ToolDefinition["executionHandler"] }>();
 
   constructor(fixtures: LabArgs = { lantern: { owner: "Moon Sprite", count: 4 } }, builtins = true) {
     if (!builtins) return;
@@ -69,8 +69,8 @@ export class ToolRegistry {
       outputSchema: Object.freeze({ ...def.outputSchema }),
       retryPolicy: Object.freeze({ ...def.retryPolicy }),
     });
-    const definition = Object.freeze({ ...def, ...metadata, executionHandler: def.executionHandler });
-    this.#entries.set(def.toolId, { metadata, definition });
+    const handler = def.executionHandler.bind(def);
+    this.#entries.set(metadata.toolId, { metadata, handler });
   }
   get(id: string) { return this.#entries.get(id)?.metadata; }
   list() { return Array.from(this.#entries.values(), entry => entry.metadata); }
@@ -89,17 +89,17 @@ export class ToolRegistry {
   }
 
   async execute(id: string, args: LabArgs, access: ToolAccess = {}): Promise<LabValue> {
-    const { definition: def } = this.#authorizedEntry(id, access);
-    for (const [key, kind] of Object.entries(def.inputSchema)) {
+    const { metadata, handler } = this.#authorizedEntry(id, access);
+    for (const [key, kind] of Object.entries(metadata.inputSchema)) {
       if (!Object.hasOwn(args, key) || !matches(args[key], kind)) throw new ToolContractError("invalid_input");
     }
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("tool_timeout")), def.timeoutMs);
+        timer = setTimeout(() => reject(new Error("tool_timeout")), metadata.timeoutMs);
       });
-      const value = await Promise.race([def.executionHandler(structuredClone(args)), timeout]);
-      if (!matches(value, def.outputSchema.type)) throw new ToolContractError("invalid_output");
+      const value = await Promise.race([handler(structuredClone(args)), timeout]);
+      if (!matches(value, metadata.outputSchema.type)) throw new ToolContractError("invalid_output");
       return structuredClone(value);
     } finally {
       clearTimeout(timer);

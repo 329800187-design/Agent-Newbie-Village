@@ -159,3 +159,24 @@ it("invokes a registered write method with its tool definition as receiver after
   expect(calls).toBe(1);
   expect(r.get("write_artifact")).not.toHaveProperty("executionHandler");
 });
+
+it("captures the original write method and its private receiver while enforcing the registered policy", async () => {
+  class SlipWriter {
+    #writes = 0;
+    get writes() { return this.#writes; }
+    executionHandler() { return { sequence: ++this.#writes }; }
+  }
+  const definition = Object.assign(new SlipWriter(), { ...registry().get("write_artifact")! });
+  const r = new lab.ToolRegistry({}, false);
+  r.register(definition);
+  definition.permissionLevel = "read";
+  definition.executionHandler = () => ({ sequence: 99 });
+
+  const args = { name: "slip", value: 7 };
+  await expect(r.execute("write_artifact", args)).rejects.toThrow("approval_required");
+  expect(definition.writes).toBe(0);
+  expect(r.get("write_artifact")?.permissionLevel).toBe("write");
+  expect(r.get("write_artifact")).not.toHaveProperty("executionHandler");
+  expect(await r.execute("write_artifact", args, { approval })).toEqual({ sequence: 1 });
+  expect(definition.writes).toBe(1);
+});
