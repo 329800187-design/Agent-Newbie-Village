@@ -60,8 +60,8 @@ The 39 Unit rows above remain the authoritative course status matrix. The follow
 
 | Project fixture | Primary Units | Fixture manifest | Automated novice simulation | Browser/UAT |
 | --- | --- | --- | --- | --- |
-| `work-brief` | `m0_prompt_context`, `m1_artifact`, `m2_trace` | `TEST_VERIFIED` | `TEST_VERIFIED` for visible failure → repair → validation → export | `NOT_RUN` |
-| `python-cleaning` | `m3_python_basics`, `m3_data_json`, `m3_python_control_flow`, `m3_script` | `TEST_VERIFIED` | `TEST_VERIFIED` through deterministic fixture checks | `NOT_RUN` |
-| `local-agent` | `m4_agent_model`, `m4_tool_call`, `m4_agent_trace`, `m5_workflow`, `m6_guardrail_approval` | `TEST_VERIFIED` | `TEST_VERIFIED` through approval-aware visible checks | `NOT_RUN` |
+| `work-brief` | `m0_prompt_context`, `m1_artifact`, `m2_trace` | `TEST_VERIFIED` | `NOT_VERIFIED` — generic visible repair simulator is tested; this manifest is not executed by it | `NOT_RUN` |
+| `python-cleaning` | `m3_python_basics`, `m3_data_json`, `m3_python_control_flow`, `m3_script` | `TEST_VERIFIED` | `NOT_VERIFIED` — generic visible repair simulator is tested; this manifest is not executed by it | `NOT_RUN` |
+| `local-agent` | `m4_agent_model`, `m4_tool_call`, `m4_agent_trace`, `m5_workflow`, `m6_guardrail_approval` | `TEST_VERIFIED` | `NOT_VERIFIED` — generic visible repair simulator is tested; this manifest is not executed by it | `NOT_RUN` |
 
-Task 7 evidence is offline and deterministic. It uses local fixture files, `MockProvider`/trace simulation metadata, and validators; it does not call a real provider, send network traffic, write external files, or replace the `SPEC_ONLY` status of unsupported Units. `REAL_USER_UAT=NOT_RUN` remains unchanged.
+Task 7 evidence is offline and deterministic. The generic black-box simulator contract is test-verified against a synthetic visible lesson; the three project manifests have not been executed by that simulator and therefore remain `NOT_VERIFIED` at the project-simulation level. The fixtures use local files, `MockProvider`/trace simulation metadata, and validators; they do not call a real provider, send network traffic, write external files, or replace the `SPEC_ONLY` status of unsupported Units. `REAL_USER_UAT=NOT_RUN` remains unchanged.

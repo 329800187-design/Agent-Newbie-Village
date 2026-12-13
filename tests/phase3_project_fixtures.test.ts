@@ -76,6 +76,16 @@ describe("Phase 3 practical project fixtures", () => {
     }
   });
 
+  it("binds repair evidence to the exported trace path and names the invalid-row repair", () => {
+    const localAgent = localAgentManifest as ProjectManifest;
+    const traceStep = localAgent.workflow.steps.find((step) => step.id === "evaluate-trace") as { input?: string } | undefined;
+    expect(traceStep?.input).toBe("exports/execution_trace.json");
+
+    const pythonCleaning = pythonCleaningManifest as ProjectManifest;
+    expect(pythonCleaning.repairPath.steps.some((step) => /non[- ]numeric|reject|quarantine/i.test(step))).toBe(true);
+    expect(pythonCleaning.repairPath.successEvidence.some((step) => /non[- ]numeric|reject|quarantine/i.test(step))).toBe(true);
+  });
+
   it("records official references as metadata only and keeps the registry complete", () => {
     expect(TECH_REFERENCE_REGISTRY.length).toBeGreaterThanOrEqual(6);
     expect(new Set(TECH_REFERENCE_REGISTRY.map((entry) => entry.id)).size)

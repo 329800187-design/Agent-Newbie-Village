@@ -29,8 +29,8 @@
     "visibleEvidence": ["The failed row number is shown", "The validator reports a non-numeric amount or duplicate order", "The trace records the rejected validation step"]
   },
   "repairPath": {
-    "steps": ["Inspect the failing row in the table preview", "Trim the amount string before parsing", "Keep the first occurrence of an order id and record the duplicate", "Retry the validator", "Export the cleaned rows and trace"],
-    "successEvidence": ["Every retained row has a numeric amount", "The duplicate is recorded as a warning rather than silently retained", "The JSON export and trace agree"]
+    "steps": ["Inspect the failing row in the table preview", "Trim the amount string before parsing", "Reject or quarantine the non-numeric amount row and record a row-level warning", "Keep the first occurrence of an order id and record the duplicate", "Retry the validator", "Export the cleaned rows and trace"],
+    "successEvidence": ["Every retained row has a numeric amount", "The non-numeric row is rejected or quarantined with an explicit warning", "The duplicate is recorded as a warning rather than silently retained", "The JSON export and trace agree"]
   },
   "validationRule": {
     "id": "python-cleaning-table-contract",

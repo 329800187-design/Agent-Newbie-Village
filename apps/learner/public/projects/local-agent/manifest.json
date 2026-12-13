@@ -20,7 +20,7 @@
       { "id": "classify", "action": "extract_fields", "input": "request", "output": "decision" },
       { "id": "approval-gate", "action": "require_write_approval", "input": "decision", "output": "approval" },
       { "id": "write-artifact", "action": "write_local_artifact_after_approval", "input": "decision", "output": "exports/" },
-      { "id": "evaluate-trace", "action": "validate_trace_order", "input": "execution_trace.json", "output": "validation" }
+      { "id": "evaluate-trace", "action": "validate_trace_order", "input": "exports/execution_trace.json", "output": "validation" }
     ]
   },
   "intentionalFailure": {
