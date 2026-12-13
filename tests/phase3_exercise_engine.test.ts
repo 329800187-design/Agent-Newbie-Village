@@ -25,6 +25,8 @@ describe("exercise engine with the real Prompt Builder adapter", () => {
 
     expect(brief.state.status).toBe("COMPLETED");
     expect(table.state.status).toBe("COMPLETED");
+    expect(brief.evidence[0].details?.mode).toBe("SIMULATION");
+    expect(table.evidence[0].details?.mode).toBe("SIMULATION");
     expect(brief.evidence[0].output).toMatchObject({ outputFormat: "brief" });
     expect(brief.evidence[0].output?.table).toBeUndefined();
     expect(table.evidence[0].output).toMatchObject({
@@ -43,7 +45,7 @@ describe("exercise engine with the real Prompt Builder adapter", () => {
       attempt: 1,
       valid: false,
       errorCode: "OUTPUT_SCHEMA_MISSING",
-      details: { requestHash: expect.any(String), semanticOutputHash: expect.any(String) },
+      details: { mode: "SIMULATION", requestHash: expect.any(String), semanticOutputHash: expect.any(String) },
     });
 
     expect(engine.retry()).toMatchObject({ state: { status: "READY" }, evidence: failed.evidence });
@@ -99,9 +101,50 @@ describe("exercise engine with the real Prompt Builder adapter", () => {
     expect(result.state.status).toBe("FAILED");
     expect(result.evidence[0]).toMatchObject({ valid: false, errorCode: "INVALID_INPUT" });
   });
+
+  it.each([
+    ["an empty task", { goal: " \n\t", sources: [] }],
+    ["a blank goal with sources", { goal: " \n\t" }],
+    ["a goal with no sources", { sources: [] }],
+    ["an unnamed source", { sources: [{ path: " ", content: "- 记录" }] }],
+    ["a blank source", { sources: [{ path: "fixtures/notes.md", content: " \n\t" }] }],
+  ] satisfies [string, Partial<PromptInput>][])("rejects %s", async (_label, overrides) => {
+    const result = await startPromptBuilder().submit({ ...validInput, ...overrides });
+
+    expect(result.state.status).toBe("FAILED");
+    expect(result.evidence).toMatchObject([{ attempt: 1, valid: false, errorCode: "INVALID_INPUT" }]);
+    expect(result.evidence[0].output).toBeUndefined();
+  });
 });
 
 describe("generic exercise rules", () => {
+  it("retains INVALID_OUTPUT evidence when a successful validator breaches the output schema", async () => {
+    const engine = new ExerciseEngine<number>();
+    engine.register({
+      exerciseId: "positive-measurement",
+      type: "measurement",
+      inputSchema: { accepts: (value): value is number => typeof value === "number" },
+      outputSchema: { accepts: (value): value is number => typeof value === "number" && value > 0 },
+      initialState: { status: "READY" },
+      validate: (input) => ({ valid: true, output: input, details: { measuredValue: input } }),
+      evidence: (state) => state.attempts,
+      hint: () => "Recheck the measurement.",
+      maxRetries: 1,
+      completionRule: () => true,
+    });
+    engine.start("positive-measurement");
+
+    const rejected = await engine.submit(-1);
+    expect(rejected.state.status).toBe("FAILED");
+    expect(rejected.evidence).toEqual([{
+      attempt: 1,
+      valid: false,
+      errorCode: "INVALID_OUTPUT",
+      details: { measuredValue: -1 },
+    }]);
+    expect(engine.retry().evidence).toEqual(rejected.evidence);
+  });
+
   it("requires the completion rule and ignores overlapping submissions", async () => {
     const engine = new ExerciseEngine<number>();
     engine.register({

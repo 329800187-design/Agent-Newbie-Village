@@ -12,15 +12,20 @@ function isStringList(value: unknown): value is string[] {
   return Array.isArray(value) && [...value].every((entry) => typeof entry === "string");
 }
 
+function isNonblankText(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
 function isPromptInput(value: unknown): value is PromptInput {
   return isRecord(value)
-    && typeof value.goal === "string"
+    && isNonblankText(value.goal)
     && (value.format === "brief" || value.format === "table")
     && isStringList(value.outputSchema)
     && isStringList(value.constraints)
     && Array.isArray(value.sources)
+    && value.sources.length > 0
     && [...value.sources].every((source) =>
-      isRecord(source) && typeof source.path === "string" && typeof source.content === "string"
+      isRecord(source) && isNonblankText(source.path) && isNonblankText(source.content)
     );
 }
 
@@ -53,6 +58,7 @@ export const PROMPT_BUILDER_EXERCISE: ExerciseDefinition<PromptInput, SemanticOu
       errorCode: validation.errorCode,
       output: result.output,
       details: {
+        mode: "SIMULATION",
         providerVersion: result.providerVersion,
         readablePrompt: built.readablePrompt,
         requestHash: result.requestHash,
