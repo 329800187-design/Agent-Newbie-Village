@@ -12,6 +12,8 @@ describe("Phase 3 Python execution boundary", () => {
     expect(result.status).toBe("ok");
     expect(result.stdout).toBe("hello\n");
     expect(result.trace.some((event) => event.kind === "SIMULATION")).toBe(true);
+    const changedInput = await runtime.execute({ code: "print(value)", input: { value: "world" } });
+    expect(changedInput.stdout).toBe("world\n");
   });
 
   it("changes the simulated result when code changes", async () => {
@@ -37,6 +39,9 @@ describe("Phase 3 Python execution boundary", () => {
     const result = await runtime.execute({ code: 'if False:\n  print("wrong")', input: {} });
     expect(result.status).toBe("error");
     expect(result.stderr).toContain("TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
+    const nestedLoop = await runtime.execute({ code: "if False:\n  while True:\n    pass", input: {} });
+    expect(nestedLoop.status).toBe("error");
+    expect(nestedLoop.stderr).toContain("TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
   });
 
   it("stops known runaway code at the configured timeout", async () => {
@@ -81,6 +86,25 @@ describe("Phase 3 Python execution boundary", () => {
     const request = workers[1].posted[0] as { requestId: string };
     workers[1].emit({ type: "result", requestId: request.requestId, result: { mode: "PYODIDE", status: "ok", stdout: "2\n", stderr: "", trace: [] } });
     await expect(second).resolves.toMatchObject({ status: "ok", stdout: "2\n" });
+  });
+
+  it("settles all earlier workers when three executions overlap", async () => {
+    const workers: DeferredWorker[] = [];
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => {
+      const worker = new DeferredWorker();
+      workers.push(worker);
+      return worker;
+    } });
+    const first = runtime.execute({ code: "print(1)", input: {} });
+    const second = runtime.execute({ code: "print(2)", input: {} });
+    const third = runtime.execute({ code: "print(3)", input: {} });
+    await expect(first).resolves.toMatchObject({ status: "terminated" });
+    await expect(second).resolves.toMatchObject({ status: "terminated" });
+    expect(workers[0].terminated).toBe(true);
+    expect(workers[1].terminated).toBe(true);
+    const request = workers[2].posted[0] as { requestId: string };
+    workers[2].emit({ type: "result", requestId: request.requestId, result: { mode: "PYODIDE", status: "ok", stdout: "3\n", stderr: "", trace: [] } });
+    await expect(third).resolves.toMatchObject({ status: "ok", stdout: "3\n" });
   });
 
   it("terminates a worker when its real deadline expires", async () => {

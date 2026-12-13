@@ -61,7 +61,7 @@ export class PythonRuntime {
     if (this.mode === "TRACE_SIMULATION") {
       return { requestId, ...simulatePython(request.code, request.input ?? {}, timeoutMs) };
     }
-    if (this.active) await this.terminate();
+    if (this.active) void this.terminate();
     if (!this.workerFactory) {
       return {
         requestId,
@@ -144,13 +144,13 @@ export class PythonRuntime {
 function simulatePython(code: string, input: Record<string, unknown>, timeoutMs: number): PythonWorkerResult {
   const trace: PythonTraceEvent[] = [{ kind: "SIMULATION", message: "TRACE_SIMULATION: no Python interpreter was invoked" }];
   const source = code.replaceAll("\r\n", "\n");
-  if (/\bwhile\s+True\b|\bwhile\s+1\s*:/u.test(source)) {
+  const hasUnsupportedControlFlow = /^\s*(if|elif|else|for|def|try|except|while)\b/um.test(source);
+  const standaloneRunaway = /^\s*while\s+(?:True|1)\s*:/um.test(source) && !/^\s*(if|elif|else|for|def|try|except)\b/um.test(source);
+  if (standaloneRunaway) {
     trace.push({ kind: "POLICY", message: `TIMEOUT after ${timeoutMs}ms` });
     return { mode: "TRACE_SIMULATION", status: "timeout", stdout: "", stderr: "TIMEOUT", trace };
   }
-  if (/^\s*(if|elif|else|for|def|try|except|while)\b/um.test(source)) {
-    return runtimeError(trace, "TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
-  }
+  if (hasUnsupportedControlFlow) return runtimeError(trace, "TRACE_SIMULATION_UNSUPPORTED_CONTROL_FLOW");
   if (/\b(open|Path)\s*\(/u.test(source)) return policyError(trace, "HOST_FILE_ACCESS_DISABLED");
   if (/\b(import|from)\s+(requests|urllib|socket|httpx)\b/u.test(source)) return policyError(trace, "NETWORK_DISABLED");
   if (/\b(pip|micropip|subprocess)\b|\binstall\s*\(/u.test(source)) return policyError(trace, "PACKAGE_INSTALL_DISABLED");
