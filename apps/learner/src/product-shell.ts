@@ -89,9 +89,10 @@ class ProductShell {
       if (!globalThis.indexedDB) throw new Error("INDEXEDDB_UNAVAILABLE");
       await this.repository.open();
       this.runtime.exposePrerequisites(["m0_ai_boundary", "m0_verify", "m1_terminal", "m1_files", "m2_state", "m2_control_flow", "m2_function_io"]);
-      this.exercise = this.engine.start(PROMPT_BUILDER_EXERCISE.exerciseId);
-      await this.progress.recordEvent({ id: `start:${SLICE_LESSONS[0].unitId}`, unitId: SLICE_LESSONS[0].unitId, kind: "start" });
       this.runtimeState = this.runtime.getState();
+      this.exercise = this.engine.start(PROMPT_BUILDER_EXERCISE.exerciseId);
+      await this.restoreExerciseState();
+      await this.progress.recordEvent({ id: `start:${SLICE_LESSONS[0].unitId}`, unitId: SLICE_LESSONS[0].unitId, kind: "start" });
       this.progressSnapshot = await this.progress.snapshot();
       const stored = await this.artifacts.list();
       const record = [...stored].reverse().find(item => item.name === "artifact-bundle");
@@ -107,6 +108,21 @@ class ProductShell {
       this.error = error instanceof Error ? error.message : String(error);
       this.root.innerHTML = `<style>${baseStyles()}</style><main class="error-shell"><div class="eyebrow">Agent 新手村 2.0 · Phase 3</div><h1>学习工作台暂时不可用</h1><p data-testid="shell-state">ERROR</p><pre>${esc(this.error)}</pre><p class="small">这是本地存储或运行环境错误，未把错误伪装成已完成。</p></main>`;
     }
+  }
+
+  private async restoreExerciseState(): Promise<void> {
+    const latest = this.runtimeState.runs.at(-1);
+    if (!latest) return;
+    this.draft = {
+      goal: latest.request.goal,
+      sources: latest.request.sources.map((source) => ({ ...source })),
+      outputSchema: latest.request.output_schema ? [...latest.request.output_schema] : [],
+      constraints: [...latest.request.constraints],
+      format: latest.request.format,
+    };
+    // The exercise session is ephemeral; replaying the latest deterministic request
+    // restores the user-visible READY/FAILED/COMPLETED state without granting progress.
+    this.exercise = await this.engine.submit(this.draft);
   }
 
   private render(): void {
@@ -255,7 +271,7 @@ function baseStyles(): string {
     .hero, .map-section, .current-section, .workbench-section, .progress-section { background: rgba(20, 32, 55, .9); border: 1px solid #344d7d; border-radius: 20px; padding: clamp(1rem, 2.5vw, 1.5rem); margin-bottom: 1rem; box-shadow: 0 16px 40px rgba(0,0,0,.18); }
     .hero { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; } .hero-state { display:flex; flex-direction:column; align-items:flex-end; gap:.4rem; color:#9ff0c4; font-weight:700; white-space:nowrap; }
     .eyebrow { color:#9bbdff; font-size:.75rem; letter-spacing:.09em; text-transform:uppercase; } .small { color:#aabbd8; font-size:.86rem; } .section-heading, .workbench-heading, .panel-title { display:flex; justify-content:space-between; gap:1rem; align-items:flex-start; }
-    .guide-row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1rem; margin-bottom:1rem; } .guide-card { display:flex; gap:.8rem; align-items:flex-start; background:rgba(20,32,55,.86); border:1px solid #344d7d; border-radius:16px; padding:1rem; } .guide-avatar { width:3rem; height:3rem; display:grid; place-items:center; border-radius:50%; background:#ffcf78; color:#18233a; font-size:1.5rem; flex:none; } .guide-role { display:block; color:#9bbdff; font-size:.82rem; margin-top:.2rem; } .guide-card p { margin:.5rem 0; color:#d5def2; } .guide-card small { color:#8fa4c7; }
+    .guide-row { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:1rem; margin-bottom:1rem; } .guide-card { display:flex; gap:.8rem; align-items:flex-start; background:rgba(20,32,55,.86); border:1px solid #344d7d; border-radius:16px; padding:1rem; } .guide-avatar { width:3rem; height:3rem; display:grid; place-items:center; position:relative; overflow:hidden; border-radius:50%; background:#ffcf78; color:#18233a; font-size:1.5rem; flex:none; } .guide-avatar img { width:100%; height:100%; object-fit:cover; border-radius:50%; } .guide-avatar .fallback-symbol[hidden] { display:none; } .guide-role { display:block; color:#9bbdff; font-size:.82rem; margin-top:.2rem; } .guide-card p { margin:.5rem 0; color:#d5def2; } .guide-card small { color:#8fa4c7; }
     .map-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.75rem; } .map-node { display:flex; gap:.7rem; align-items:center; text-align:left; border-radius:14px; padding:.8rem; background:#172744; color:#f5f7ff; border:1px solid #3d5889; } .map-node:disabled { opacity:.55; } .map-node.is-selected { border-color:#ffd078; box-shadow:0 0 0 2px rgba(255,208,120,.18); } .map-node[data-status="COMPLETED"], .map-node[data-status="MASTERED"] { border-color:#68d7a2; } .map-node[data-status="FAILED"] { border-color:#ff9d9d; } .map-node__number { display:grid; place-items:center; width:2rem; height:2rem; border-radius:50%; background:#345182; color:#ffe19b; font-weight:800; } .map-node__body { display:flex; flex-direction:column; gap:.25rem; } .map-node__body small { color:#aabbd8; }
     .saved-pill, .status-pill, .xp-badge { border-radius:999px; padding:.4rem .7rem; color:#132036; background:#9ff0c4; font-size:.78rem; font-weight:800; white-space:nowrap; } .status-pill { background:#ffd078; } .xp-badge { background:#ffcf78; }
     .lesson-grid, .progress-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1rem; } .lesson-grid > div, .progress-grid > div, .micro-lesson { border:1px solid #3c5687; border-radius:12px; padding:.8rem; background:#172744; } .lesson-grid ul { margin-bottom:0; padding-left:1.2rem; } .micro-lesson { margin:1rem 0; display:flex; flex-direction:column; gap:.3rem; color:#cdd9ef; }

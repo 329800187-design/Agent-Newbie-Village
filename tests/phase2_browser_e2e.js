@@ -36,7 +36,7 @@ async function main() {
     const page = await browser.newPage({ acceptDownloads: true });
     const diagnostics = {};
     attachCollectors(page, diagnostics);
-    await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle" });
+    await page.goto(`http://127.0.0.1:${PORT}/?shell=phase2`, { waitUntil: "networkidle" });
     report.assert(await page.locator('[data-testid="app-health"]').textContent() === "LOCAL_HTTP_READY", "本地 HTTP 页面可打开");
     report.assert(await page.locator('[data-testid="microteach-list"] [data-exposed="true"]').count() === 7, "七项前置微教学记录为 exposed");
 

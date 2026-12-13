@@ -50,6 +50,12 @@ async function main() {
     report.assert(await page.locator('[data-testid="progress-panel"]').isVisible(), "进度面板可见");
     report.assert(await page.locator('[data-testid="character-peipei"]').isVisible(), "培培角色可见");
     report.assert(await page.locator('[data-testid="character-xiaohei"]').isVisible(), "小黑角色可见");
+    report.assert(await page.locator('[data-testid="character-peipei-image"]').evaluate((image) => image.naturalWidth > 0), "培培从 manifest 指向的本地素材成功加载");
+    report.assert(await page.locator('[data-testid="character-xiaohei-image"]').evaluate((image) => image.naturalWidth > 0), "小黑从 manifest 指向的本地素材成功加载");
+    await page.locator('[data-testid="character-peipei-image"]').dispatchEvent("error");
+    await page.waitForFunction(() => document.querySelector('[data-testid="character-peipei"] .guide-avatar')?.getAttribute("data-asset-status") === "FALLBACK_MISSING");
+    report.assert((await page.locator('[data-testid="character-peipei-fallback"]').isVisible()), "素材加载失败时显示明确回退");
+    await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
     report.assert((await page.locator('[data-testid="current-lesson"]').textContent()).includes("输出契约"), "当前 lesson 来自 LESSON_REGISTRY");
 
@@ -61,6 +67,11 @@ async function main() {
     await page.click('[data-action="show-hint"]');
     report.assert((await page.locator('[data-testid="hint-panel"]').textContent()).includes("输出模板"), "修复提示可见且指向检查方向");
     report.assert(await page.locator('[data-action="retry"]').isEnabled(), "失败后允许重试");
+    await page.reload({ waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
+    report.assert((await page.locator('[data-testid="exercise-status"]').textContent()).includes("VALIDATOR_FAIL"), "刷新后恢复失败 exercise 状态");
+    report.assert(await page.locator('[data-action="retry"]').isEnabled(), "刷新后仍可继续修复重试");
+    report.assert(await page.locator('[data-action="show-hint"]').isEnabled(), "刷新后仍可查看失败提示");
 
     await page.locator('[data-field="output-schema"]').fill("summary,facts,unknowns,next_steps");
     await page.click('[data-action="retry"]');
