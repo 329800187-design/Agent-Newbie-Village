@@ -174,7 +174,7 @@
 - Create: `tools/start.command`
 - Create: `tools/start.bat`
 - Create: `tools/check-environment.mjs`
-- Create: `reports/restart-2026-phase3/COURSE_COMPLETION_MATRIX.md`
+- Modify: `reports/restart-2026-phase3/COURSE_COMPLETION_MATRIX.md`
 - Create: `reports/restart-2026-phase3/ASSET_RECOVERY_LIST.md`
 
 **Interfaces:**
