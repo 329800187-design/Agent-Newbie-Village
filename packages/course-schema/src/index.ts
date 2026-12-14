@@ -7,3 +7,4 @@ export * from "./content-registry";
 export * from "./content-validate";
 export * from "./lesson-registry";
 export * from "./status-matrix";
+export * from "./content-loader";
