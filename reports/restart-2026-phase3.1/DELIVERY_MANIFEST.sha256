@@ -1,0 +1,25 @@
+Agent Newbie Village Phase 3.1 SHA256 delivery manifest
+TASK=Agent Newbie Village Phase 3.1
+HASH_ALGORITHM=SHA256
+ZIP=agent-newbie-village-phase3.1.zip
+ZIP_SHA256=cc6f23429c4adcc2183b10bda9b6ecffed2696e90921f35a6b6799c0048f7680
+ZIP_FILE_ENTRY_COUNT=627
+ZIP_BYTES=12937446
+ZIP_EXCLUDES=.git,node_modules,apps/learner/node_modules,.runtime,ZIP itself,this manifest
+
+KEY_FILE_SHA256
+d7cced8ac2860b569cb3ee8b8c1a96e5130a41783116af2e69931647ce131327  packages/course-schema/src/phase31-curriculum.ts
+5037971596573a93c66ec62647e78cdf824fe5a364aa5ae54ad387e92e971146  packages/course-schema/src/asset-registry.ts
+e99c47dfca9276d128ffab57d20c2519aceb32760f0bffdd795781147df0e3b4  packages/learning-runtime/src/project-runtime.ts
+41a23a69ab37e1959e30209578c1063d1b1c4c9759d1a12a1bef1bb85bd1046d  packages/learning-runtime/src/pyodide-worker.ts
+208e5f5bd6a146f58911a1423ba555362e34ab37a4ad10bf167c9c5a3b840d9f  apps/learner/src/phase31-shell.ts
+188789fbcfad45ad5db526bb35399e9803a84bb275711a1828dbbc5c3a2c3bcb  tools/serve-dist.mjs
+6714ecad7de48d680ff22a55795cd8a9d8df7043b51430a744d8dad147060f74  reports/restart-2026-phase3.1/PHASE3_1_IMPLEMENTATION_REPORT.md
+97b78d1a3420e509d030ca1225cffb03390adebcbfef2d7d9e466b9e804cef34  reports/restart-2026-phase3.1/PHASE3_1_COURSE_COMPLETION_MATRIX.md
+a99ec3491086e71f4e3fde151a373211c9876f690e6f8cf6d5302e8d66ce8895  package.json
+e5df0a5f17c63bd4ec00f682ee8c06604ac3b1356174aa4b954b61b28f6a13fb  package-lock.json
+fcea4808e246569341af2dbfbcf935413a1048c000e3f7d4e499f7a317aead74  dist/learner/index.html
+90e4c6fd4f289e57b43ee1434f0bdd150afd4f82f1753b4953d120623de7f7db  reports/restart-2026-phase3.1/evidence/git-state.txt
+
+ARCHIVE_CONTENT_CHECK=PASS
+ARCHIVE_FORBIDDEN_ENTRIES=0

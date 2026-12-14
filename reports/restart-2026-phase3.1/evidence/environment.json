@@ -1,0 +1,16 @@
+{
+  "schemaVersion": "phase31-environment-evidence-v1",
+  "checkedAt": "2026-12-14",
+  "node": {
+    "detected": "v26.5.0",
+    "required": ">=20.19.0 <21",
+    "status": "NOT_VERIFIED"
+  },
+  "localVite": "PASS",
+  "localPyodide": "PASS",
+  "localMcpSdk": "PASS",
+  "prebuiltLearnerBundle": "PASS",
+  "networkProbeByEnvironmentCheck": "NOT_USED",
+  "dependencyInstall": "PERFORMED_BEFORE_VERIFICATION_FROM_PINNED_NPM_PACKAGES",
+  "offlineStartup": "STATIC_BUNDLE_SERVER_VERIFIED; NODE_VERSION_GATE_REMAINS_UNVERIFIED"
+}

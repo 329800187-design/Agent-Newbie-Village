@@ -1,0 +1,1 @@
+{"name":"本地知识助手","goal":"检索虚构资料并生成带来源报告","maxSteps":6,"failureStrategy":"stop_and_show_evidence"}

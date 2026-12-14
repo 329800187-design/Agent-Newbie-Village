@@ -1,7 +1,9 @@
 {
   "name": "agent-village-skeleton-tests",
   "private": true,
-  "workspaces": ["apps/learner"],
+  "workspaces": [
+    "apps/learner"
+  ],
   "scripts": {
     "test:runtime": "node tests/test_runtime_assets.js",
     "test:onboarding": "node tests/test_onboarding.js",
@@ -12,7 +14,9 @@
     "dev:learner": "vite --config apps/learner/vite.config.ts"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "playwright-core": "1.61.1",
+    "pyodide": "314.0.8",
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "vitest": "4.1.12"

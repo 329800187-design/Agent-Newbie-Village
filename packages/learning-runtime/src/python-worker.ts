@@ -24,6 +24,31 @@ export interface PythonWorkerResult {
   stdout: string;
   stderr: string;
   trace: PythonTraceEvent[];
+  output?: unknown;
+  executionDuration?: number;
+  resultHash?: string;
+}
+
+export function enforcePythonPolicy(code: string): PythonWorkerResult | undefined {
+  const trace: PythonTraceEvent[] = [];
+  if (/\b(open|Path)\s*\(/u.test(code)) {
+    trace.push({ kind: "POLICY", message: "HOST_FILE_ACCESS_DISABLED" });
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: "HOST_FILE_ACCESS_DISABLED", trace };
+  }
+  if (/\b(import|from)\s+(requests|urllib|socket|httpx)\b/u.test(code)) {
+    trace.push({ kind: "POLICY", message: "NETWORK_DISABLED" });
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: "NETWORK_DISABLED", trace };
+  }
+  if (/\b(pip|micropip|subprocess)\b|\binstall\s*\(/u.test(code)) {
+    trace.push({ kind: "POLICY", message: "PACKAGE_INSTALL_DISABLED" });
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: "PACKAGE_INSTALL_DISABLED", trace };
+  }
+  return undefined;
+}
+
+export function createBrowserPyodideWorker(): PythonWorkerLike {
+  if (typeof Worker === "undefined") throw new Error("PYODIDE_WORKER_UNAVAILABLE");
+  return new Worker(new URL("./pyodide-worker.ts", import.meta.url), { type: "module" }) as unknown as PythonWorkerLike;
 }
 
 export interface PythonWorkerResponse {

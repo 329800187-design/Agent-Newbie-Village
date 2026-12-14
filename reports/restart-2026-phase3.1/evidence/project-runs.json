@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "phase31-project-run-evidence-v1",
+  "realProviderUsed": false,
+  "realUserDataUsed": false,
+  "projects": {
+    "work-brief": {
+      "status": "COMPLETED",
+      "failurePath": "OUTPUT_SCHEMA_INCOMPLETE",
+      "repairPath": "add output schema and rerun",
+      "artifacts": ["brief.md", "brief.json", "source-map.json", "execution-trace.json", "artifact-manifest.json"],
+      "runtime": "MockProvider with deterministic request/output hashes"
+    },
+    "python-cleaning": {
+      "status": "COMPLETED",
+      "failurePath": "PYTHON_EXECUTION_FAILED on intentionally invalid amount",
+      "repairPath": "trim, reject invalid amount, quarantine duplicate, rerun",
+      "artifacts": ["main.py", "input.csv", "cleaned.csv", "summary.json", "execution-trace.json", "README.md", "artifact-manifest.json"],
+      "runtime": "real Pyodide in local Worker/Node verification adapter"
+    },
+    "local-agent": {
+      "status": "COMPLETED",
+      "failurePath": "approval_required",
+      "repairPath": "explicit write approval and checkpoint resume",
+      "artifacts": ["agent-config.json", "tools.json", "knowledge-base.json", "workflow.json", "execution-trace.json", "eval-report.json", "final-report.md", "artifact-manifest.json"],
+      "runtime": "AgentRuntime + ToolRegistry + DetailedEvaluation"
+    }
+  }
+}

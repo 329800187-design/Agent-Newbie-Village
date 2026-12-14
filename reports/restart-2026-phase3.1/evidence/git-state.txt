@@ -1,0 +1,38 @@
+GIT_BRANCH=restart-2026/phase3.1-core-completion
+HEAD=7ddf58307d5972d3714076ec5321003efd590c16
+BASELINE_HEAD=fec6779e505b2d10a5b3242824a8be92a5f747df
+WORKTREE_STATUS=DIRTY
+BASELINE_WORKTREE_BEFORE_IMPLEMENTATION=CLEAN
+
+Tracked modified paths at capture time:
+apps/learner/src/app-shell.ts
+apps/learner/vite.config.ts
+package-lock.json
+package.json
+packages/course-schema/src/index.ts
+packages/course-schema/src/tech-reference-registry.ts
+packages/exercise-engine/src/index.ts
+packages/learning-runtime/src/eval.ts
+packages/learning-runtime/src/index.ts
+packages/learning-runtime/src/memory-store.ts
+packages/learning-runtime/src/python-worker.ts
+tools/check-environment.mjs
+tools/start.bat
+tools/start.command
+
+Untracked implementation and delivery paths include:
+apps/learner/public/projects/{local-agent,python-cleaning,work-brief}
+apps/learner/src/phase31-shell.ts
+packages/course-schema/src/{asset-registry.ts,phase31-curriculum.ts}
+packages/exercise-engine/src/unit-exercises.ts
+packages/learning-runtime/src/{context-builder.ts,gamification.ts,harness.ts,mcp-lab.ts,project-runtime.ts,pyodide-node-adapter.ts,pyodide-worker.ts,python-experiments.ts,save-system.ts,skill-lab.ts,workflow-editor-model.ts}
+reports/restart-2026-phase3.1/
+tests/phase31_*.test.ts
+tests/phase31_browser_e2e.js
+tests/phase31_novice_simulation.js
+tools/serve-dist.mjs
+
+git diff --stat for tracked paths at capture time:
+14 files changed, 1765 insertions(+), 99 deletions(-)
+
+No reset, force push, main push, or historical Phase 1/2/3 overwrite was performed.

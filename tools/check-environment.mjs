@@ -28,6 +28,21 @@ const checks = [
     existsSync(join(root, "node_modules/.bin/vite")) || existsSync(join(root, "apps/learner/node_modules/.bin/vite")),
     "local Vite executable is available",
   ),
+  check(
+    "prebuilt_learner",
+    existsSync(join(root, "dist/learner/index.html")),
+    "prebuilt learner bundle is available for dependency-free offline serving",
+  ),
+  check(
+    "local_pyodide",
+    existsSync(join(root, "node_modules/pyodide/pyodide.mjs")) && existsSync(join(root, "node_modules/pyodide/pyodide.asm.wasm")),
+    "pinned Pyodide runtime files are available locally",
+  ),
+  check(
+    "local_mcp_sdk",
+    existsSync(join(root, "node_modules/@modelcontextprotocol/sdk")),
+    "official MCP SDK is available locally",
+  ),
   ...projectIds.map((projectId) => check(
     `project_${projectId}`,
     existsSync(join(root, "apps/learner/public/projects", projectId, "manifest.json")),

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "phase31-asset-evidence-v1",
+  "manifestEntries": 172,
+  "byManifestStatus": {
+    "final": 63,
+    "placeholder": 108,
+    "candidate": 1
+  },
+  "sha256Verified": 0,
+  "assetRecovery": "NOT_RUN",
+  "onlineReleaseDownload": "NOT_RUN",
+  "overwriteExistingAssets": false,
+  "recreationApproval": "REQUIRED_BEFORE_ACTION"
+}
