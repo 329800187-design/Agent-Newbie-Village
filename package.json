@@ -2,7 +2,7 @@
   "name": "agent-village-skeleton-tests",
   "private": true,
   "engines": {
-    "node": ">=22.12.0 <27"
+    "node": ">=22.12.0 <23 || >=24.0.0 <25 || >=26.0.0 <27"
   },
   "workspaces": [
     "apps/learner"

@@ -46,4 +46,14 @@ describe("Phase 3.1 Workflow Builder", () => {
     expect(model.graph.nodes.find(node => node.id === "condition")).toMatchObject({ yes: "loop", no: "out" });
     expect(model.graph.nodes.find(node => node.id === "loop")).toMatchObject({ body: "prompt", next: "out" });
   });
+
+  it("writes deterministic positions for the auto-layout command", () => {
+    const model = new WorkflowEditorModel(createWorkflowTemplate("WF01"));
+    const laidOut = model.autoLayout(2);
+    const positions = Object.values(laidOut.layout ?? {});
+    expect(positions).toHaveLength(4);
+    expect(new Set(positions.map(position => `${position.x}:${position.y}`)).size).toBe(4);
+    expect(laidOut.layout?.start).toEqual({ x: 0, y: 0 });
+    expect(laidOut.layout?.read).toEqual({ x: 0, y: 150 });
+  });
 });

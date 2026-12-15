@@ -120,6 +120,15 @@ export class WorkflowEditorModel {
     if (index < 0) throw new Error("NODE_NOT_FOUND");
     this.graph.nodes[index] = { ...this.graph.nodes[index], ...structuredClone(patch) } as WorkflowNode;
   }
+
+  autoLayout(columns = 4): WorkflowGraph {
+    const safeColumns = Math.max(1, Math.floor(columns));
+    this.graph.layout = Object.fromEntries(this.graph.nodes.map((node, index) => [node.id, {
+      x: (index % safeColumns) * 260,
+      y: Math.floor(index / safeColumns) * 150,
+    }]));
+    return structuredClone(this.graph);
+  }
 }
 
 export type { LabArgs, LabValue };

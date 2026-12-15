@@ -54,6 +54,13 @@ describe("deterministic Agent Lab", () => {
     expect(done.trace.findIndex(e => e.type === "approved")).toBeGreaterThan(-1);
     expect(done.status).toBe("completed");
   });
+  it("records an explicit rejection instead of silently writing an artifact", async () => {
+    const rt = new lab.AgentRuntime(registry());
+    const waiting = await rt.run({ allowedTools: tools }, { ...read, artifactName: "rejected.json" });
+    expect(waiting.status).toBe("awaiting_approval");
+    const rejected = await rt.resume(waiting.state, { rejection: { toolId: "write_artifact" } });
+    expect(rejected).toMatchObject({ status: "failed", stoppedReason: "approval_rejected", artifacts: [] });
+  });
   it.each([0, 1])("applies a registered tool's retry budget of %i", async maxRetries => {
     const r = new lab.ToolRegistry({}, false);
     const definition = registry().get("calculate")!;

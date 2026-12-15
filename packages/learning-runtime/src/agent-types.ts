@@ -15,9 +15,31 @@ export interface ToolDefinition {
 export type ToolMetadata = Readonly<Omit<ToolDefinition, "executionHandler">>;
 export interface ApprovalEvent { type: "approved"; toolId: string }
 export interface ToolAccess { allowedTools?: readonly string[]; approval?: ApprovalEvent }
-export interface AgentConfig extends ToolAccess { maxSteps?: number; interruptAfter?: number }
-export type AgentInput = ({ fixture: string; fields?: string[] } | { values: number[] } | { query: string })
-  & { artifactName?: string };
+export interface AgentConfig extends ToolAccess {
+  name?: string;
+  role?: string;
+  goal?: string;
+  instructions?: string;
+  inputSchema?: string[];
+  outputSchema?: string[];
+  tools?: string[];
+  memoryScope?: "session" | "task" | "project";
+  maxSteps?: number;
+  timeoutMs?: number;
+  retry?: number;
+  failurePolicy?: "stop" | "continue";
+  rejection?: { toolId: string };
+  interruptAfter?: number;
+}
+export interface AgentInput {
+  fixture?: string;
+  fields?: string[];
+  values?: number[];
+  query?: string;
+  artifactName?: string;
+  task?: string;
+  context?: LabValue;
+}
 export interface LabEvent {
   type: "model_decision" | "node" | "tool_call" | "tool_result" | "tool_error" | "retry" | "approved" | "stopped" | "completed";
   toolId?: string;
@@ -44,6 +66,7 @@ export interface AgentState {
   value: LabValue;
   maxSteps: number;
   allowedTools?: readonly string[];
+  config?: Pick<AgentConfig, "name" | "role" | "goal" | "instructions" | "inputSchema" | "outputSchema" | "tools" | "memoryScope" | "timeoutMs" | "retry" | "failurePolicy">;
 }
 export interface AgentResult extends LabResult { state: AgentState }
 export function isRecord(value: unknown): value is LabArgs {

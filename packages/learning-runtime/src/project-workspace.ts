@@ -12,6 +12,7 @@ import {
 } from "./project-runtime";
 import type { LabValue } from "./agent-types";
 import type { PromptFormat } from "./types";
+import type { PrototypeRepository } from "./indexeddb-storage";
 
 export type GuidedProjectStatus = "DRAFT" | "FAILED" | "VALIDATED";
 
@@ -22,6 +23,7 @@ export interface ProjectDraft {
   inputs: Record<string, LabValue>;
   lastFailureCode?: string;
   lastArtifactHash?: string;
+  updatedAt?: string;
 }
 
 export interface ProjectWorkspaceRun {
@@ -38,6 +40,15 @@ export interface ProjectExportBundle {
   bundleHash: string;
 }
 
+export interface StoredProjectWorkspace {
+  schemaVersion: "phase32-project-workspace-v1";
+  projectId: ProjectDraft["projectId"];
+  draft: ProjectDraft;
+  run?: ProjectWorkspaceRun;
+  bundle?: ProjectExportBundle;
+  updatedAt: string;
+}
+
 export function createProjectDraft(projectId: ProjectDraft["projectId"]): ProjectDraft {
   if (projectId === "work-brief") return {
     projectId, status: "DRAFT",
@@ -51,6 +62,32 @@ export function createProjectDraft(projectId: ProjectDraft["projectId"]): Projec
     projectId, status: "DRAFT", config: { topic: "", allowedTools: ["read_fixture", "extract_fields", "write_artifact"] },
     inputs: { task: "从本地资料提取主题和优先级" },
   };
+}
+
+export async function saveProjectWorkspace(repository: PrototypeRepository, workspace: Omit<StoredProjectWorkspace, "schemaVersion" | "updatedAt"> & { updatedAt?: string }): Promise<StoredProjectWorkspace> {
+  const saved: StoredProjectWorkspace = {
+    schemaVersion: "phase32-project-workspace-v1",
+    projectId: workspace.projectId,
+    draft: { ...structuredClone(workspace.draft), updatedAt: workspace.updatedAt ?? new Date().toISOString() },
+    ...(workspace.run ? { run: structuredClone(workspace.run) } : {}),
+    ...(workspace.bundle ? { bundle: structuredClone(workspace.bundle) } : {}),
+    updatedAt: workspace.updatedAt ?? new Date().toISOString(),
+  };
+  // Runtime traces intentionally contain optional diagnostic fields. Normalize
+  // the persistence boundary to JSON so undefined optional fields cannot make
+  // IndexedDB reject an otherwise valid project draft/run.
+  const persisted = JSON.parse(JSON.stringify(saved)) as StoredProjectWorkspace;
+  await repository.put(`project-workspace/${persisted.projectId}`, persisted as unknown as LabValue);
+  return persisted;
+}
+
+export async function loadProjectWorkspaces(repository: PrototypeRepository): Promise<Partial<Record<ProjectDraft["projectId"], StoredProjectWorkspace>>> {
+  const rows = await repository.transaction(tx => tx.entries("project-workspace/"));
+  return Object.fromEntries(rows.map(([, value]) => {
+    const workspace = value as unknown as StoredProjectWorkspace;
+    if (workspace.schemaVersion !== "phase32-project-workspace-v1") throw new Error("PROJECT_WORKSPACE_SCHEMA_INVALID");
+    return [workspace.projectId, structuredClone(workspace)];
+  })) as Partial<Record<ProjectDraft["projectId"], StoredProjectWorkspace>>;
 }
 
 export async function runProjectDraft(draft: ProjectDraft, runtime?: PythonRuntime): Promise<ProjectWorkspaceRun> {
@@ -69,7 +106,7 @@ export async function runProjectDraft(draft: ProjectDraft, runtime?: PythonRunti
     result = await runPythonCleaningProject(runtime, { source: String(draft.config.source ?? ""), inputCsv: String(draft.inputs.inputCsv ?? "") });
   } else {
     const allowedTools = Array.isArray(draft.config.allowedTools) ? draft.config.allowedTools.map(String) : [];
-    result = await runLocalAgentProject({ topic: String(draft.config.topic ?? ""), allowedTools });
+    result = await runLocalAgentProject({ topic: String(draft.config.topic ?? ""), task: String(draft.inputs.task ?? ""), allowedTools });
   }
   next.status = result.status === "COMPLETED" ? "VALIDATED" : "FAILED";
   next.lastFailureCode = result.failureCode;

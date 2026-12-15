@@ -93,6 +93,12 @@ export class PythonRuntime {
     });
   }
 
+  /** Terminate the active worker and reset request state for a clean run. */
+  async reset(): Promise<void> {
+    await this.terminate();
+    this.sequence = 0;
+  }
+
   private executeInWorker(
     requestId: string,
     code: string,

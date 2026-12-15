@@ -232,6 +232,7 @@ const LOCAL_AGENT_ALLOWED_TOOLS = ["read_fixture", "extract_fields", "write_arti
 export interface LocalAgentProjectOptions {
   runId?: string;
   topic?: string;
+  task?: string;
   allowedTools?: readonly string[];
 }
 
@@ -242,7 +243,8 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
   const runtime = new AgentRuntime(registry);
   const allowedTools = options.allowedTools ? [...options.allowedTools] : [...LOCAL_AGENT_ALLOWED_TOOLS];
   const config: AgentConfig = { allowedTools, maxSteps: 8 };
-  const initial = await runtime.run(config, { fixture: "support_request", fields: ["topic", "priority"], artifactName: "decision.json" });
+  const task = options.task?.trim() || `检索主题 ${fixture.topic} 并输出 decision`;
+  const initial = await runtime.run(config, { fixture: "support_request", fields: ["topic", "priority"], task, context: { topic: fixture.topic }, artifactName: "decision.json" });
   trace.push({ step: "initial_run", status: initial.status, stoppedReason: initial.stoppedReason, trace: initial.trace });
   if (initial.status !== "awaiting_approval") {
     return failureRun("local-agent", "APPROVAL_GATE_NOT_REACHED", "写入工具必须先停在显式审批门。", trace);
@@ -267,7 +269,7 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
     return { ...failureRun("local-agent", "AGENT_EVALUATION_FAILED", evaluation.failureReasons.join(","), trace), evaluation, agent: repaired };
   }
   const files: Record<string, string> = {
-    "agent-config.json": JSON.stringify({ ...config, provider: "DeterministicMockModel", offlineOnly: true }, null, 2),
+    "agent-config.json": JSON.stringify({ ...config, task, provider: "DeterministicMockModel", offlineOnly: true }, null, 2),
     "tools.json": JSON.stringify(registry.list(), null, 2),
     "knowledge-base.json": JSON.stringify({ sources: ["support_request"], records: [fixture] }, null, 2),
     "workflow.json": JSON.stringify({ steps: ["read_fixture", "extract_fields", "approval_gate", "write_artifact", "evaluate_trace"] }, null, 2),

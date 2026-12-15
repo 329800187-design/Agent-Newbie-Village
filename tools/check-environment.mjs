@@ -28,7 +28,7 @@ if (!new Set(["dev", "prebuilt"]).has(mode)) {
 }
 
 const commonChecks = [
-  check("node", nodeIsSupported(detectedNodeVersion), `detected ${detectedNodeVersion}; expected Node 22.12+ or 24.x/26.x and <27`),
+  check("node", nodeIsSupported(detectedNodeVersion), `detected ${detectedNodeVersion}; supported ranges are Node 22.12.x, 24.x, or 26.x`),
   check("root_package", existsSync(join(root, "package.json")), "package.json is present"),
   check("lockfile", existsSync(join(root, "package-lock.json")), "package-lock.json is present"),
 ];

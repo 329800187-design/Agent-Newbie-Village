@@ -14,7 +14,11 @@ export type WorkflowNode = { id: string } & (
   | { type: "validator"; required: string[]; next: string }
   | { type: "output" }
 );
-export interface WorkflowGraph { start: string; nodes: WorkflowNode[] }
+export interface WorkflowGraph {
+  start: string;
+  nodes: WorkflowNode[];
+  layout?: Record<string, { x: number; y: number }>;
+}
 
 export interface WorkflowConfig extends ToolAccess {
   maxSteps?: number;

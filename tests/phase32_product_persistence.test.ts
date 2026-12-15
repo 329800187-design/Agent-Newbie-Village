@@ -5,6 +5,7 @@ import {
   ProgressStore,
   SaveRepository,
   ScopedMemoryStore,
+  type GraduationEvidence,
 } from "../packages/learning-runtime/src";
 
 describe("Phase 3.2 product persistence contract", () => {
@@ -19,7 +20,16 @@ describe("Phase 3.2 product persistence contract", () => {
     });
     const snapshot = await progress.snapshot();
     expect(snapshot.states.m7_capstone_uat).toBe("COMPLETED");
-    expect(snapshot.achievements).toContain("graduation:phase32");
+    expect(snapshot.achievements).not.toContain("graduation:phase32");
+    const graduation: GraduationEvidence = {
+      requiredUnitIds: ["m7_capstone_uat"], completedUnitIds: ["m7_capstone_uat"],
+      qualityControlPassed: true, projectRequirementsPassed: true, projectBuilt: true,
+      agentExecuted: true, workflowExecuted: true, evalsPassed: true, approvalEvidence: true,
+      artifactFiles: ["artifact-manifest.json"], artifactHashVerified: true, projectImported: true,
+      independentUatPassed: true,
+    };
+    await progress.recordEvent({ id: "graduation-evidence", unitId: "m7_capstone_uat", kind: "graduation", evidence: { valid: true, runId: "graduation-1", taskId: "graduation", independent: true, graduation } });
+    expect((await progress.snapshot()).achievements).toContain("graduation:phase32");
 
     const artifacts = new ArtifactStore(repository);
     await artifacts.collect("uat-1", { name: "graduation-report", value: { status: "ok" } });
@@ -28,9 +38,10 @@ describe("Phase 3.2 product persistence contract", () => {
     await memory.remember("project", "graduation", "capstone-uji", { source: "user", confirmed: true });
 
     const saves = new SaveRepository(repository);
+    const graduatedSnapshot = await progress.snapshot();
     const save = await saves.get();
-    save.unitProgress.m7_capstone_uat = { state: snapshot.states.m7_capstone_uat };
-    save.achievements = snapshot.achievements;
+    save.unitProgress.m7_capstone_uat = { state: graduatedSnapshot.states.m7_capstone_uat };
+    save.achievements = graduatedSnapshot.achievements;
     save.artifacts.push({ runId: "uat-1", name: "graduation-report" });
     await saves.put(save);
     const backup = await saves.exportBackup();

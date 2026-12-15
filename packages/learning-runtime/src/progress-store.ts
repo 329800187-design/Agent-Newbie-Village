@@ -3,12 +3,15 @@ import type { CourseUnit } from "../../course-schema/src/types";
 import { canonicalJson } from "./canonical";
 import type { LabValue } from "./agent-types";
 import type { PrototypeRepository, PrototypeTransaction } from "./indexeddb-storage";
+import { GraduationValidator, type GraduationEvidence } from "./graduation-validator";
 
 export type UnitProgress = "LOCKED" | "AVAILABLE" | "IN_PROGRESS" | "FAILED" | "COMPLETED" | "MASTERED";
 // runId identifies a validator invocation; taskId identifies the exercise across retries.
-export type ProgressEvidence = { runId: string; taskId: string; valid: boolean; independent: boolean };
+export type ProgressEvidence = { runId: string; taskId: string; valid: boolean; independent: boolean; challengeId?: string; candidateHash?: string; trainingHash?: string; artifactRunId?: string };
 export type ProgressEvent = { id: string; unitId: string } & (
-  { kind: "start" } | { kind: "failure" | "completion" | "mastery"; evidence: ProgressEvidence }
+  { kind: "start" } |
+  { kind: "failure" | "completion" | "mastery"; evidence: ProgressEvidence } |
+  { kind: "graduation"; evidence: ProgressEvidence & { graduation: GraduationEvidence } }
 );
 type Unit = Pick<CourseUnit, "unitId" | "prerequisites">;
 function completed(state?: UnitProgress) { return state === "COMPLETED" || state === "MASTERED"; }
@@ -46,7 +49,6 @@ class Projection {
         this.states[unitId] = "COMPLETED";
         this.xp += 10;
         this.achievements.add("completed:" + unitId);
-        if (unitId === "m7_capstone_uat") this.achievements.add("graduation:phase32");
         for (const unit of this.course) {
           if (this.states[unit.unitId] === "LOCKED" && unit.prerequisites.every(id => completed(this.states[id])))
             this.states[unit.unitId] = "AVAILABLE";
@@ -59,6 +61,15 @@ class Projection {
         this.states[unitId] = "MASTERED";
         this.achievements.add("mastered:" + unitId);
         break;
+      case "graduation": {
+        if (!completed(state) || !evidence.independent) throw Error("GRADUATION_UNIT_NOT_COMPLETE");
+        const graduation = (event.evidence as ProgressEvidence & { graduation: GraduationEvidence }).graduation;
+        const result = new GraduationValidator().validate(graduation);
+        if (!result.valid) throw Error(`GRADUATION_NOT_READY:${result.failures.join(",")}`);
+        this.achievements.add("graduation:phase32");
+        this.xp += 100;
+        break;
+      }
       default: throw Error("UNKNOWN_PROGRESS_EVENT");
     }
   }

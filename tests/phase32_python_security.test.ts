@@ -6,6 +6,9 @@ describe("Phase 3.2 Python security boundary", () => {
     expect(enforcePythonPolicy('open("/etc/passwd")')?.stderr).toBe("HOST_FILE_ACCESS_DISABLED");
     expect(enforcePythonPolicy('open("/workspace/../secret")')?.stderr).toBe("HOST_FILE_ACCESS_DISABLED");
     expect(enforcePythonPolicy("import requests")?.stderr).toBe("NETWORK_DISABLED");
+    expect(enforcePythonPolicy("import js\njs.fetch('https://example.com')")?.stderr).toBe("JAVASCRIPT_BRIDGE_DISABLED");
+    expect(enforcePythonPolicy("from js import XMLHttpRequest")?.stderr).toBe("JAVASCRIPT_BRIDGE_DISABLED");
+    expect(enforcePythonPolicy("postMessage({'ok': True})")?.stderr).toBe("JAVASCRIPT_BRIDGE_DISABLED");
     expect(enforcePythonPolicy("import subprocess")?.stderr).toBe("PACKAGE_INSTALL_DISABLED");
     expect(enforcePythonPolicy("x = " + "1".repeat(100_001))?.stderr).toBe("INPUT_TOO_LARGE");
   });

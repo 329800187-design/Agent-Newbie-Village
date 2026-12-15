@@ -133,6 +133,6 @@ Phase 3.2 在分支 `restart-2026/phase3.2-product-integration` 提供完整的�
 npm run dev:learner
 ```
 
-项目支持 Node `>=22.12.0 <27`，推荐 Node 26 LTS（见 `.nvmrc`）。`tools/check-environment.mjs --mode=dev` 检查本地开发依赖；`--mode=prebuilt` 只检查 Node 与 `dist/learner`，不要求 `node_modules`。两个启动器都只使用本地文件，不会自动安装依赖、下载模型或访问线上 Provider。
+项目支持 Node `>=22.12.0 <23 || >=24.0.0 <25 || >=26.0.0 <27`，推荐 Node 26 LTS（见 `.nvmrc` 和 `.node-version`）。`tools/check-environment.mjs --mode=dev` 检查本地开发依赖；`--mode=prebuilt` 只检查 Node 与 `dist/learner`，不要求 `node_modules`。两个启动器都委托同一环境门禁，只使用本地文件，不会自动安装依赖、下载模型或访问线上 Provider。
 
 当前验证范围：确定性运行时、真实本地 Pyodide 适配器、构建和自动化浏览器回归均需以 Phase 3.2 报告中的新鲜日志为准；真实 Provider、真实用户 UAT、Windows Runner 实际执行和正式 Release 仍不在本轮范围。Phase 3.2 交付证据位于 `reports/restart-2026-phase3.2/`。

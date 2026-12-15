@@ -55,6 +55,14 @@ export function enforcePythonPolicy(code: string): PythonWorkerResult | undefine
     trace.push({ kind: "POLICY", message: "NETWORK_DISABLED" });
     return { mode: "PYODIDE", status: "error", stdout: "", stderr: "NETWORK_DISABLED", trace };
   }
+  // Pyodide intentionally exposes a JavaScript FFI. The learner sandbox does
+  // not grant that bridge: CSP limits browser connections, while this explicit
+  // policy prevents Python from reaching fetch/XHR/WebSocket/Worker APIs via
+  // ``import js``. This is a product boundary, not an OS-level sandbox claim.
+  if (/\b(?:import\s+js\b|from\s+js\b\s+import|js\s*\.\s*(?:fetch|XMLHttpRequest|WebSocket|WorkerGlobalScope|postMessage)|\b(?:XMLHttpRequest|WebSocket|WorkerGlobalScope|postMessage)\b)/u.test(code)) {
+    trace.push({ kind: "POLICY", message: "JAVASCRIPT_BRIDGE_DISABLED" });
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: "JAVASCRIPT_BRIDGE_DISABLED", trace };
+  }
   if (/\b(pip|micropip|subprocess)\b|\binstall\s*\(/u.test(code)) {
     trace.push({ kind: "POLICY", message: "PACKAGE_INSTALL_DISABLED" });
     return { mode: "PYODIDE", status: "error", stdout: "", stderr: "PACKAGE_INSTALL_DISABLED", trace };

@@ -17,6 +17,7 @@ export * from "./python-virtual-fs";
 export * from "./python-worker";
 export * from "./project-runtime";
 export * from "./project-workspace";
+export * from "./graduation-validator";
 export * from "./indexeddb-storage";
 export * from "./progress-store";
 export * from "./memory-store";

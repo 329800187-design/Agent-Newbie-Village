@@ -37,7 +37,11 @@ async function runAndExport(page, projectId) {
   await page.click(`[data-action="export-project"][data-project-id="${projectId}"]`);
   const file = await download;
   if (!file.suggestedFilename().includes(projectId)) throw new Error(`unexpected export filename: ${file.suggestedFilename()}`);
-  await page.click(`[data-action="import-project"][data-project-id="${projectId}"]`);
+  const importDir = path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser");
+  fs.mkdirSync(importDir, { recursive: true });
+  const importedPath = path.join(importDir, `${projectId}-roundtrip.json`);
+  await file.saveAs(importedPath);
+  await page.locator(`[data-action="import-project-file"][data-project-id="${projectId}"]`).setInputFiles(importedPath);
   await waitForText(page, '[data-testid="project-output"]', '"status": "REIMPORTED"');
 }
 
@@ -61,26 +65,45 @@ async function main() {
     report.assert(await page.locator('[data-testid="world-map"] .map-node').count() === 39, "39 个 Unit 由 CourseManifest 生成");
     report.assert(await page.locator('[data-testid="product-nav"] [data-nav]').count() === 7, "地图/任务/词典/实验室/作品/成就/设置导航可见");
     report.assert(await page.locator('[data-testid="guide-panel"] [data-testid="character-peipei"]').count() === 1 && await page.locator('[data-testid="guide-panel"] [data-testid="character-xiaohei"]').count() === 1, "培培与小黑引导可见");
-    report.assert(await page.locator('[data-testid="lesson-goal-card"]').isVisible() && await page.locator('[data-testid="lesson-operation"]').isVisible() && await page.locator('[data-testid="lesson-hints"]').isVisible(), "Lesson 四步教学骨架可见");
+    report.assert(await page.locator('[data-view="map"]').isVisible() && !(await page.locator('[data-view="task"]').first().isVisible()), "默认只显示地图主视图");
+    await page.click('[data-nav="task"]');
+    await page.waitForFunction(() => document.querySelector('[data-primary-view]')?.getAttribute('data-primary-view') === 'task');
+    report.assert(await page.locator('[data-testid="lesson-goal-card"]').isVisible() && await page.locator('[data-testid="lesson-operation"]').isVisible() && await page.locator('[data-testid="lesson-hints"]').isVisible(), "TASK 页面显示四步教学骨架");
+    report.assert(!(await page.locator('[data-view="map"]').isVisible()), "切换任务后地图主视图隐藏");
+    await page.click('[data-nav="map"]');
+    for (const route of ["dictionary", "achievements", "settings", "map"]) {
+      await page.click(`[data-nav="${route}"]`);
+      await page.waitForFunction(expected => document.querySelector('[data-primary-view]')?.getAttribute('data-primary-view') === expected, route);
+      const visibleRoutes = await page.locator('[data-view]:not([hidden])').evaluateAll(elements => [...new Set(elements.map(element => element.getAttribute("data-view")))].sort());
+      report.assert(visibleRoutes.length === 1 && visibleRoutes[0] === route, `${route.toUpperCase()} 页面独立可见`);
+    }
+    await page.click('[data-nav="task"]');
+    await page.goBack();
+    await page.waitForFunction(() => document.querySelector('[data-primary-view]')?.getAttribute('data-primary-view') === 'map');
+    await page.goForward();
+    await page.waitForFunction(() => document.querySelector('[data-primary-view]')?.getAttribute('data-primary-view') === 'task');
+    report.assert(await page.locator('[data-primary-view="task"]').count() === 1, "浏览器后退/前进保持导航状态");
 
-    const invalid = "{}";
-    const validClassifier = JSON.stringify({ classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "weekly_updates.md" } });
-    await page.locator('[data-field="exercise-json"]').fill(invalid);
     await page.click('[data-action="run-phase32-exercise"]');
     await waitForText(page, '[data-testid="exercise-status"]', "FAILED");
     report.assert((await page.locator('[data-testid="trace-panel"]').textContent()).includes("CLASSIFICATION_FIELDS"), "首个 Unit 失败证据来自结构化 Validator");
     await page.click('[data-action="phase32-hint"]');
     report.assert((await page.locator('[data-testid="exercise-hint"]').textContent()).length > 0, "失败后显示渐进提示");
     await page.click('[data-action="retry-phase32-exercise"]');
-    await page.locator('[data-field="exercise-json"]').fill(validClassifier);
+    await page.locator('[data-exercise-field="classFact"]').selectOption("FACT");
+    await page.locator('[data-exercise-field="classInference"]').selectOption("INFERENCE");
+    await page.locator('[data-exercise-field="classUnknown"]').selectOption("UNKNOWN");
+    await page.locator('[data-exercise-field="sourceFact"]').fill("weekly_updates.md");
+    await page.locator('[data-exercise-field="decision"]').fill("保留未知项并回查来源");
     await page.click('[data-action="run-phase32-exercise"]');
     await waitForText(page, '[data-testid="exercise-status"]', "COMPLETED");
     report.assert((await page.locator('[data-testid="artifact-preview"]').textContent()).includes("accepted"), "修复后生成可观察 Unit artifact");
-    await page.locator('[data-field="mastery-json"]').fill(JSON.stringify({ independentInput: true, transfer: "把事实/推断/未知分类迁移到客户周报" }));
+    await page.locator('[data-field="mastery-json"]').fill(JSON.stringify({ challengeId: "phase32-mastery-m0_ai_boundary", context: "把事实/推断/未知分类迁移到客户周报", input: { classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "customer_weekly.md", inference: "meeting_summary.md", unknown: "follow_up.md" }, decision: "保留未知项并回查来源" } }));
     await page.click('[data-action="submit-mastery"]');
     await waitForText(page, '[data-testid="mastery-status"]', "MASTERED");
     report.assert((await page.locator('[data-testid="unit-status"]').textContent()).includes("MASTERED"), "独立迁移挑战单独产生 MASTERED 状态");
 
+    await page.click('[data-nav="labs"]');
     await page.click('[data-lab="python"]');
     await page.locator('[data-field="python-code"]').fill('from pathlib import Path\nPath("/workspace/result.txt").write_text("ok")\nprint(Path("/workspace/result.txt").read_text())');
     await page.locator('[data-field="python-input"]').fill("{}");
@@ -88,6 +111,10 @@ async function main() {
     await page.click('[data-action="run-python"]');
     await waitForText(page, '[data-testid="lab-output"]', '"status": "ok"', 45_000);
     report.assert((await page.locator('[data-testid="lab-output"]').textContent()).includes('result.txt'), "Python Lab 通过真实虚拟文件读写产生结果");
+    await page.locator('[data-field="python-code"]').fill('import js\nprint("should not run")');
+    await page.click('[data-action="run-python"]');
+    await waitForText(page, '[data-testid="lab-output"]', "JAVASCRIPT_BRIDGE_DISABLED", 45_000);
+    report.assert((await page.locator('[data-testid="lab-output"]').textContent()).includes('JAVASCRIPT_BRIDGE_DISABLED'), "Python Lab 拒绝 JS Bridge 逃逸入口");
 
     await page.click('[data-lab="agent"]');
     await page.locator('[data-field="agent-tools"]').fill("read_fixture,extract_fields,write_artifact");
@@ -104,6 +131,7 @@ async function main() {
       { id: "write", type: "tool", toolId: "write_artifact", args: { name: "workflow-output", value: { $ref: "value" } }, next: "out" },
       { id: "out", type: "output" },
     ] };
+    await page.locator('[data-testid="lab-panel"] details').filter({ hasText: "高级 Graph JSON" }).click();
     await page.locator('[data-field="workflow-json"]').fill(JSON.stringify(approvalGraph, null, 2));
     await page.click('[data-action="validate-workflow"]');
     report.assert((await page.locator('[data-testid="lab-output"]').textContent()).includes('"status": "VALID"'), "Workflow 编辑图结构校验可见");
@@ -135,6 +163,7 @@ async function main() {
     await waitForText(page, '[data-testid="lab-output"]', "interrupted");
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
+    report.assert(await page.locator('[data-primary-view="labs"]').count() === 1 && await page.locator('[data-view="labs"]').isVisible(), "刷新后恢复 LABS 页面");
     await page.click('[data-lab="harness"]');
     await page.click('[data-action="resume-harness"]');
     await waitForText(page, '[data-testid="lab-output"]', '"status": "completed"');
@@ -174,8 +203,23 @@ async function main() {
     await runAndExport(page, "local-agent");
     report.assert((await page.locator('[data-testid="project-output"]').textContent()).includes("REIMPORTED"), "三个项目均支持导出后重新导入");
 
-    fs.mkdirSync(path.join(ROOT, "reports/restart-2026-phase3.2/evidence/browser"), { recursive: true });
-    await page.screenshot({ path: path.join(ROOT, "reports/restart-2026-phase3.2/evidence/browser/phase32-default-final.png"), fullPage: true });
+    await page.click('[data-nav="settings"]');
+    const backupDownload = page.waitForEvent("download");
+    await page.click('[data-action="export-backup"]');
+    const backupFile = await backupDownload;
+    const backupPath = path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser/learning-backup.json");
+    await backupFile.saveAs(backupPath);
+    await page.locator('[data-action="import-backup-file"]').setInputFiles(backupPath);
+    await waitForText(page, '[data-testid="backup-status"]', "BACKUP_LOADED");
+    await page.click('[data-action="verify-backup"]');
+    await waitForText(page, '[data-testid="backup-status"]', "BACKUP_VERIFIED");
+    page.once("dialog", dialog => dialog.accept());
+    await page.click('[data-action="restore-backup"]');
+    await waitForText(page, '[data-testid="backup-status"]', "RESTORED_AND_VERIFIED");
+    report.assert((await page.locator('[data-testid="backup-status"]').textContent()).includes("RESTORED_AND_VERIFIED"), "产品学习存档支持导出、验证、确认恢复和 Read Back");
+
+    fs.mkdirSync(path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser"), { recursive: true });
+    await page.screenshot({ path: path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser/phase32.1-final.png"), fullPage: true });
     report.assert(diagnostics.pageErrors?.length === 0, `无 pageerror (${diagnostics.pageErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.consoleErrors?.length === 0, `无 console error (${diagnostics.consoleErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.failedRequests?.length === 0, `无资源请求失败 (${diagnostics.failedRequests?.join(" | ") || ""})`);

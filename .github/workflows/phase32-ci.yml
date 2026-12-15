@@ -1,8 +1,8 @@
-name: Phase 3.2 product integration
+name: Phase 3.2.1 product integration
 
 on:
   push:
-    branches: ["restart-2026/phase3.2-product-integration"]
+    branches: ["restart-2026/phase3.2-product-integration", "restart-2026/phase3.2.1-core-closure"]
   pull_request:
     branches: [main]
   workflow_dispatch:

@@ -33,12 +33,29 @@ export interface Phase32ExerciseOutput {
   masteryKey: string;
 }
 
+export interface ValidatorSpec {
+  unitId: string;
+  exerciseId: string;
+  validatorId: string;
+  inputContract: string;
+  expectedConditions: string[];
+  negativeFixtures: Array<{ name: string; input: Phase32ExerciseInput }>;
+  repairFixture: Phase32ExerciseInput;
+  successFixture: Phase32ExerciseInput;
+  evidenceSchema: string[];
+  artifactSchema: string[];
+  completionPolicy: "validator_pass_and_artifact";
+  masteryPolicy: "independent_challenge_required";
+}
+
 export interface Phase32ExerciseDefinition extends ExerciseDefinition<Phase32ExerciseInput, Phase32ExerciseOutput> {
   unitId: string;
   exerciseType: Phase32ExerciseType;
   artifactType: string;
   failureFixture: Phase32ExerciseInput;
   exampleInput: Phase32ExerciseInput;
+  validatorSpec: ValidatorSpec;
+  failureFixtures: readonly Phase32ExerciseInput[];
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -58,6 +75,92 @@ function ok(unitId: string, exerciseId: string, type: Phase32ExerciseType, artif
     },
     details: { checks: result },
   };
+}
+
+function negativeFixtures(type: Phase32ExerciseType): Array<{ name: string; input: Phase32ExerciseInput }> {
+  // These are intentionally structured inputs, not a hidden valid answer. The
+  // first case is an empty learner submission, the others model common
+  // diagnostic states that keep a legal shape but violate the contract.
+  const common = [
+    { name: "empty_input", input: { scenario: "empty_input" } },
+    { name: "missing_required_relation", input: { scenario: "missing_required_relation", value: "present" } },
+    { name: "boundary_conflict", input: { scenario: "boundary_conflict", value: "conflict" } },
+    { name: "repair_not_applied", input: { scenario: "repair_not_applied", repaired: false } },
+  ];
+  switch (type) {
+    case "PRIVACY_CLASSIFIER": return [
+      { name: "empty_input", input: { decisions: {}, redactions: {} } },
+      { name: "sensitive_field_used", input: { decisions: { name: "USE", email: "USE", id_number: "USE" }, redactions: {} } },
+      { name: "missing_redaction", input: { decisions: { name: "USE", email: "REDACT", id_number: "REJECT" } } },
+      { name: "boundary_conflict", input: { decisions: { name: "USE", email: "REDACT", id_number: "REJECT" }, redactions: { email: "" } } },
+    ];
+    case "JSON_EDITOR": return [
+      { name: "empty_input", input: { rawJson: "", schema: { required: ["id"], types: { id: "string" } } } },
+      { name: "parse_error", input: { rawJson: "{", schema: { required: ["id"], types: { id: "string" } } } },
+      { name: "missing_field", input: { rawJson: JSON.stringify({ id: "x" }), schema: { required: ["id", "amount"], types: { id: "string", amount: "number" } } } },
+      { name: "wrong_type", input: { rawJson: JSON.stringify({ id: "x", amount: "10" }), schema: { required: ["id", "amount"], types: { id: "string", amount: "number" } } } },
+    ];
+    case "AGENT_CONFIGURATOR": return [
+      { name: "empty_input", input: { config: {}, result: {} } },
+      { name: "tool_missing", input: { config: { name: "agent", role: "role", goal: "goal", instructions: "rules", inputSchema: [], outputSchema: [], tools: [], maxSteps: 0, timeout: 0 }, result: { status: "failed" } } },
+      { name: "permission_conflict", input: { config: { name: "agent", role: "role", goal: "goal", instructions: "rules", inputSchema: ["task"], outputSchema: ["result"], tools: ["write_artifact"], maxSteps: 1, timeout: 1 }, result: { status: "failed" } } },
+      { name: "output_error", input: { config: { name: "agent", role: "role", goal: "goal", instructions: "rules", inputSchema: ["task"], outputSchema: ["result"], tools: ["read_fixture"], maxSteps: 2, timeout: 100 }, result: { status: "completed", output: null } } },
+    ];
+    case "WORKFLOW_EDITOR": case "LOGIC_BLOCKS": return [
+      { name: "empty_input", input: { graph: { start: "missing", nodes: [] }, trace: [] } },
+      { name: "unreachable_node", input: { graph: { start: "start", nodes: [{ id: "start", type: "start", next: "out" }, { id: "orphan", type: "prompt", template: "x", next: "out" }, { id: "out", type: "output" }] }, trace: [] } },
+      { name: "invalid_port", input: { graph: { start: "start", nodes: [{ id: "start", type: "start", next: "missing-port-target" }, { id: "out", type: "output" }] }, trace: ["start"] } },
+      { name: "trace_missing", input: { graph: { start: "start", nodes: [{ id: "start", type: "start", next: "out" }, { id: "out", type: "output" }] } } },
+    ];
+    case "EVAL_LAB": return [
+      { name: "empty_dataset", input: { dataset: [], report: {}, score: 0 } },
+      { name: "case_without_expected", input: { dataset: [{ caseId: "c1", input: {} }], report: {}, score: 0 } },
+      { name: "partial_report", input: { dataset: [{ caseId: "c1", input: {}, expected: {} }], report: { exactMatch: true }, score: 0 } },
+      { name: "false_positive_score", input: { dataset: [{ caseId: "c1", input: {}, expected: {} }], report: { exactMatch: true, jsonSchema: true, requiredField: true, semanticRule: true, toolCallCorrectness: true, toolSequenceCorrectness: true, permissionCompliance: true, artifactIntegrity: false }, score: 1 } },
+    ];
+    default: return common;
+  }
+}
+
+function expectedConditions(type: Phase32ExerciseType): string[] {
+  return [
+    `${type}:input_contract`,
+    `${type}:business_relation`,
+    `${type}:failure_evidence`,
+    `${type}:artifact_integrity`,
+  ];
+}
+
+function unitSpecificChecks(unitId: string, input: Phase32ExerciseInput): Phase32Check[] {
+  if (unitId === "m0_privacy") {
+    const decisions = record(input.decisions) ? input.decisions : {};
+    return checks([
+      ["UNIT_PRIVACY_ID_POLICY", decisions.id_number === "REJECT" || decisions.id_number === "REDACT", "身份证号必须拒绝或脱敏"],
+      ["UNIT_PRIVACY_EMAIL_POLICY", decisions.email !== "USE", "邮箱不能原样进入上下文"],
+    ]);
+  }
+  if (unitId === "m3_data_json") {
+    return checks([["UNIT_JSON_TYPED_RESULT", record(input.schema) && nonblank(input.rawJson), "JSON 解析结果和 Schema 同时存在"]]);
+  }
+  if (unitId === "m4_agent_model" || unitId === "m5_multi_agent_elective") {
+    const config = record(input.config) ? input.config : {};
+    const result = record(input.result) ? input.result : {};
+    return checks([
+      ["UNIT_AGENT_TOOL_SELECTION", Array.isArray(config.tools) && config.tools.length > 0, "工具选择必须明确"],
+      ["UNIT_AGENT_RESULT_TRACE", Array.isArray(result.trace) || record(result.output), "Agent 运行结果可追溯"],
+    ]);
+  }
+  if (unitId === "m5_workflow" || unitId === "m6_runtime_ops") {
+    return checks([["UNIT_WORKFLOW_TRACE_ORDER", Array.isArray(input.trace) && input.trace.length >= 3, "Workflow 必须有真实执行路径"]]);
+  }
+  if (unitId === "m6_eval_trace") {
+    const dataset = Array.isArray(input.dataset) ? input.dataset : [];
+    return checks([["UNIT_EVAL_CASES_EDITABLE", dataset.every(item => record(item) && nonblank(item.caseId)), "Dataset case 必须有可识别 ID"]]);
+  }
+  if (unitId === "m7_capstone_uat") {
+    return checks([["UNIT_UAT_NEW_CONTEXT", input.independentInput === true && nonblank(input.challengeId), "UAT 必须标识新挑战上下文"]]);
+  }
+  return checks([[`UNIT_${unitId.toUpperCase()}_CONTRACT`, record(input), "Unit 结构化输入存在"]]);
 }
 
 const promptInput = (): Phase32ExerciseInput => ({
@@ -127,7 +230,7 @@ function exampleFor(type: Phase32ExerciseType, unitId: string): Phase32ExerciseI
     case "WORKFLOW_EDITOR": return workflowInput();
     case "MCP_INSPECTOR": return { messages: ["initialize", "tools/list", "tools/call", "resources/list", "resources/read", "prompts/list", "prompts/get"], errorRecovered: true, trace: [{ method: "tools/call", ok: true }] };
     case "EVAL_LAB": return { dataset: [{ caseId: "case-1", input: { query: "lantern" }, expected: { owner: "Moon Sprite" } }], report: { exactMatch: true, jsonSchema: true, requiredField: true, semanticRule: true, toolCallCorrectness: true, toolSequenceCorrectness: true, permissionCompliance: true, artifactIntegrity: true }, score: 1 };
-    case "CAPSTONE_BUILDER": return { steps: ["requirements", "agent", "tools", "workflow", "execute", "debug", "eval", "approval", "export", "uat"], artifacts: ["config", "trace", "eval", "manifest"], independentInput: true };
+    case "CAPSTONE_BUILDER": return { steps: ["requirements", "agent", "tools", "workflow", "execute", "debug", "eval", "approval", "export", "uat"], artifacts: ["config", "trace", "eval", "manifest"], independentInput: true, challengeId: `challenge-${unitId}` };
   }
 }
 
@@ -144,7 +247,8 @@ function validateInput(type: Phase32ExerciseType, input: Phase32ExerciseInput): 
     }
     case "PRIVACY_CLASSIFIER": {
       const decisions = record(input.decisions) ? input.decisions : {};
-      return checks([["PRIVACY_DECISIONS", Object.values(decisions).length >= 3, "字段分类完整"], ["SENSITIVE_PROTECTED", decisions.id_number !== "USE" && decisions.email !== "USE", "敏感字段未原样使用"], ["REDACTION_EXPLAINED", record(input.redactions), "脱敏动作有记录"]]);
+      const redactions = record(input.redactions) ? input.redactions : {};
+      return checks([["PRIVACY_DECISIONS", Object.values(decisions).length >= 3, "字段分类完整"], ["SENSITIVE_PROTECTED", decisions.id_number !== "USE" && decisions.email !== "USE", "敏感字段未原样使用"], ["REDACTION_EXPLAINED", Object.keys(redactions).length > 0 && Object.values(redactions).every(nonblank), "脱敏动作有记录且说明非空"]]);
     }
     case "LOGIC_BLOCKS":
     case "WORKFLOW_EDITOR": {
@@ -206,7 +310,7 @@ function validateInput(type: Phase32ExerciseType, input: Phase32ExerciseInput): 
     case "EVAL_LAB": {
       const report = record(input.report) ? input.report : {};
       const keys = ["exactMatch", "jsonSchema", "requiredField", "semanticRule", "toolCallCorrectness", "toolSequenceCorrectness", "permissionCompliance", "artifactIntegrity"];
-      return checks([["DATASET", Array.isArray(input.dataset) && input.dataset.length > 0, "dataset 有 case"], ["DETAILED_CHECKS", keys.every(key => typeof report[key] === "boolean"), "每项评价都有布尔结果"], ["SCORE", input.score === 1, "所有检查通过"]]);
+      return checks([["DATASET", Array.isArray(input.dataset) && input.dataset.length > 0, "dataset 有 case"], ["DETAILED_CHECKS", keys.every(key => typeof report[key] === "boolean"), "每项评价都有布尔结果"], ["ALL_CHECKS_PASS", keys.every(key => report[key] === true), "每项评价均通过"], ["SCORE", input.score === 1, "所有检查通过"]]);
     }
     case "CAPSTONE_BUILDER": {
       const required = ["requirements", "agent", "tools", "workflow", "execute", "debug", "eval", "approval", "export", "uat"];
@@ -223,9 +327,25 @@ function buildDefinition(unitId: string): Phase32ExerciseDefinition {
   const exerciseType = TYPE_BY_UNIT[unitId];
   const exampleInput = exampleFor(exerciseType, unitId);
   const exerciseId = lesson.operation.exerciseId;
+  const negatives = negativeFixtures(exerciseType);
+  const validatorSpec: ValidatorSpec = {
+    unitId,
+    exerciseId,
+    validatorId: `phase32-validator:${unitId}`,
+    inputContract: `${exerciseType} structured input for ${unitId}`,
+    expectedConditions: expectedConditions(exerciseType),
+    negativeFixtures: negatives,
+    repairFixture: structuredClone(exampleInput),
+    successFixture: structuredClone(exampleInput),
+    evidenceSchema: ["attempt", "valid", "errorCode", "checks", "runId"],
+    artifactSchema: ["name", "content", "masteryKey"],
+    completionPolicy: "validator_pass_and_artifact",
+    masteryPolicy: "independent_challenge_required",
+  };
   return {
     unitId, exerciseId, exerciseType, type: exerciseType, artifactType: lesson.artifact.type,
-    failureFixture: {}, exampleInput,
+    failureFixture: structuredClone(negatives[0].input), exampleInput, validatorSpec,
+    failureFixtures: negatives.map(item => structuredClone(item.input)),
     inputSchema: { accepts: record },
     outputSchema: { accepts: (value: unknown): value is Phase32ExerciseOutput => record(value) && value.accepted === true && Array.isArray(value.checks) && record(value.artifact) },
     initialState: { status: "READY" },
@@ -240,11 +360,11 @@ function buildDefinition(unitId: string): Phase32ExerciseDefinition {
         const provider = await new MockProvider("mock-provider-v1").run(built.request, `phase32-${unitId}`);
         const validation = validateProviderResult(provider);
         return validation.valid && provider.output
-          ? ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...promptChecks, ...checks(Object.entries(validation.checks).map(([id, passed]) => [id, passed, id]))], { requestHash: provider.requestHash, semanticOutputHash: provider.semanticOutputHash, output: provider.output })
+          ? ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...promptChecks, ...unitSpecificChecks(unitId, input), ...checks(Object.entries(validation.checks).map(([id, passed]) => [id, passed, id]))], { requestHash: provider.requestHash, semanticOutputHash: provider.semanticOutputHash, output: provider.output })
           : { valid: false, errorCode: provider.errorCode ?? "PROMPT_PROVIDER_FAILED", details: { checks: promptChecks, provider } };
       }
       const result = validateInput(exerciseType, input);
-      return ok(unitId, exerciseId, exerciseType, lesson.artifact.type, result, { unitId, exerciseType, input });
+      return ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...result, ...unitSpecificChecks(unitId, input)], { unitId, exerciseType, input, validatorId: validatorSpec.validatorId });
     },
     evidence: state => state.attempts,
     hint: (_state, attempt) => attempt <= 1 ? `先完成「${lesson.title}」的结构化输入并保留失败证据。` : "对照失败证据中的具体字段修复，再重新运行验证器。",
