@@ -78,6 +78,43 @@ export const VISUAL_SLOT_MANIFEST = MANAGED_ASSET_REGISTRY.map(asset => ({
   page: asset.category.startsWith("mascot") ? "guide" : asset.category === "world_bg" ? "world-map" : asset.category.startsWith("node") ? "world-map" : asset.category.startsWith("boss") ? "lesson" : asset.category.startsWith("done") ? "completion" : "shared-ui",
 }));
 
+/**
+ * Phase 3.3 formal visual layer. These vector slots are independent from the
+ * legacy PNG recovery registry above: they are authored, local, and available
+ * in the runnable product. The old 8x8 PNGs remain historical evidence only.
+ */
+export interface VectorVisualSlot {
+  readonly visualId: string;
+  readonly symbolId: string;
+  readonly path: string;
+  readonly page: "shared-ui" | "guide" | "world-map" | "feedback";
+  readonly worldId?: string;
+  readonly status: "FORMAL_LOCAL_VECTOR";
+  readonly source: "PHASE3_3_AUTHORED_SVG";
+}
+
+const VECTOR_VISUAL_PATH = "/visual/agent-village.svg";
+
+export const VECTOR_VISUAL_SLOTS: readonly VectorVisualSlot[] = [
+  { visualId: "logo-mark", symbolId: "logo-mark", path: VECTOR_VISUAL_PATH, page: "shared-ui", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "character-peipei", symbolId: "character-peipei", path: VECTOR_VISUAL_PATH, page: "guide", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "character-xiaohei", symbolId: "character-xiaohei", path: VECTOR_VISUAL_PATH, page: "guide", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "feedback-success", symbolId: "feedback-success", path: VECTOR_VISUAL_PATH, page: "feedback", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "feedback-repair", symbolId: "feedback-repair", path: VECTOR_VISUAL_PATH, page: "feedback", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-ai-camp", symbolId: "world-ai-camp", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "ai-camp", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-black-window-village", symbolId: "world-black-window-village", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "black-window-village", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-code-forest", symbolId: "world-code-forest", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "code-forest", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-c-language-mine", symbolId: "world-c-language-mine", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "c-language-mine", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-python-garden", symbolId: "world-python-garden", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "python-garden", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-runtime-workshop", symbolId: "world-runtime-workshop", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "runtime-workshop", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-agent-workshop", symbolId: "world-agent-workshop", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "agent-workshop", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "world-workflow-factory", symbolId: "world-workflow-factory", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "workflow-factory", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+];
+
+export function findVectorVisual(visualId: string): VectorVisualSlot | undefined {
+  return VECTOR_VISUAL_SLOTS.find(slot => slot.visualId === visualId);
+}
+
 export function findManagedAsset(assetId: string): ManagedAsset | undefined {
   return MANAGED_ASSET_REGISTRY.find(asset => asset.assetId === assetId || asset.path === assetId);
 }

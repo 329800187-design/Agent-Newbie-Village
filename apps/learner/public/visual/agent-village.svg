@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" viewBox="0 0 640 480">
+  <defs>
+    <linearGradient id="peipei-coat" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffd477"/>
+      <stop offset="1" stop-color="#ef965f"/>
+    </linearGradient>
+    <linearGradient id="xiaohei-body" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#4e6b9d"/>
+      <stop offset="1" stop-color="#172541"/>
+    </linearGradient>
+    <filter id="soft-shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="8" stdDeviation="7" flood-color="#091321" flood-opacity=".28"/>
+    </filter>
+
+    <symbol id="logo-mark" viewBox="0 0 96 96">
+      <circle cx="48" cy="48" r="42" fill="#172744" stroke="#9ff0c4" stroke-width="4"/>
+      <path d="M48 17 54 38 75 44 54 50 48 73 42 50 21 44 42 38Z" fill="#ffd078"/>
+      <circle cx="71" cy="23" r="6" fill="#9bbdff"/>
+    </symbol>
+
+    <symbol id="character-peipei" viewBox="0 0 220 220">
+      <g filter="url(#soft-shadow)">
+        <path d="M49 84c-2-40 27-68 61-68 38 0 62 29 61 70-1 48-25 75-61 75-37 0-59-29-61-77Z" fill="#fff1db" stroke="#16233b" stroke-width="7"/>
+        <path d="M47 80c-7-32 12-70 59-72 45-2 72 31 65 75-17-15-34-29-53-36-17 18-41 29-71 33Z" fill="#ef965f" stroke="#16233b" stroke-width="7"/>
+        <path d="M37 45c30-21 77-28 127-7" fill="none" stroke="#ffd477" stroke-linecap="round" stroke-width="14"/>
+        <circle cx="83" cy="94" r="7" fill="#16233b"/>
+        <circle cx="137" cy="94" r="7" fill="#16233b"/>
+        <path d="M91 120c10 8 28 8 38 0" fill="none" stroke="#16233b" stroke-linecap="round" stroke-width="6"/>
+        <path d="M58 158c-9 12-12 30-9 42 17 12 38 17 61 17 24 0 47-5 62-17 3-12-1-30-10-42-18 9-34 13-52 13-18 0-34-4-52-13Z" fill="url(#peipei-coat)" stroke="#16233b" stroke-width="7"/>
+        <path d="M99 168h22v46H99z" fill="#f5f7ff" stroke="#16233b" stroke-width="6"/>
+        <path d="M77 207h25M120 207h25" stroke="#16233b" stroke-linecap="round" stroke-width="9"/>
+        <path d="m166 47 16-13" stroke="#9ff0c4" stroke-linecap="round" stroke-width="7"/>
+        <path d="m181 59 18-3" stroke="#9bbdff" stroke-linecap="round" stroke-width="7"/>
+      </g>
+    </symbol>
+
+    <symbol id="character-xiaohei" viewBox="0 0 220 220">
+      <g filter="url(#soft-shadow)">
+        <path d="M50 89 37 31l47 29c13-5 39-5 52 0l47-29-13 58c4 36-19 70-58 70-39 0-62-34-62-70Z" fill="url(#xiaohei-body)" stroke="#0d172a" stroke-width="7"/>
+        <path d="M57 104c14 16 33 24 52 24s38-8 53-24c-1 30-20 51-53 51-33 0-51-21-52-51Z" fill="#101a2d"/>
+        <circle cx="83" cy="91" r="10" fill="#9ff0c4" stroke="#0d172a" stroke-width="5"/>
+        <circle cx="137" cy="91" r="10" fill="#9ff0c4" stroke="#0d172a" stroke-width="5"/>
+        <circle cx="83" cy="91" r="3" fill="#0d172a"/>
+        <circle cx="137" cy="91" r="3" fill="#0d172a"/>
+        <path d="M101 116h18" stroke="#ffd078" stroke-linecap="round" stroke-width="6"/>
+        <path d="M69 158c-18 11-26 29-22 43 16 9 36 14 66 14s50-5 66-14c4-14-4-32-22-43-13 9-28 13-44 13s-31-4-44-13Z" fill="#24395f" stroke="#0d172a" stroke-width="7"/>
+        <path d="M76 175h88" stroke="#9bbdff" stroke-width="5"/>
+        <circle cx="87" cy="175" r="5" fill="#ffd078"/>
+        <circle cx="105" cy="175" r="5" fill="#9ff0c4"/>
+        <circle cx="123" cy="175" r="5" fill="#ef965f"/>
+      </g>
+    </symbol>
+
+    <symbol id="world-ai-camp" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#243e72"/>
+      <circle cx="245" cy="46" r="28" fill="#ffd078" opacity=".95"/>
+      <path d="M0 135c50-37 88-26 125-4 43 25 77 21 115-10 29-24 51-25 80-3v62H0Z" fill="#315995"/>
+      <path d="M86 142V88h84v54M73 88l55-42 55 42Z" fill="#ef965f" stroke="#16233b" stroke-width="7"/>
+      <path d="M112 142v-32h31v32" fill="#ffd477" stroke="#16233b" stroke-width="6"/>
+      <path d="M217 119v-53m0 0 22 18m-22-18-22 18" stroke="#9ff0c4" stroke-linecap="round" stroke-width="7"/>
+      <circle cx="217" cy="119" r="8" fill="#9ff0c4"/>
+    </symbol>
+
+    <symbol id="world-black-window-village" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#172b49"/>
+      <path d="M0 138h320v42H0Z" fill="#0e1a2d"/>
+      <rect x="61" y="33" width="198" height="113" rx="12" fill="#0b1220" stroke="#9bbdff" stroke-width="6"/>
+      <path d="M86 65h88M86 91h126M86 117h66" stroke="#9ff0c4" stroke-linecap="round" stroke-width="7"/>
+      <path d="m217 81 14 14 27-32" fill="none" stroke="#ffd078" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+      <path d="M35 146h250" stroke="#6686b9" stroke-width="8"/>
+    </symbol>
+
+    <symbol id="world-code-forest" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#173f45"/>
+      <path d="M0 146c44-40 77-34 111-9 45 33 79 24 111-14 30-36 57-31 98 1v56H0Z" fill="#1e665b"/>
+      <path d="m74 137 31-57 28 57m-14-27 18-36 26 63m36 0 31-74 35 74" fill="none" stroke="#9ff0c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+      <path d="m49 69 18 18 18-18M253 55l18 18 18-18" fill="none" stroke="#ffd078" stroke-linecap="round" stroke-width="7"/>
+    </symbol>
+
+    <symbol id="world-c-language-mine" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#49332b"/>
+      <path d="M0 145c44-37 81-29 111-9 50 33 79 27 118-11 29-28 57-28 91 1v54H0Z" fill="#79523e"/>
+      <path d="M74 139 132 67l57 72m-85-33h56m-19-26 42 0m42 59 31-41 31 41" fill="none" stroke="#ffd078" stroke-linecap="round" stroke-width="10"/>
+      <circle cx="132" cy="67" r="12" fill="#ef965f" stroke="#16233b" stroke-width="5"/>
+    </symbol>
+
+    <symbol id="world-python-garden" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#244b4c"/>
+      <path d="M0 142c50-24 83-19 125 2 47 24 76 24 112-3 30-23 54-24 83-5v44H0Z" fill="#3f8466"/>
+      <path d="M89 142c-8-45 2-77 32-96 26 24 36 54 26 96M171 142c-5-39 8-62 34-77 20 24 25 47 17 77" fill="#9ff0c4" stroke="#16233b" stroke-width="6"/>
+      <circle cx="117" cy="52" r="18" fill="#ffd078" stroke="#16233b" stroke-width="5"/>
+      <circle cx="206" cy="65" r="14" fill="#ef965f" stroke="#16233b" stroke-width="5"/>
+    </symbol>
+
+    <symbol id="world-runtime-workshop" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#283e64"/>
+      <path d="M0 146h320v34H0Z" fill="#1b2d4e"/>
+      <path d="M94 124h132M109 124V65h102v59M88 65h144" stroke="#9bbdff" stroke-linecap="round" stroke-width="9"/>
+      <path d="m129 93 19 19 43-43" fill="none" stroke="#9ff0c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="8"/>
+      <path d="M61 44h37M222 43h37M52 84h27M241 84h27" stroke="#ffd078" stroke-linecap="round" stroke-width="7"/>
+    </symbol>
+
+    <symbol id="world-agent-workshop" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#45366b"/>
+      <path d="M0 147c49-33 79-29 119-8 42 22 78 26 113-5 31-27 55-28 88-9v55H0Z" fill="#664d91"/>
+      <rect x="98" y="52" width="124" height="77" rx="19" fill="#172744" stroke="#ffd078" stroke-width="7"/>
+      <circle cx="134" cy="89" r="11" fill="#9ff0c4"/>
+      <circle cx="186" cy="89" r="11" fill="#9ff0c4"/>
+      <path d="M143 111h34M160 52V34" stroke="#ffd078" stroke-linecap="round" stroke-width="7"/>
+      <circle cx="160" cy="27" r="7" fill="#9bbdff"/>
+      <path d="M80 62 55 43m185 19 25-19" stroke="#9bbdff" stroke-linecap="round" stroke-width="7"/>
+    </symbol>
+
+    <symbol id="world-workflow-factory" viewBox="0 0 320 180">
+      <rect width="320" height="180" rx="28" fill="#294861"/>
+      <path d="M0 144c54-35 84-28 121-7 46 26 77 24 115-6 29-22 53-24 84-5v54H0Z" fill="#397783"/>
+      <path d="M55 119h65V76h65v43h80" fill="none" stroke="#ffd078" stroke-linecap="round" stroke-linejoin="round" stroke-width="13"/>
+      <circle cx="55" cy="119" r="13" fill="#9ff0c4" stroke="#16233b" stroke-width="5"/>
+      <circle cx="185" cy="76" r="13" fill="#9bbdff" stroke="#16233b" stroke-width="5"/>
+      <circle cx="265" cy="119" r="13" fill="#ef965f" stroke="#16233b" stroke-width="5"/>
+      <path d="M84 45h55m-28-17v34m101-17h44" stroke="#9ff0c4" stroke-linecap="round" stroke-width="7"/>
+    </symbol>
+
+    <symbol id="feedback-success" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="43" fill="#9ff0c4"/>
+      <path d="m26 51 15 15 34-36" fill="none" stroke="#132036" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+    </symbol>
+    <symbol id="feedback-repair" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="43" fill="#ffd078"/>
+      <path d="M31 35h38M31 50h25M31 65h32" stroke="#132036" stroke-linecap="round" stroke-width="8"/>
+      <circle cx="73" cy="64" r="13" fill="#ef965f" stroke="#132036" stroke-width="5"/>
+    </symbol>
+  </defs>
+</svg>

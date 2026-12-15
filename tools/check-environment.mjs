@@ -50,6 +50,11 @@ const devChecks = [
     existsSync(join(root, "node_modules/@modelcontextprotocol/sdk")),
     "official MCP SDK is available locally",
   ),
+  check(
+    "formal_visuals",
+    existsSync(join(root, "apps/learner/public/visual/agent-village.svg")),
+    "Phase 3.3 authored local vector visual system is present",
+  ),
   ...projectIds.map((projectId) => check(
     `project_${projectId}`,
     existsSync(join(root, "apps/learner/public/projects", projectId, "manifest.json")),
@@ -73,6 +78,7 @@ function prebuiltChecks() {
     ["prebuilt_pyodide_wasm", existsSync(join(dist, "pyodide/pyodide.asm.wasm")), "Pyodide WASM is present"],
     ["prebuilt_python_stdlib", existsSync(join(dist, "pyodide/python_stdlib.zip")), "Python standard library archive is present"],
     ["prebuilt_pyodide_lock", existsSync(join(dist, "pyodide/pyodide-lock.json")), "Pyodide lockfile is present"],
+    ["prebuilt_visuals", existsSync(join(dist, "visual/agent-village.svg")), "formal local vector visual bundle is present"],
     ["prebuilt_fixtures", existsSync(join(dist, "fixtures/work-brief/weekly_updates.md")), "offline work-brief fixtures are present"],
     ["prebuilt_projects", projectIds.every(projectId => existsSync(join(dist, "projects", projectId, "manifest.json"))), "all guided project manifests are present"],
   ];
