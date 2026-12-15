@@ -33,6 +33,7 @@ import {
   loadProjectWorkspaces,
   saveProjectWorkspace,
   GraduationValidator,
+  type GraduationCandidate,
   type GraduationEvidence,
   parseSkill,
   repairWorkBriefDraft,
@@ -41,6 +42,7 @@ import {
   sha256Json,
   validateSkill,
   type ProjectDraft,
+  type ProjectExportBundle,
   type ProjectWorkspaceRun,
   type LabValue,
 } from "../../../packages/learning-runtime/src";
@@ -158,14 +160,7 @@ class Phase32Shell {
       const savedPage = typeof save.settings.currentPage === "string" ? save.settings.currentPage : undefined;
       this.nav = this.readNavFromLocation() ?? (this.isNav(savedPage) ? savedPage : "map");
       this.lessons = await Promise.all(PHASE32_COURSE_MANIFEST.units.map(async unit => await this.loader.loadLesson(unit.lessonIds[0]))) as Phase32LessonContent[];
-      const storedProjects = await loadProjectWorkspaces(this.repository);
-      for (const projectId of Object.keys(this.projectDrafts) as ProjectId[]) {
-        const stored = storedProjects[projectId];
-        if (!stored) continue;
-        this.projectDrafts[projectId] = stored.draft;
-        if (stored.run) this.projectRuns[projectId] = stored.run;
-        if (stored.bundle) this.projectBundles[projectId] = JSON.stringify(stored.bundle);
-      }
+      await this.reloadProjectWorkspaces();
       this.progressSnapshot = await this.progress.snapshot();
       this.exercise = this.engine.start(PHASE32_EXERCISE_REGISTRY[this.selectedUnitId].exerciseId);
       this.phase = "READY";
@@ -231,6 +226,26 @@ class Phase32Shell {
       await this.save.put(save);
     } catch {
       // Routing must remain usable even if a browser storage implementation is unavailable.
+    }
+  }
+
+  private async reloadProjectWorkspaces(): Promise<void> {
+    const storedProjects = await loadProjectWorkspaces(this.repository);
+    this.projectRuns = {};
+    this.projectBundles = {};
+    this.projectImported.clear();
+    for (const projectId of Object.keys(this.projectDrafts) as ProjectId[]) {
+      const stored = storedProjects[projectId];
+      if (!stored) {
+        this.projectDrafts[projectId] = createProjectDraft(projectId);
+        continue;
+      }
+      this.projectDrafts[projectId] = stored.draft;
+      if (stored.run) {
+        this.projectRuns[projectId] = stored.run;
+        if (stored.run.result.importVerificationId) this.projectImported.add(projectId);
+      }
+      if (stored.bundle) this.projectBundles[projectId] = JSON.stringify(stored.bundle);
     }
   }
 
@@ -320,11 +335,15 @@ class Phase32Shell {
     const status = snapshot.state.status;
     const schemaHint = this.schemaHint(definition.exerciseType);
     const unitState = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
+    const masteryChallenge = this.masteryChallenges[this.selectedUnitId];
+    const masterySpec = masteryChallenge?.getChallenge();
     const masteryPanel = status === "COMPLETED" || unitState === "MASTERED"
-      ? `<section class="mastery-panel" data-testid="mastery-panel"><h3>独立迁移挑战 · 完成 ≠ 掌握</h3><p class="small">挑战 ID 必须匹配当前 Unit；请提交不同输入、不同任务上下文和可验证的结构化结果。系统不会采信 independentInput 布尔声明。</p><textarea data-field="mastery-json" placeholder='{"challengeId":"phase32-mastery-m0_ai_boundary","context":"把原则迁移到客户周报","input":{...}}'>${esc(this.masteryJson)}</textarea><button type="button" data-action="submit-mastery" ${unitState === "MASTERED" ? "disabled" : ""}>验证独立掌握</button><p data-testid="mastery-status" class="status-line">${esc(this.masteryMessage || (unitState === "MASTERED" ? "MASTERED · 已通过独立证据" : "等待独立迁移输入"))}</p></section>`
+      ? `<section class="mastery-panel" data-testid="mastery-panel"><h3>独立迁移挑战 · 完成 ≠ 掌握</h3><p class="small">系统发布：${esc(masterySpec?.fixtureId ?? "unknown")} · ${esc(masteryChallenge?.contextPrompt ?? "")}</p><p class="small">正常表单只提交 LearnerInput；执行 Receipt 由运行时创建，不能由用户填写。</p><div data-testid="mastery-renderer-container"></div><label>挑战上下文<input data-field="mastery-context" value="${esc("把这套方法迁移到一份新的业务资料")}"></label><details class="advanced-input" open><summary>高级 JSON（兼容旧存档/调试）</summary><textarea data-field="mastery-json" placeholder='{"challengeId":"phase32-mastery-m0_ai_boundary","context":"把原则迁移到客户周报","input":{...}}'>${esc(this.masteryJson)}</textarea></details><button type="button" data-action="submit-mastery" ${unitState === "MASTERED" ? "disabled" : ""}>验证独立掌握</button><p data-testid="mastery-status" class="status-line">${esc(this.masteryMessage || (unitState === "MASTERED" ? "MASTERED · 已通过独立证据" : "等待独立迁移输入"))}</p></section>`
       : "";
     container.innerHTML = `<div class="workbench-layout"><div class="workbench-main"><div class="workbench-heading"><div><span class="eyebrow">${esc(definition.exerciseType)} · ${esc(this.selectedUnitId)}</span><h2>失败 → 证据 → 修复 → 重试</h2></div><span class="status-pill" data-testid="exercise-status">${status}</span></div><p>先用表单完成基础练习；提交错误后会留下具体证据、诊断和修复提示。</p><p class="small" data-testid="exercise-schema">输入契约：${esc(schemaHint)}</p><div data-testid="exercise-renderer-container"></div><details class="advanced-input"><summary>高级 JSON（兼容旧存档和调试）</summary><textarea data-field="exercise-json" placeholder="可选：直接输入结构化操作 JSON">${esc(this.exerciseJson)}</textarea></details><div class="actions"><button type="button" data-action="run-phase32-exercise" ${status === "READY" ? "" : "disabled"}>运行并验证</button><button type="button" class="secondary" data-action="retry-phase32-exercise" ${status === "FAILED" ? "" : "disabled"}>修复后重试</button><button type="button" class="ghost" data-action="phase32-hint">显示渐进提示</button></div><p class="status-line">${status === "COMPLETED" ? "COMPLETED · Unit artifact 已保存" : status === "FAILED" ? "FAILED · 查看失败证据和诊断" : "READY · 等待真实输入"}</p><p data-testid="exercise-hint" class="hint-box"></p>${masteryPanel}</div><aside class="workbench-side"><section class="panel" data-testid="trace-panel"><h3>Trace / Evidence</h3><pre>${json(snapshot.evidence)}</pre></section><section class="panel"><h3>Artifact</h3><pre data-testid="artifact-preview">${status === "COMPLETED" ? json(snapshot.evidence.at(-1)?.output) : "通过 Unit validator 后生成。"}</pre></section></aside></div>`;
     renderExerciseRenderer(container.querySelector<HTMLElement>('[data-testid="exercise-renderer-container"]')!, definition, this.exerciseFormInput);
+    const masteryRenderer = container.querySelector<HTMLElement>('[data-testid="mastery-renderer-container"]');
+    if (masteryRenderer && masteryChallenge) renderExerciseRenderer(masteryRenderer, definition, masterySpec?.input ?? {});
     container.querySelector<HTMLTextAreaElement>('[data-field="exercise-json"]')?.addEventListener("input", event => { this.exerciseJson = (event.target as HTMLTextAreaElement).value; });
     container.querySelector<HTMLTextAreaElement>('[data-field="mastery-json"]')?.addEventListener("input", event => { this.masteryJson = (event.target as HTMLTextAreaElement).value; });
     container.querySelector<HTMLButtonElement>('[data-action="run-phase32-exercise"]')?.addEventListener("click", () => void this.submitExercise());
@@ -344,12 +363,21 @@ class Phase32Shell {
     this.exerciseFormInput = structuredClone(input);
     this.lastExerciseInput = structuredClone(input);
     this.phase = "RUNNING";
-    this.exercise = await this.engine.submit(input);
+    const exerciseType = PHASE32_EXERCISE_REGISTRY[this.selectedUnitId].exerciseType;
+    if (["CODE_EDITOR", "PYTHON_EXECUTION", "DEBUG_LAB"].includes(exerciseType)) {
+      this.pythonRuntime ??= new PythonRuntime({ mode: "PYODIDE", workerFactory: createBrowserPyodideWorker, defaultTimeoutMs: 10_000 });
+    }
+    this.exercise = await this.engine.submit(input, {
+      attemptId: `${this.selectedUnitId}:${Date.now()}`,
+      ...(this.pythonRuntime ? { pythonRuntime: this.pythonRuntime } : {}),
+    });
     const last = this.exercise.evidence.at(-1);
-    const runId = `${this.selectedUnitId}-${this.exercise.state.attempts.length}`;
+    const runId = last?.output?.receipt.runId ?? `${this.selectedUnitId}-${this.exercise.state.attempts.length}`;
     if (last?.valid) {
-      await this.progress.recordEvent({ id: `phase32-completion:${this.selectedUnitId}`, unitId: this.selectedUnitId, kind: "completion", evidence: { valid: true, runId, taskId: `phase32-${this.selectedUnitId}`, independent: false } });
+      // Artifact persistence is the first commit boundary. A unit cannot be
+      // unlocked when its runtime evidence was not durably stored.
       await this.artifacts.collect(runId, { name: `phase32-artifact-${this.selectedUnitId}`, value: { input, output: (last.output ?? {}) as LabValue, validatorId: PHASE32_EXERCISE_REGISTRY[this.selectedUnitId].validatorSpec.validatorId } as unknown as LabValue });
+      await this.progress.recordEvent({ id: `phase32-completion:${this.selectedUnitId}`, unitId: this.selectedUnitId, kind: "completion", evidence: { valid: true, runId, taskId: `phase32-${this.selectedUnitId}`, independent: false, artifactRunId: runId } });
     } else {
       await this.progress.recordEvent({ id: `phase32-failure:${this.selectedUnitId}:${this.exercise.state.attempts.length}`, unitId: this.selectedUnitId, kind: "failure", evidence: { valid: false, runId, taskId: `phase32-${this.selectedUnitId}`, independent: false } });
     }
@@ -369,8 +397,14 @@ class Phase32Shell {
         candidate = { challengeId: parsed.challengeId, context: parsed.context, input: parsed.input as Phase32ExerciseInput };
       }
     } catch { candidate = undefined; }
+    if (!candidate && !raw) {
+      const challenge = this.masteryChallenges[this.selectedUnitId];
+      const renderer = this.root.querySelector<HTMLElement>('[data-testid="mastery-renderer-container"]');
+      const context = this.root.querySelector<HTMLInputElement>('[data-field="mastery-context"]')?.value ?? "";
+      if (challenge && renderer) candidate = { challengeId: challenge.challengeId, context, input: collectExerciseInput(renderer, PHASE32_EXERCISE_REGISTRY[this.selectedUnitId].exerciseType) };
+    }
     if (unitState !== "COMPLETED" || !candidate) {
-      this.masteryMessage = "MASTERY_CHALLENGE_REQUIRED · 请输入 challengeId、不同任务上下文和结构化新输入";
+      this.masteryMessage = "MASTERY_CHALLENGE_REQUIRED · 先完成系统发布的独立挑战输入";
       this.render();
       return;
     }
@@ -383,8 +417,8 @@ class Phase32Shell {
         this.render();
         return;
       }
-      await this.artifacts.collect(runId, { name: `phase32-mastery-artifact-${this.selectedUnitId}`, value: { challengeId: candidate.challengeId, context: candidate.context, input: candidate.input, output: result.output, candidateHash: result.candidateHash, trainingHash: result.trainingHash } as unknown as LabValue });
-      await this.progress.recordEvent({ id: `phase32-mastery:${this.selectedUnitId}`, unitId: this.selectedUnitId, kind: "mastery", evidence: { valid: true, runId, taskId: `phase32-${this.selectedUnitId}-independent-transfer`, independent: true, challengeId: candidate.challengeId, candidateHash: result.candidateHash, trainingHash: result.trainingHash, artifactRunId: runId } });
+      await this.artifacts.collect(runId, { name: `phase32-mastery-artifact-${this.selectedUnitId}`, value: { challenge: challenge?.getChallenge(), challengeId: candidate.challengeId, context: candidate.context, input: candidate.input, output: result.output, receipt: result.receipt, candidateHash: result.candidateHash, trainingHash: result.trainingHash, fixtureHash: result.fixtureHash } as unknown as LabValue });
+      await this.progress.recordEvent({ id: `phase32-mastery:${this.selectedUnitId}`, unitId: this.selectedUnitId, kind: "mastery", evidence: { valid: true, runId, taskId: `${this.selectedUnitId}-independent-transfer`, independent: true, challengeId: candidate.challengeId, candidateHash: result.candidateHash, trainingHash: result.trainingHash, artifactRunId: runId } });
       this.progressSnapshot = await this.progress.snapshot();
       await this.persistProductSave(runId, "mastery");
       this.masteryJson = "";
@@ -907,13 +941,13 @@ class Phase32Shell {
       const runtime = projectId === "python-cleaning" ? new PythonRuntime({ mode: "PYODIDE", workerFactory: createBrowserPyodideWorker, defaultTimeoutMs: 10_000 }) : undefined;
       const run = await runProjectDraft(draft, runtime);
       run.draft.updatedAt = new Date().toISOString();
-      this.projectDrafts[projectId] = run.draft;
-      this.projectRuns[projectId] = run;
       const storedFiles = run.result.status === "COMPLETED" && run.result.artifactHash
         ? await this.artifacts.collectFiles(`project/${projectId}/${run.result.artifactHash}`, { ...run.result.files })
         : undefined;
-      this.projectOutput = JSON.stringify({ projectId, status: run.draft.status, failureCode: run.result.failureCode, diagnosis: run.result.diagnosis, python: run.result.python ? { status: run.result.python.status, stdout: run.result.python.stdout, stderr: run.result.python.stderr, trace: run.result.python.trace } : undefined, artifactHash: run.result.artifactHash, files: Object.keys(run.result.files), storedBundleHash: storedFiles?.bundleHash, provider: run.result.provider ? "LOCAL_DETERMINISTIC_SIMULATION" : undefined }, null, 2);
       await saveProjectWorkspace(this.repository, { projectId, draft: run.draft, run });
+      this.projectDrafts[projectId] = run.draft;
+      this.projectRuns[projectId] = run;
+      this.projectOutput = JSON.stringify({ projectId, status: run.draft.status, failureCode: run.result.failureCode, diagnosis: run.result.diagnosis, projectRevision: run.result.projectRevision, projectConfigHash: run.result.projectConfigHash, inputFixtureHash: run.result.inputFixtureHash, workflowRunId: run.result.workflowRunId, evalRunId: run.result.evalRunId, approvalReceiptId: run.result.approvalReceiptId, python: run.result.python ? { status: run.result.python.status, stdout: run.result.python.stdout, stderr: run.result.python.stderr, trace: run.result.python.trace } : undefined, artifactHash: run.result.artifactHash, files: Object.keys(run.result.files), storedBundleHash: storedFiles?.bundleHash, provider: run.result.provider ? "LOCAL_DETERMINISTIC_SIMULATION" : undefined }, null, 2);
     } catch (error) { this.projectOutput = `PROJECT_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
     this.projectRunning = false;
     this.render();
@@ -931,6 +965,7 @@ class Phase32Shell {
       const bundle = this.projectBundles[projectId];
       if (!file && !bundle) throw new Error("PROJECT_FILE_REQUIRED");
       const raw = file ? await file.text() : bundle!;
+      const importedBundle = JSON.parse(raw) as ProjectExportBundle;
       const imported = await importProjectBundle(raw);
       if (imported.draft.projectId !== projectId) throw new Error("PROJECT_ID_MISMATCH");
       this.projectBundles[projectId] = raw;
@@ -939,7 +974,7 @@ class Phase32Shell {
       this.projectImported.add(projectId);
       const stored = await this.artifacts.collectFiles(`reimport/${projectId}/${imported.result.artifactHash ?? "unknown"}`, { ...imported.result.files });
       this.projectOutput = JSON.stringify({ status: "REIMPORTED", projectId, artifactHash: imported.result.artifactHash, storedBundleHash: stored.bundleHash, files: Object.keys(imported.result.files) }, null, 2);
-      await saveProjectWorkspace(this.repository, { projectId, draft: imported.draft, run: imported });
+      await saveProjectWorkspace(this.repository, { projectId, draft: imported.draft, run: imported, bundle: importedBundle });
     } catch (error) { this.projectOutput = `IMPORT_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
     this.render();
   }
@@ -1012,10 +1047,21 @@ class Phase32Shell {
         return;
       }
       const current = await this.repository.exportBackup();
+      const currentSave = await this.save.exportBackup();
       await this.repository.put(`backup/pre-restore/${Date.now()}`, current);
-      await this.repository.importBackup(decoded.repository);
-      await this.save.importBackup(decoded.save);
+      try {
+        await this.repository.importBackup(decoded.repository);
+        await this.save.importBackup(decoded.save);
+      } catch (restoreError) {
+        // Repository and SaveRepository are separate local stores. If the
+        // second import fails, compensate by restoring both pre-restore
+        // snapshots before surfacing the failure.
+        await this.repository.importBackup(current);
+        await this.save.importBackup(currentSave);
+        throw restoreError;
+      }
       this.progressSnapshot = await this.progress.snapshot();
+      await this.reloadProjectWorkspaces();
       this.backupMessage = `RESTORED_AND_VERIFIED · ${decoded.hash}`;
     } catch (error) { this.backupMessage = `RESTORE_FAILED · ${error instanceof Error ? error.message : String(error)}`; }
     this.render();
@@ -1042,6 +1088,30 @@ class Phase32Shell {
       projectImported: this.projectImported.size === 3,
       independentUatPassed: this.progressSnapshot.states.m7_capstone_uat === "MASTERED",
     };
+    const integrated = this.projectRuns["local-agent"]?.result;
+    let candidate: GraduationCandidate | undefined;
+    if (integrated) {
+      let artifactBundleHash = "";
+      try {
+        const manifest = JSON.parse(integrated.files["artifact-manifest.json"] ?? "") as { bundleHash?: string };
+        artifactBundleHash = manifest.bundleHash ?? "";
+      } catch { artifactBundleHash = ""; }
+      candidate = {
+        graduationCandidateId: `graduation-${integrated.projectRevision ?? "missing"}`,
+        projectId: "local-agent",
+        projectRevision: integrated.projectRevision ?? "",
+        projectConfigHash: integrated.projectConfigHash ?? "",
+        inputFixtureHash: integrated.inputFixtureHash ?? "",
+        agentRunId: integrated.agentRunId ?? "",
+        workflowRunId: integrated.workflowRunId ?? "",
+        evalRunId: integrated.evalRunId ?? "",
+        approvalReceiptId: integrated.approvalReceiptId ?? "",
+        artifactBundleHash,
+        importVerificationId: integrated.importVerificationId ?? "",
+        capstoneChallengeId: `capstone-acceptance-${integrated.projectRevision ?? "missing"}`,
+        acceptanceType: "CAPSTONE_ACCEPTANCE",
+      };
+    }
     const result = this.graduation.validate(evidence);
     if (!result.valid) {
       this.graduationMessage = `GRADUATION_NOT_READY · ${result.failures.join(", ")}`;
@@ -1049,9 +1119,12 @@ class Phase32Shell {
       return;
     }
     try {
+      if (!candidate) throw new Error("GRADUATION_CANDIDATE_MISSING");
+      const candidateResult = await this.graduation.validateCandidate(candidate, this.repository);
+      if (!candidateResult.valid) throw new Error(`GRADUATION_CANDIDATE_INVALID:${candidateResult.failures.join(",")}`);
       const evidenceHash = await sha256Json(evidence);
       await this.artifacts.collect("graduation-phase32", { name: "graduation-evidence.json", value: { ...evidence, evidenceHash } });
-      await this.progress.recordEvent({ id: "phase32-graduation", unitId: "m7_capstone_uat", kind: "graduation", evidence: { valid: true, runId: "graduation-phase32", taskId: "phase32-graduation", independent: true, challengeId: "graduation-validator", candidateHash: evidenceHash, artifactRunId: "graduation-phase32", graduation: evidence } });
+      await this.progress.recordEvent({ id: "phase32-graduation", unitId: "m7_capstone_uat", kind: "graduation", evidence: { valid: true, runId: "graduation-phase32", taskId: "phase32-graduation", independent: true, challengeId: candidate.capstoneChallengeId, candidateHash: evidenceHash, artifactRunId: "graduation-phase32", graduation: evidence, candidate } });
       this.progressSnapshot = await this.progress.snapshot();
       this.graduationMessage = "GRADUATED · 独立毕业证据已验证并幂等保存";
     } catch (error) { this.graduationMessage = `GRADUATION_ERROR · ${error instanceof Error ? error.message : String(error)}`; }

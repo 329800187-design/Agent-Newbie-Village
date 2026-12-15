@@ -1,6 +1,7 @@
 import assetManifest from "../../../assets/asset_manifest.json";
 
 export type ManagedAssetStatus = "final" | "placeholder" | "candidate" | "deprecated";
+export type VisualState = "AVAILABLE" | "PLACEHOLDER" | "CANDIDATE" | "DEPRECATED" | "MISSING";
 
 export interface ManagedAsset {
   readonly assetId: string;
@@ -10,6 +11,9 @@ export interface ManagedAsset {
   readonly world: string | null;
   readonly level: string | null;
   readonly purpose: string;
+  readonly required: boolean;
+  readonly expectedAspect: string | null;
+  readonly slotId: string;
   readonly width: number | null;
   readonly height: number | null;
   readonly format: "png";
@@ -18,6 +22,7 @@ export interface ManagedAsset {
   readonly source: "LEGACY_ASSET_MANIFEST";
   readonly license: "UNVERIFIED";
   readonly status: ManagedAssetStatus;
+  readonly visualState: VisualState;
   readonly version: string;
   readonly notes?: string;
 }
@@ -45,6 +50,9 @@ export const MANAGED_ASSET_REGISTRY: readonly ManagedAsset[] = assetManifest.ass
   world: entry.world || null,
   level: entry.levelId || null,
   purpose: entry.role,
+  required: entry.required === true,
+  expectedAspect: entry.expectedAspect || null,
+  slotId: `visual:${entry.role}:${entry.world || "global"}:${entry.levelId || "shared"}:${entry.path.replace(/^assets\//u, "").replace(/\.png$/u, "")}`,
   width: null,
   height: null,
   format: "png",
@@ -53,8 +61,21 @@ export const MANAGED_ASSET_REGISTRY: readonly ManagedAsset[] = assetManifest.ass
   source: "LEGACY_ASSET_MANIFEST",
   license: "UNVERIFIED",
   status: entry.status as ManagedAssetStatus,
+  visualState: entry.status === "final" ? "AVAILABLE" : entry.status === "placeholder" ? "PLACEHOLDER" : entry.status === "candidate" ? "CANDIDATE" : "DEPRECATED",
   version: `manifest-v${assetManifest.manifestVersion}`,
   notes: entry.notes,
+}));
+
+/** Stable Phase 4 skinning interface; validation code only consumes assetId. */
+export const VISUAL_SLOT_MANIFEST = MANAGED_ASSET_REGISTRY.map(asset => ({
+  slotId: asset.slotId,
+  assetId: asset.assetId,
+  path: asset.path,
+  category: asset.category,
+  required: asset.required,
+  expectedAspect: asset.expectedAspect,
+  visualState: asset.visualState,
+  page: asset.category.startsWith("mascot") ? "guide" : asset.category === "world_bg" ? "world-map" : asset.category.startsWith("node") ? "world-map" : asset.category.startsWith("boss") ? "lesson" : asset.category.startsWith("done") ? "completion" : "shared-ui",
 }));
 
 export function findManagedAsset(assetId: string): ManagedAsset | undefined {

@@ -3,7 +3,7 @@ import type { CourseUnit } from "../../course-schema/src/types";
 import { canonicalJson } from "./canonical";
 import type { LabValue } from "./agent-types";
 import type { PrototypeRepository, PrototypeTransaction } from "./indexeddb-storage";
-import { GraduationValidator, type GraduationEvidence } from "./graduation-validator";
+import { GraduationValidator, type GraduationCandidate, type GraduationEvidence } from "./graduation-validator";
 
 export type UnitProgress = "LOCKED" | "AVAILABLE" | "IN_PROGRESS" | "FAILED" | "COMPLETED" | "MASTERED";
 // runId identifies a validator invocation; taskId identifies the exercise across retries.
@@ -11,7 +11,7 @@ export type ProgressEvidence = { runId: string; taskId: string; valid: boolean; 
 export type ProgressEvent = { id: string; unitId: string } & (
   { kind: "start" } |
   { kind: "failure" | "completion" | "mastery"; evidence: ProgressEvidence } |
-  { kind: "graduation"; evidence: ProgressEvidence & { graduation: GraduationEvidence } }
+  { kind: "graduation"; evidence: ProgressEvidence & { graduation: GraduationEvidence; candidate?: GraduationCandidate; verificationId?: string } }
 );
 type Unit = Pick<CourseUnit, "unitId" | "prerequisites">;
 function completed(state?: UnitProgress) { return state === "COMPLETED" || state === "MASTERED"; }
@@ -63,11 +63,15 @@ class Projection {
         break;
       case "graduation": {
         if (!completed(state) || !evidence.independent) throw Error("GRADUATION_UNIT_NOT_COMPLETE");
-        const graduation = (event.evidence as ProgressEvidence & { graduation: GraduationEvidence }).graduation;
+        const graduationEvidence = event.evidence as ProgressEvidence & { graduation: GraduationEvidence; candidate?: GraduationCandidate; verificationId?: string };
+        if (graduationEvidence.candidate && !identifier(graduationEvidence.verificationId)) throw Error("GRADUATION_VERIFICATION_REQUIRED");
+        const graduation = graduationEvidence.graduation;
         const result = new GraduationValidator().validate(graduation);
         if (!result.valid) throw Error(`GRADUATION_NOT_READY:${result.failures.join(",")}`);
-        this.achievements.add("graduation:phase32");
-        this.xp += 100;
+        if (!this.achievements.has("graduation:phase32")) {
+          this.achievements.add("graduation:phase32");
+          this.xp += 100;
+        }
         break;
       }
       default: throw Error("UNKNOWN_PROGRESS_EVENT");
@@ -93,16 +97,24 @@ export class ProgressStore {
       return { states, xp, achievements: [...achievements] };
     });
   }
-  recordEvent(event: ProgressEvent) {
+  async recordEvent(event: ProgressEvent) {
+    let verifiedEvent = event;
+    if (event.kind === "graduation" && event.evidence.candidate) {
+      const basic = new GraduationValidator().validate(event.evidence.graduation);
+      if (!basic.valid) throw Error(`GRADUATION_NOT_READY:${basic.failures.join(",")}`);
+      const result = await new GraduationValidator().validateCandidate(event.evidence.candidate, this.repository);
+      if (!result.valid || !result.verificationId) throw Error(`GRADUATION_CANDIDATE_INVALID:${result.failures.join(",")}`);
+      verifiedEvent = { ...event, evidence: { ...event.evidence, verificationId: result.verificationId } };
+    }
     return this.repository.transaction(tx => {
-      const key = "event/" + event.id;
+      const key = "event/" + verifiedEvent.id;
       const existing = tx.get(key);
       if (existing !== undefined) {
-        if (canonicalJson(existing) !== canonicalJson(event)) throw Error("EVENT_ID_CONFLICT");
+        if (canonicalJson(existing) !== canonicalJson(verifiedEvent)) throw Error("EVENT_ID_CONFLICT");
         return false;
       }
-      this.project(tx).apply(event);
-      tx.put(key, event as LabValue);
+      this.project(tx).apply(verifiedEvent);
+      tx.put(key, verifiedEvent as LabValue);
       return true;
     });
   }

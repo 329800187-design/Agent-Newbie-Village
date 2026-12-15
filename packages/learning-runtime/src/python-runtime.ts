@@ -7,6 +7,10 @@ import {
   type PythonWorkerRequest,
   type PythonWorkerResponse,
   type PythonWorkerResult,
+  type PythonResourceLimits,
+  DEFAULT_PYTHON_RESOURCE_LIMITS,
+  resolvePythonResourceLimits,
+  validatePythonFiles,
 } from "./python-worker";
 
 export type {
@@ -17,6 +21,7 @@ export type {
   PythonWorkerRequest,
   PythonWorkerResponse,
   PythonWorkerResult,
+  PythonResourceLimits,
 };
 
 export interface PythonExecutionRequest {
@@ -25,6 +30,10 @@ export interface PythonExecutionRequest {
   timeoutMs?: number;
   files?: Record<string, string>;
   maxOutputBytes?: number;
+  maxStderrBytes?: number;
+  maxFiles?: number;
+  maxFileBytes?: number;
+  maxTotalFileBytes?: number;
 }
 
 export interface PythonExecutionResult extends PythonWorkerResult {
@@ -48,6 +57,7 @@ export class PythonRuntime {
   private readonly mode: PythonExecutionMode;
   private readonly defaultTimeoutMs: number;
   private readonly workerFactory?: () => PythonWorkerLike;
+  private readonly sessionId = globalThis.crypto?.randomUUID?.() ?? String(Date.now()) + "-" + Math.random().toString(16).slice(2);
   private sequence = 0;
   private active?: ActiveWorkerRun;
 
@@ -58,10 +68,20 @@ export class PythonRuntime {
   }
 
   async execute(request: PythonExecutionRequest): Promise<PythonExecutionResult> {
-    const requestId = `python-${++this.sequence}`;
+    const requestId = "python-" + this.sessionId + "-" + ++this.sequence;
     const timeoutMs = request.timeoutMs ?? this.defaultTimeoutMs;
+    const limits = resolvePythonResourceLimits({
+      ...DEFAULT_PYTHON_RESOURCE_LIMITS,
+      maxOutputBytes: request.maxOutputBytes ?? DEFAULT_PYTHON_RESOURCE_LIMITS.maxOutputBytes,
+      maxStderrBytes: request.maxStderrBytes ?? DEFAULT_PYTHON_RESOURCE_LIMITS.maxStderrBytes,
+      maxFiles: request.maxFiles ?? DEFAULT_PYTHON_RESOURCE_LIMITS.maxFiles,
+      maxFileBytes: request.maxFileBytes ?? DEFAULT_PYTHON_RESOURCE_LIMITS.maxFileBytes,
+      maxTotalFileBytes: request.maxTotalFileBytes ?? DEFAULT_PYTHON_RESOURCE_LIMITS.maxTotalFileBytes,
+    });
+    const filePolicy = validatePythonFiles(request.files ?? {}, limits);
+    if (filePolicy) return { requestId, ...filePolicy };
     if (this.mode === "TRACE_SIMULATION") {
-      return { requestId, ...simulatePython(request.code, request.input ?? {}, timeoutMs) };
+      return { requestId, ...simulatePython(request.code, request.input ?? {}, timeoutMs, limits) };
     }
     if (this.active) void this.terminate();
     if (!this.workerFactory) {
@@ -74,7 +94,7 @@ export class PythonRuntime {
         trace: [{ kind: "POLICY", message: "PYODIDE_NOT_VERIFIED: PYODIDE_RUNTIME_NOT_BUNDLED" }],
       };
     }
-      return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs, request.files ?? {}, request.maxOutputBytes ?? 100_000);
+    return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs, request.files ?? {}, limits);
   }
 
   async terminate(): Promise<void> {
@@ -96,7 +116,6 @@ export class PythonRuntime {
   /** Terminate the active worker and reset request state for a clean run. */
   async reset(): Promise<void> {
     await this.terminate();
-    this.sequence = 0;
   }
 
   private executeInWorker(
@@ -105,7 +124,7 @@ export class PythonRuntime {
     input: Record<string, unknown>,
     timeoutMs: number,
     files: Record<string, string>,
-    maxOutputBytes: number,
+    limits: PythonResourceLimits,
   ): Promise<PythonExecutionResult> {
     const worker = this.workerFactory!();
     return new Promise((resolve) => {
@@ -114,6 +133,7 @@ export class PythonRuntime {
         if (!active || active.requestId !== requestId) return;
         clearTimeout(active.timer);
         this.active = undefined;
+        worker.terminate();
         resolve(result);
       };
       const timer = setTimeout(() => {
@@ -146,12 +166,12 @@ export class PythonRuntime {
           trace: [{ kind: "ERROR", message: event.message || "PYODIDE_WORKER_ERROR" }],
         });
       };
-      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs, files, maxOutputBytes));
+      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs, files, limits.maxOutputBytes, limits));
     });
   }
 }
 
-function simulatePython(code: string, input: Record<string, unknown>, timeoutMs: number): PythonWorkerResult {
+function simulatePython(code: string, input: Record<string, unknown>, timeoutMs: number, limits: PythonResourceLimits): PythonWorkerResult {
   const trace: PythonTraceEvent[] = [{ kind: "SIMULATION", message: "TRACE_SIMULATION: no Python interpreter was invoked" }];
   const source = code.replaceAll("\r\n", "\n");
   const hasUnsupportedControlFlow = /^\s*(if|elif|else|for|def|try|except|while)\b/um.test(source);
@@ -184,7 +204,10 @@ function simulatePython(code: string, input: Record<string, unknown>, timeoutMs:
     }
     const printMatch = line.match(/^print\((.*)\)\s*$/u);
     if (printMatch) {
-      stdout.push(formatValue(evaluateExpression(printMatch[1], values)));
+      const printed = formatValue(evaluateExpression(printMatch[1], values));
+      const next = stdout.join("\n") + (stdout.length ? "\n" : "") + printed + "\n";
+      if (new TextEncoder().encode(next).length > limits.maxOutputBytes) return policyError(trace, "OUTPUT_TOO_LARGE");
+      stdout.push(printed);
       continue;
     }
     if (/^(def|for|if|else:|elif|return\b|try:|except\b)/u.test(line)) continue;

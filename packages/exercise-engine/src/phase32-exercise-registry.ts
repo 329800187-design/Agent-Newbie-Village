@@ -6,6 +6,10 @@ import { PHASE32_LESSON_REGISTRY } from "../../course-schema/src/phase32-lessons
 import { PHASE32_STATUS_MATRIX } from "../../course-schema/src/phase32-course";
 import type { ExerciseDefinition, ExerciseValidation } from "./types";
 import { ExerciseEngine } from "./engine";
+import { executePhase32Runtime, isRuntimeValidatedType, type ExecutionReceipt, type Phase32ExecutionContext } from "./phase32-runtime-executor";
+import { sha256Json } from "../../learning-runtime/src/canonical";
+
+export type { ExecutionReceipt } from "./phase32-runtime-executor";
 
 export const PHASE32_EXERCISE_TYPES = [
   "PROMPT_BUILDER", "DATA_CLASSIFIER", "PRIVACY_CLASSIFIER", "LOGIC_BLOCKS", "TERMINAL_SIMULATOR",
@@ -31,6 +35,7 @@ export interface Phase32ExerciseOutput {
   checks: Phase32Check[];
   artifact: { name: string; content: Record<string, unknown> };
   masteryKey: string;
+  receipt: ExecutionReceipt;
 }
 
 export interface ValidatorSpec {
@@ -56,6 +61,7 @@ export interface Phase32ExerciseDefinition extends ExerciseDefinition<Phase32Exe
   exampleInput: Phase32ExerciseInput;
   validatorSpec: ValidatorSpec;
   failureFixtures: readonly Phase32ExerciseInput[];
+  validationMode: "STATIC_REASONING_VALIDATED" | "RUNTIME_EXECUTION_VALIDATED";
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -65,13 +71,13 @@ function record(value: unknown): value is Record<string, unknown> {
 function nonblank(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
 function stringList(value: unknown): value is string[] { return Array.isArray(value) && value.every(nonblank); }
 function checks(items: Array<[string, boolean, string]>): Phase32Check[] { return items.map(([id, passed, detail]) => ({ id, passed, detail })); }
-function ok(unitId: string, exerciseId: string, type: Phase32ExerciseType, artifactType: string, result: Phase32Check[], content: Record<string, unknown>): ExerciseValidation<Phase32ExerciseOutput> {
+function ok(unitId: string, exerciseId: string, type: Phase32ExerciseType, artifactType: string, result: Phase32Check[], content: Record<string, unknown>, receipt: ExecutionReceipt): ExerciseValidation<Phase32ExerciseOutput> {
   if (!result.every(item => item.passed)) return { valid: false, errorCode: result.find(item => !item.passed)?.id ?? "VALIDATION_FAILED", details: { checks: result } };
   return {
     valid: true,
     output: {
       unitId, exerciseId, exerciseType: type, accepted: true, checks: result,
-      artifact: { name: artifactType, content }, masteryKey: `${unitId}:independent-challenge`,
+      artifact: { name: artifactType, content: { ...content, executionReceipt: receipt } }, masteryKey: `${unitId}:independent-challenge`, receipt,
     },
     details: { checks: result },
   };
@@ -337,19 +343,21 @@ function buildDefinition(unitId: string): Phase32ExerciseDefinition {
     negativeFixtures: negatives,
     repairFixture: structuredClone(exampleInput),
     successFixture: structuredClone(exampleInput),
-    evidenceSchema: ["attempt", "valid", "errorCode", "checks", "runId"],
-    artifactSchema: ["name", "content", "masteryKey"],
+    evidenceSchema: ["attempt", "valid", "errorCode", "checks", "runId", "executionReceipt"],
+    artifactSchema: ["name", "content", "masteryKey", "executionReceipt"],
     completionPolicy: "validator_pass_and_artifact",
     masteryPolicy: "independent_challenge_required",
   };
   return {
     unitId, exerciseId, exerciseType, type: exerciseType, artifactType: lesson.artifact.type,
+    validationMode: isRuntimeValidatedType(exerciseType) ? "RUNTIME_EXECUTION_VALIDATED" : "STATIC_REASONING_VALIDATED",
     failureFixture: structuredClone(negatives[0].input), exampleInput, validatorSpec,
     failureFixtures: negatives.map(item => structuredClone(item.input)),
     inputSchema: { accepts: record },
     outputSchema: { accepts: (value: unknown): value is Phase32ExerciseOutput => record(value) && value.accepted === true && Array.isArray(value.checks) && record(value.artifact) },
     initialState: { status: "READY" },
-    async validate(input) {
+    async validate(input, _state, rawContext) {
+      const context = (rawContext ?? {}) as Phase32ExecutionContext;
       if (exerciseType === "PROMPT_BUILDER") {
         const sources = Array.isArray(input.sources) ? input.sources : [];
         const prompt = { goal: String(input.goal ?? ""), sources, outputSchema: Array.isArray(input.outputSchema) ? input.outputSchema.map(String) : [], constraints: Array.isArray(input.constraints) ? input.constraints.map(String) : [], format: input.format === "table" ? "table" : "brief" } as const;
@@ -359,12 +367,31 @@ function buildDefinition(unitId: string): Phase32ExerciseDefinition {
         const built = await PromptBuilder.build(prompt, fixtureHash, "mock-provider-v1");
         const provider = await new MockProvider("mock-provider-v1").run(built.request, `phase32-${unitId}`);
         const validation = validateProviderResult(provider);
+        const receipt: ExecutionReceipt = {
+          receiptId: `receipt-${provider.runId}`, attemptId: context.attemptId ?? `attempt-${provider.runId}`, unitId, exerciseId,
+          runtimeType: "MOCK_PROVIDER", runtimeVersion: provider.providerVersion, inputHash: await sha256Json(prompt), fixtureHash,
+          runId: provider.runId, executionStatus: validation.valid && Boolean(provider.output) ? "COMPLETED" : "FAILED",
+          outputHash: provider.semanticOutputHash, traceReference: `trace://${provider.runId}`, artifactReference: `artifact://${provider.runId}`, createdAt: new Date().toISOString(),
+        };
         return validation.valid && provider.output
-          ? ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...promptChecks, ...unitSpecificChecks(unitId, input), ...checks(Object.entries(validation.checks).map(([id, passed]) => [id, passed, id]))], { requestHash: provider.requestHash, semanticOutputHash: provider.semanticOutputHash, output: provider.output })
+          ? ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...promptChecks, ...unitSpecificChecks(unitId, input), ...checks(Object.entries(validation.checks).map(([id, passed]) => [id, passed, id]))], { requestHash: provider.requestHash, semanticOutputHash: provider.semanticOutputHash, output: provider.output }, receipt)
           : { valid: false, errorCode: provider.errorCode ?? "PROMPT_PROVIDER_FAILED", details: { checks: promptChecks, provider } };
       }
+      if (isRuntimeValidatedType(exerciseType)) {
+        const executed = await executePhase32Runtime(unitId, exerciseId, exerciseType, input, context);
+        return executed.valid
+          ? ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...executed.checks, ...unitSpecificChecks(unitId, input)], executed.content, executed.receipt)
+          : { valid: false, errorCode: executed.checks.find(item => !item.passed)?.id ?? "RUNTIME_VALIDATION_FAILED", details: { checks: executed.checks, receipt: executed.receipt, trace: executed.trace } };
+      }
       const result = validateInput(exerciseType, input);
-      return ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...result, ...unitSpecificChecks(unitId, input)], { unitId, exerciseType, input, validatorId: validatorSpec.validatorId });
+      const runId = `static-${unitId}-${Date.now()}`;
+      const receipt: ExecutionReceipt = {
+        receiptId: `receipt-${runId}`, attemptId: context.attemptId ?? `attempt-${runId}`, unitId, exerciseId, runtimeType: "STATIC_REASONING", runtimeVersion: "static-validator-v1",
+        inputHash: await hashFixtureSet([{ path: `${unitId}.json`, content: JSON.stringify(input) }]), fixtureHash: context.fixtureHash ?? `fixture-${unitId}`,
+        runId, executionStatus: result.every(item => item.passed) ? "COMPLETED" : "FAILED", outputHash: await hashFixtureSet([{ path: `${unitId}-checks.json`, content: JSON.stringify(result) }]),
+        traceReference: `trace://${runId}`, artifactReference: `artifact://${runId}`, createdAt: new Date().toISOString(),
+      };
+      return ok(unitId, exerciseId, exerciseType, lesson.artifact.type, [...result, ...unitSpecificChecks(unitId, input)], { unitId, exerciseType, input, validatorId: validatorSpec.validatorId }, receipt);
     },
     evidence: state => state.attempts,
     hint: (_state, attempt) => attempt <= 1 ? `先完成「${lesson.title}」的结构化输入并保留失败证据。` : "对照失败证据中的具体字段修复，再重新运行验证器。",

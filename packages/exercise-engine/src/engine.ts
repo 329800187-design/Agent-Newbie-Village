@@ -1,7 +1,7 @@
-import type { ExerciseDefinition, ExerciseSnapshot, ExerciseState, ExerciseValidation } from "./types";
+import type { ExerciseDefinition, ExerciseExecutionContext, ExerciseSnapshot, ExerciseState, ExerciseValidation } from "./types";
 
 interface ExerciseSession<O> {
-  submit(input: unknown): Promise<ExerciseSnapshot<O>>;
+  submit(input: unknown, context?: ExerciseExecutionContext): Promise<ExerciseSnapshot<O>>;
   hint(): ExerciseSnapshot<O>;
   retry(): ExerciseSnapshot<O>;
   snapshot(): ExerciseSnapshot<O>;
@@ -21,7 +21,7 @@ function createSession<I, O>(definition: ExerciseDefinition<I, O>): ExerciseSess
   }
 
   return {
-    async submit(input) {
+    async submit(input, context) {
       if (state.status !== "READY") return snapshot();
 
       const ready = state;
@@ -29,7 +29,7 @@ function createSession<I, O>(definition: ExerciseDefinition<I, O>): ExerciseSess
       try {
         let result: ExerciseValidation<O> = { valid: false, errorCode: "INVALID_INPUT" };
         if (definition.inputSchema.accepts(input)) {
-          result = await definition.validate(structuredClone(input), structuredClone(ready));
+          result = await definition.validate(structuredClone(input), structuredClone(ready), context);
           if (result.valid && !definition.outputSchema.accepts(result.output)) {
             result = { valid: false, errorCode: "INVALID_OUTPUT", details: result.details };
           }
@@ -85,8 +85,8 @@ export class ExerciseEngine<O = unknown> {
     return this.active.snapshot();
   }
 
-  submit(input: unknown): Promise<ExerciseSnapshot<O>> {
-    return this.session().submit(input);
+  submit(input: unknown, context?: ExerciseExecutionContext): Promise<ExerciseSnapshot<O>> {
+    return this.session().submit(input, context);
   }
 
   hint(): ExerciseSnapshot<O> {

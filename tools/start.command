@@ -5,7 +5,7 @@ SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/.." && pwd)
 cd "$ROOT"
 
-if [ ! -f "package.json" ] || [ ! -f "apps/learner/vite.config.ts" ]; then
+if [ ! -f "tools/check-environment.mjs" ] || [ ! -f "tools/serve-dist.mjs" ]; then
   echo "START_BLOCKED: learner workspace files are missing" >&2
   exit 2
 fi

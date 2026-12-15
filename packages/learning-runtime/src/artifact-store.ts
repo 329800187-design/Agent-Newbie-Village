@@ -60,4 +60,15 @@ export class ArtifactStore {
   getManifest(runId: string): Promise<ArtifactFileManifest | undefined> {
     return this.repository.get(`artifact-manifest/${runId}`) as Promise<ArtifactFileManifest | undefined>;
   }
+
+  async verifyFiles(runId: string): Promise<{ valid: boolean; reason?: string; manifest?: ArtifactFileManifest }> {
+    const [files, manifest] = await Promise.all([this.listFiles(runId), this.getManifest(runId)]);
+    if (!manifest) return { valid: false, reason: "ARTIFACT_MANIFEST_MISSING" };
+    const contents = Object.fromEntries(files.map(file => [file.path, file.content]));
+    const hashes = await computeArtifactHashes(contents);
+    if (canonicalJson(hashes.fileHashes) !== canonicalJson(manifest.fileHashes)) return { valid: false, reason: "ARTIFACT_FILE_HASH_MISMATCH", manifest };
+    if (hashes.artifactContentHash !== manifest.artifactContentHash) return { valid: false, reason: "ARTIFACT_CONTENT_HASH_MISMATCH", manifest };
+    if (hashes.bundleHash !== manifest.bundleHash) return { valid: false, reason: "ARTIFACT_BUNDLE_HASH_MISMATCH", manifest };
+    return { valid: true, manifest };
+  }
 }

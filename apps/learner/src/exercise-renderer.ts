@@ -46,7 +46,7 @@ function controls(type: Phase32ExerciseType, current: Phase32ExerciseInput): str
     case "CODE_EDITOR":
       return `<div class="form-grid">${area("代码", "code", current, "amount = 12\nlabel = 'order'")}${text("变量类型（name:type）", "variableTypes", current, "amount:number,label:string")}${text("修改行号", "changedLine", current, "1")}</div>`;
     case "PYTHON_EXECUTION":
-      return `<div class="form-grid">${area("Python 代码", "code", current, "total = 2 + 3\nprint(total)")}${select("运行状态", "pythonStatus", current, ["completed", "error"])}${area("stdout", "stdout", current, "5")}${area("虚拟文件（每行 path=content）", "fileLines", current, "/workspace/result.txt=5")}${checkbox("记录修复后运行", "repaired", current)}</div>`;
+      return `<div class="form-grid">${area("Python 代码（由 PythonRuntime 执行）", "code", current, "total = 2 + 3\nprint(total)")}${area("输入 JSON", "pythonInput", current, '{"value":3}')}${area("初始虚拟文件（每行 path=content）", "fileLines", current, "/workspace/input.txt=seed")}</div>`;
     case "DEBUG_LAB":
       return `<div class="form-grid">${text("失败行号", "failureLine", current, "2")}${text("错误类型", "failureCode", current, "NameError")}${text("修复行号", "repairLine", current, "2")}${text("修复代码", "repairCode", current, "total = 5")}${select("重跑状态", "rerunStatus", current, ["completed", "failed"])}${checkbox("最小改动", "minimalChange", current)}</div>`;
     case "API_LAB":
@@ -77,7 +77,7 @@ export function renderExerciseRenderer(
   definition: Phase32ExerciseDefinition,
   current: Phase32ExerciseInput = {},
 ): void {
-  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer"><div class="exercise-renderer__header"><strong>${esc(definition.exerciseType)}</strong><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div>${controls(definition.exerciseType, current)}<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details><p class="small">基础表单会生成结构化输入；高级 JSON 只用于检查或调试，不是完成课程的必需条件。</p></section>`;
+  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer" data-exercise-type="${esc(definition.exerciseType)}"><div class="exercise-renderer__header"><strong>${esc(definition.exerciseType)}</strong><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div>${controls(definition.exerciseType, current)}<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details><p class="small">基础表单只提交学习者输入；执行状态、stdout、Trace、Artifact 和 Receipt 均由运行时产生。</p></section>`;
   container.querySelectorAll<HTMLButtonElement>("[data-logic-value]").forEach(button => button.addEventListener("click", () => {
     const input = container.querySelector<HTMLInputElement>('[data-exercise-field="logicOrder"]');
     if (!input) return;
@@ -114,7 +114,7 @@ export function collectExerciseInput(container: HTMLElement, type: Phase32Exerci
     case "JSON_EDITOR": return { rawJson: get("rawJson"), schema: { required: csv("requiredFields"), types: Object.fromEntries(csv("typeFields").map(item => { const [key, type] = item.split(":"); return [key, type]; })) } };
     case "CODE_READER": return { files: csv("fileNames"), trace: lines(get("traceText")), linkedRunId: get("linkedRunId") };
     case "CODE_EDITOR": return { code: get("code"), variables: Object.fromEntries(csv("variableTypes").map(item => { const [key, type] = item.split(":"); return [key, type]; })), changedLine: Number(get("changedLine")) };
-    case "PYTHON_EXECUTION": return { code: get("code"), status: get("pythonStatus"), stdout: get("stdout"), stderr: "", files: pairs(get("fileLines")), repaired: isChecked("repaired") };
+    case "PYTHON_EXECUTION": return { code: get("code"), input: parseJson(get("pythonInput"), {}), files: pairs(get("fileLines")) };
     case "DEBUG_LAB": return { failure: { line: Number(get("failureLine")), code: get("failureCode") }, repair: { line: Number(get("repairLine")), code: get("repairCode"), rerunStatus: get("rerunStatus") }, minimalChange: isChecked("minimalChange") };
     case "API_LAB": return { request: { method: get("method"), path: get("path"), body: parseJson(get("requestBody"), {}) }, response: { status: Number(get("responseStatus")), body: parseJson(get("responseBody"), {}) }, schema: { required: csv("responseRequired") } };
     case "STATE_MACHINE_LAB": return { transitions: lines(get("transitionLines")).map(line => { const [from, event, to] = line.split("|"); return { from, event, to }; }), final: get("finalState") };

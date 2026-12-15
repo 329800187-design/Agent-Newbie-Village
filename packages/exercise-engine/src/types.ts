@@ -29,13 +29,18 @@ export interface ExerciseSnapshot<O> {
   hint?: string;
 }
 
+/** Runtime context is supplied by the product shell, never by the learner form. */
+export interface ExerciseExecutionContext {
+  readonly [key: string]: unknown;
+}
+
 export interface ExerciseDefinition<I, O> {
   exerciseId: string;
   type: string;
   inputSchema: ExerciseSchema<I>;
   outputSchema: ExerciseSchema<O>;
   initialState: { status: "READY" };
-  validate(input: I, state: ExerciseState<O>): ExerciseValidation<O> | Promise<ExerciseValidation<O>>;
+  validate(input: I, state: ExerciseState<O>, context?: ExerciseExecutionContext): ExerciseValidation<O> | Promise<ExerciseValidation<O>>;
   evidence(state: ExerciseState<O>): readonly ExerciseEvidence<O>[];
   hint(state: ExerciseState<O>, attempt: number): string;
   /** Additional attempts after the initial submission. */

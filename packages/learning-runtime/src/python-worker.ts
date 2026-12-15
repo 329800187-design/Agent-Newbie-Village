@@ -3,6 +3,22 @@ import { normalizeVirtualPath } from "./python-virtual-fs";
 export type PythonExecutionMode = "PYODIDE" | "TRACE_SIMULATION";
 export type PythonExecutionStatus = "ok" | "error" | "timeout" | "terminated";
 
+export interface PythonResourceLimits {
+  maxOutputBytes: number;
+  maxStderrBytes: number;
+  maxFiles: number;
+  maxFileBytes: number;
+  maxTotalFileBytes: number;
+}
+
+export const DEFAULT_PYTHON_RESOURCE_LIMITS: PythonResourceLimits = {
+  maxOutputBytes: 100_000,
+  maxStderrBytes: 100_000,
+  maxFiles: 100,
+  maxFileBytes: 1_000_000,
+  maxTotalFileBytes: 5_000_000,
+};
+
 export interface PythonWorkerRequest {
   type: "execute";
   requestId: string;
@@ -14,6 +30,7 @@ export interface PythonWorkerRequest {
   allowPackageInstall: false;
   files?: Record<string, string>;
   maxOutputBytes?: number;
+  resourceLimits?: PythonResourceLimits;
   cleanWorkspace: true;
 }
 
@@ -95,7 +112,9 @@ export function makePythonWorkerRequest(
   timeoutMs: number,
   files: Record<string, string> = {},
   maxOutputBytes = 100_000,
+  resourceLimits: Partial<PythonResourceLimits> = {},
 ): PythonWorkerRequest {
+  const limits = { ...DEFAULT_PYTHON_RESOURCE_LIMITS, ...resourceLimits, maxOutputBytes };
   return {
     type: "execute",
     requestId,
@@ -107,15 +126,34 @@ export function makePythonWorkerRequest(
     allowPackageInstall: false,
     files,
     maxOutputBytes,
+    resourceLimits: limits,
     cleanWorkspace: true,
   };
 }
 
-export function validatePythonFiles(files: Record<string, string>): PythonWorkerResult | undefined {
+export function resolvePythonResourceLimits(
+  request?: Partial<PythonResourceLimits> & { maxOutputBytes?: number },
+): PythonResourceLimits {
+  return {
+    ...DEFAULT_PYTHON_RESOURCE_LIMITS,
+    ...(request ?? {}),
+    ...(request?.maxOutputBytes === undefined ? {} : { maxOutputBytes: request.maxOutputBytes }),
+  };
+}
+
+export function validatePythonFiles(files: Record<string, string>, requestedLimits?: Partial<PythonResourceLimits>): PythonWorkerResult | undefined {
   try {
+    const limits = resolvePythonResourceLimits(requestedLimits);
+    const entries = Object.entries(files);
+    if (entries.length > limits.maxFiles) throw new Error("VIRTUAL_FILE_COUNT_LIMIT");
+    let totalBytes = 0;
     for (const [path, content] of Object.entries(files)) {
       if (normalizeVirtualPath(path) === "/workspace" || typeof content !== "string") throw new Error("VIRTUAL_PATH_OUTSIDE_WORKSPACE");
+      const bytes = new TextEncoder().encode(content).length;
+      if (bytes > limits.maxFileBytes) throw new Error("VIRTUAL_FILE_SIZE_LIMIT");
+      totalBytes += bytes;
     }
+    if (totalBytes > limits.maxTotalFileBytes) throw new Error("VIRTUAL_FILE_TOTAL_LIMIT");
     return undefined;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

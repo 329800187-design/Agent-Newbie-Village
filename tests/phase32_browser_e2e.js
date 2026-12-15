@@ -4,8 +4,10 @@ const http = require("node:http");
 const path = require("node:path");
 const { launch, attachCollectors, TestReport } = require("./_pw.js");
 
-const ROOT = path.resolve(__dirname, "..");
+const ROOT = path.resolve(process.env.PHASE322_ROOT || path.join(__dirname, ".."));
 const PORT = 4175;
+const MODE = process.env.PHASE322_BROWSER_MODE === "prebuilt" ? "prebuilt" : "dev";
+const REPORT_ROOT = process.env.PHASE322_REPORT_ROOT || "reports/restart-2026-phase3.2.2/evidence/browser";
 
 function waitForServer(url, timeoutMs = 15_000) {
   const started = Date.now();
@@ -37,7 +39,7 @@ async function runAndExport(page, projectId) {
   await page.click(`[data-action="export-project"][data-project-id="${projectId}"]`);
   const file = await download;
   if (!file.suggestedFilename().includes(projectId)) throw new Error(`unexpected export filename: ${file.suggestedFilename()}`);
-  const importDir = path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser");
+  const importDir = path.join(ROOT, REPORT_ROOT);
   fs.mkdirSync(importDir, { recursive: true });
   const importedPath = path.join(importDir, `${projectId}-roundtrip.json`);
   await file.saveAs(importedPath);
@@ -46,14 +48,21 @@ async function runAndExport(page, projectId) {
 }
 
 async function main() {
-  const report = new TestReport("Phase 3.2 default product browser E2E");
-  const vite = spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
+  const report = new TestReport(`Phase 3.2.2 ${MODE} product browser E2E`);
+  const server = MODE === "prebuilt"
+    ? spawn("node", ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] })
+    : spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   let context;
   try {
     await waitForServer(`http://127.0.0.1:${PORT}/`);
     browser = await launch();
     context = await browser.newContext({ acceptDownloads: true });
+    await context.route("**/*", async route => {
+      const url = new URL(route.request().url());
+      if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") return route.abort();
+      return route.continue();
+    });
     const page = await context.newPage();
     const diagnostics = {};
     attachCollectors(page, diagnostics);
@@ -186,7 +195,7 @@ async function main() {
     await pythonProject.locator('[data-project-field="source"]').fill('print("broken")');
     await pythonProject.locator('[data-action="run-project"]').click();
     await waitForText(page, '[data-testid="project-output"]', '"status": "FAILED"', 45_000);
-    const validPython = 'import json\nprint(json.dumps({"cleaned":[{"order_id":"A-001","amount":10.5}],"summary":{"count":1,"total":10.5,"warning_count":0},"warnings":[]}, separators=(",",":")))';
+    const validPython = 'import csv, io, json\nrows=list(csv.DictReader(io.StringIO(input["csv"])))\nseen=set()\ncleaned=[]\nwarnings=[]\nfor row_number,row in enumerate(rows,start=2):\n    order_id=row["order_id"].strip()\n    amount_text=row["amount"].strip()\n    if not order_id:\n        warnings.append({"row":row_number,"code":"ORDER_ID_MISSING"})\n        continue\n    if order_id in seen:\n        warnings.append({"row":row_number,"code":"DUPLICATE_ORDER_ID","order_id":order_id})\n        continue\n    try:\n        amount=float(amount_text)\n    except ValueError:\n        warnings.append({"row":row_number,"code":"AMOUNT_INVALID","value":amount_text})\n        continue\n    seen.add(order_id)\n    cleaned.append({"order_id":order_id,"amount":amount})\nsummary={"count":len(cleaned),"total":round(sum(item["amount"] for item in cleaned),2),"warning_count":len(warnings)}\nprint(json.dumps({"cleaned":cleaned,"summary":summary,"warnings":warnings}, separators=(",",":"), sort_keys=True))';
     await pythonProject.locator('[data-project-field="source"]').fill(validPython);
     await pythonProject.locator('[data-action="run-project"]').click();
     await waitForText(page, '[data-testid="project-output"]', '"status": "VALIDATED"', 45_000);
@@ -207,7 +216,7 @@ async function main() {
     const backupDownload = page.waitForEvent("download");
     await page.click('[data-action="export-backup"]');
     const backupFile = await backupDownload;
-    const backupPath = path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser/learning-backup.json");
+    const backupPath = path.join(ROOT, REPORT_ROOT, "learning-backup.json");
     await backupFile.saveAs(backupPath);
     await page.locator('[data-action="import-backup-file"]').setInputFiles(backupPath);
     await waitForText(page, '[data-testid="backup-status"]', "BACKUP_LOADED");
@@ -218,8 +227,8 @@ async function main() {
     await waitForText(page, '[data-testid="backup-status"]', "RESTORED_AND_VERIFIED");
     report.assert((await page.locator('[data-testid="backup-status"]').textContent()).includes("RESTORED_AND_VERIFIED"), "产品学习存档支持导出、验证、确认恢复和 Read Back");
 
-    fs.mkdirSync(path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser"), { recursive: true });
-    await page.screenshot({ path: path.join(ROOT, "reports/restart-2026-phase3.2.1/evidence/browser/phase32.1-final.png"), fullPage: true });
+    fs.mkdirSync(path.join(ROOT, REPORT_ROOT), { recursive: true });
+    await page.screenshot({ path: path.join(ROOT, REPORT_ROOT, `phase32.2-${MODE}-final.png`), fullPage: true });
     report.assert(diagnostics.pageErrors?.length === 0, `无 pageerror (${diagnostics.pageErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.consoleErrors?.length === 0, `无 console error (${diagnostics.consoleErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.failedRequests?.length === 0, `无资源请求失败 (${diagnostics.failedRequests?.join(" | ") || ""})`);
@@ -227,7 +236,7 @@ async function main() {
   } finally {
     if (context) await context.close();
     if (browser) await browser.close();
-    vite.kill("SIGTERM");
+    server.kill("SIGTERM");
   }
   process.exitCode = report.finish();
 }

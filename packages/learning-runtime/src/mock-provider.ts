@@ -29,7 +29,8 @@ export class MockProvider {
       return { status: "contract_error", errorCode: "OUTPUT_SCHEMA_INCOMPLETE", missing, runId, providerVersion: this.providerVersion, requestHash, semanticOutputHash };
     }
     const facts = extractFacts(request);
-    const unknowns = request.constraints.some((constraint) => constraint.includes("未知"))
+    const sourceSignalsUnknown = request.sources.some((source) => /未知|待确认|风险|冲突/u.test(source.content));
+    const unknowns = request.constraints.some((constraint) => constraint.includes("未知")) && sourceSignalsUnknown
       ? ["有一项反馈来源仍需人工确认"]
       : [];
     const output: SemanticOutput = {

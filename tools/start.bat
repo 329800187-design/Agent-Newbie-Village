@@ -3,13 +3,13 @@ setlocal
 set "ROOT=%~dp0.."
 pushd "%ROOT%"
 
-if not exist "package.json" (
-  echo START_BLOCKED: learner workspace files are missing 1>&2
+if not exist "tools\check-environment.mjs" (
+  echo START_BLOCKED: environment checker is missing 1>&2
   set "EXIT_CODE=2"
   goto :finish
 )
-if not exist "apps\learner\vite.config.ts" (
-  echo START_BLOCKED: learner Vite config is missing 1>&2
+if not exist "tools\serve-dist.mjs" (
+  echo START_BLOCKED: static learner server is missing 1>&2
   set "EXIT_CODE=2"
   goto :finish
 )

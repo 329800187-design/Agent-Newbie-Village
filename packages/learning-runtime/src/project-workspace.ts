@@ -37,6 +37,14 @@ export interface ProjectExportBundle {
   files: Record<string, string>;
   fileHashes: Record<string, string>;
   resultStatus: ProjectRun["status"];
+  projectRevision?: string;
+  projectConfigHash?: string;
+  inputFixtureHash?: string;
+  artifactHash?: string;
+  agentRunId?: string;
+  workflowRunId?: string;
+  evalRunId?: string;
+  approvalReceiptId?: string;
   bundleHash: string;
 }
 
@@ -92,6 +100,8 @@ export async function loadProjectWorkspaces(repository: PrototypeRepository): Pr
 
 export async function runProjectDraft(draft: ProjectDraft, runtime?: PythonRuntime): Promise<ProjectWorkspaceRun> {
   const next = structuredClone(draft);
+  const projectRevision = await sha256Json({ projectId: draft.projectId, config: draft.config, inputs: draft.inputs });
+  const runId = `${draft.projectId}-${projectRevision.slice(0, 16)}`;
   let result: ProjectRun;
   if (draft.projectId === "work-brief") {
     const sources = Array.isArray(draft.inputs.sources) ? draft.inputs.sources : [];
@@ -100,14 +110,16 @@ export async function runProjectDraft(draft: ProjectDraft, runtime?: PythonRunti
       outputSchema: Array.isArray(draft.config.outputSchema) ? draft.config.outputSchema.map(String) : [],
       constraints: Array.isArray(draft.config.constraints) ? draft.config.constraints.map(String) : [],
       format: draft.config.format === "table" ? "table" : "brief",
+      runId,
     });
   } else if (draft.projectId === "python-cleaning") {
     if (!runtime) throw new Error("PYTHON_RUNTIME_REQUIRED");
-    result = await runPythonCleaningProject(runtime, { source: String(draft.config.source ?? ""), inputCsv: String(draft.inputs.inputCsv ?? "") });
+    result = await runPythonCleaningProject(runtime, { source: String(draft.config.source ?? ""), inputCsv: String(draft.inputs.inputCsv ?? ""), runId });
   } else {
     const allowedTools = Array.isArray(draft.config.allowedTools) ? draft.config.allowedTools.map(String) : [];
-    result = await runLocalAgentProject({ topic: String(draft.config.topic ?? ""), task: String(draft.inputs.task ?? ""), allowedTools });
+    result = await runLocalAgentProject({ topic: String(draft.config.topic ?? ""), task: String(draft.inputs.task ?? ""), allowedTools, runId });
   }
+  result.projectRevision = projectRevision;
   next.status = result.status === "COMPLETED" ? "VALIDATED" : "FAILED";
   next.lastFailureCode = result.failureCode;
   next.lastArtifactHash = result.artifactHash;
@@ -117,7 +129,7 @@ export async function runProjectDraft(draft: ProjectDraft, runtime?: PythonRunti
 export async function exportProjectBundle(run: ProjectWorkspaceRun): Promise<ProjectExportBundle> {
   if (run.draft.status !== "VALIDATED") throw new Error("PROJECT_NOT_VALIDATED");
   const hashes = await computeArtifactHashes(run.result.files);
-  const payload = { schemaVersion: "phase32-project-bundle-v1" as const, draft: run.draft, files: run.result.files, fileHashes: hashes.fileHashes, resultStatus: run.result.status };
+  const payload = { schemaVersion: "phase32-project-bundle-v1" as const, draft: run.draft, files: run.result.files, fileHashes: hashes.fileHashes, resultStatus: run.result.status, projectRevision: run.result.projectRevision, projectConfigHash: run.result.projectConfigHash, inputFixtureHash: run.result.inputFixtureHash, artifactHash: run.result.artifactHash, agentRunId: run.result.agentRunId, workflowRunId: run.result.workflowRunId, evalRunId: run.result.evalRunId, approvalReceiptId: run.result.approvalReceiptId };
   return { ...payload, bundleHash: await sha256Json(payload) };
 }
 
@@ -126,9 +138,13 @@ export async function importProjectBundle(raw: string): Promise<ProjectWorkspace
   if (bundle.schemaVersion !== "phase32-project-bundle-v1" || !bundle.draft || !bundle.files || !bundle.fileHashes || !bundle.bundleHash) throw new Error("PROJECT_BUNDLE_INVALID");
   const hashes = await computeArtifactHashes(bundle.files);
   if (JSON.stringify(hashes.fileHashes) !== JSON.stringify(bundle.fileHashes)) throw new Error("PROJECT_FILE_HASH_MISMATCH");
-  const payload = { schemaVersion: bundle.schemaVersion, draft: bundle.draft, files: bundle.files, fileHashes: bundle.fileHashes, resultStatus: bundle.resultStatus };
+  const payload = { schemaVersion: bundle.schemaVersion, draft: bundle.draft, files: bundle.files, fileHashes: bundle.fileHashes, resultStatus: bundle.resultStatus, projectRevision: bundle.projectRevision, projectConfigHash: bundle.projectConfigHash, inputFixtureHash: bundle.inputFixtureHash, artifactHash: bundle.artifactHash, agentRunId: bundle.agentRunId, workflowRunId: bundle.workflowRunId, evalRunId: bundle.evalRunId, approvalReceiptId: bundle.approvalReceiptId };
   if (await sha256Json(payload) !== bundle.bundleHash) throw new Error("PROJECT_BUNDLE_HASH_MISMATCH");
-  const result: ProjectRun = { projectId: bundle.draft.projectId, status: bundle.resultStatus, files: bundle.files, trace: [], artifactHash: bundle.draft.lastArtifactHash };
+  const manifest = typeof bundle.files["artifact-manifest.json"] === "string" ? JSON.parse(bundle.files["artifact-manifest.json"]) as Record<string, unknown> : undefined;
+  if (!manifest || manifest.projectId !== bundle.draft.projectId || typeof manifest.artifactHash !== "string" || (bundle.artifactHash && manifest.artifactHash !== bundle.artifactHash)) throw new Error("PROJECT_ARTIFACT_MANIFEST_INVALID");
+  const importVerificationId = await sha256Json({ bundleHash: bundle.bundleHash, fileHashes: bundle.fileHashes, artifactHash: manifest.artifactHash });
+  const result: ProjectRun = { projectId: bundle.draft.projectId, status: bundle.resultStatus, files: bundle.files, trace: [{ step: "import_verification", importVerificationId, bundleHash: bundle.bundleHash }], projectRevision: bundle.projectRevision, projectConfigHash: bundle.projectConfigHash, inputFixtureHash: bundle.inputFixtureHash, agentRunId: bundle.agentRunId, workflowRunId: bundle.workflowRunId, evalRunId: bundle.evalRunId, approvalReceiptId: bundle.approvalReceiptId, artifactHash: String(manifest.artifactHash) };
+  result.importVerificationId = importVerificationId;
   return { draft: structuredClone(bundle.draft), result };
 }
 

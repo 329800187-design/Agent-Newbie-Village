@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -58,13 +58,30 @@ const devChecks = [
   check("offline_policy", true, "no network probe, install, or remote dependency check was attempted"),
 ];
 
+function prebuiltChecks() {
+  const dist = join(root, "dist/learner");
+  const assets = join(dist, "assets");
+  const indexPath = join(dist, "index.html");
+  const index = existsSync(indexPath) ? readFileSync(indexPath, "utf8") : "";
+  const assetNames = existsSync(assets) ? readdirSync(assets) : [];
+  const required = [
+    ["prebuilt_learner", existsSync(indexPath), "dist/learner/index.html is present"],
+    ["prebuilt_entry_script", /<script[^>]+src=["'][^"']+\.js["']/u.test(index) && assetNames.some(name => name.endsWith(".js")), "entry JavaScript is present and referenced"],
+    ["prebuilt_worker", assetNames.some(name => name.startsWith("pyodide-worker-") && name.endsWith(".js")), "Pyodide worker bundle is present"],
+    ["prebuilt_pyodide_module", existsSync(join(dist, "pyodide/pyodide.mjs")), "Pyodide main module is present"],
+    ["prebuilt_pyodide_asm", existsSync(join(dist, "pyodide/pyodide.asm.mjs")), "Pyodide ASM module is present"],
+    ["prebuilt_pyodide_wasm", existsSync(join(dist, "pyodide/pyodide.asm.wasm")), "Pyodide WASM is present"],
+    ["prebuilt_python_stdlib", existsSync(join(dist, "pyodide/python_stdlib.zip")), "Python standard library archive is present"],
+    ["prebuilt_pyodide_lock", existsSync(join(dist, "pyodide/pyodide-lock.json")), "Pyodide lockfile is present"],
+    ["prebuilt_fixtures", existsSync(join(dist, "fixtures/work-brief/weekly_updates.md")), "offline work-brief fixtures are present"],
+    ["prebuilt_projects", projectIds.every(projectId => existsSync(join(dist, "projects", projectId, "manifest.json"))), "all guided project manifests are present"],
+  ];
+  return required.map(([id, ok, detail]) => check(id, ok, detail));
+}
+
 const checks = mode === "dev" ? [...commonChecks, ...devChecks] : [
-  ...commonChecks,
-  check(
-    "prebuilt_learner",
-    existsSync(join(root, "dist/learner/index.html")),
-    "prebuilt learner bundle is available for dependency-free offline serving",
-  ),
+  check("node", nodeIsSupported(detectedNodeVersion), `detected ${detectedNodeVersion}; supported ranges are Node 22.12.x, 24.x, or 26.x`),
+  ...prebuiltChecks(),
   check("prebuilt_mode", true, "development dependencies are intentionally not required"),
   check("offline_policy", true, "no network probe, install, or remote dependency check was attempted"),
 ];

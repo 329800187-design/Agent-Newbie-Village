@@ -1,5 +1,5 @@
 import { AgentRuntime } from "./agent-runtime";
-import { computeArtifactHashes, sha256Json } from "./canonical";
+import { canonicalJson, computeArtifactHashes, sha256Json } from "./canonical";
 import type { DetailedEvaluationReport } from "./eval";
 import { EvaluationEngine } from "./eval";
 import { DEFAULT_FIXTURES, hashFixtureSet } from "./fixtures";
@@ -7,6 +7,7 @@ import { MockProvider, validateProviderResult } from "./mock-provider";
 import { PromptBuilder, REQUIRED_OUTPUT_FIELDS } from "./prompt-builder";
 import { PythonRuntime, type PythonExecutionResult } from "./python-runtime";
 import { ToolRegistry } from "./tool-registry";
+import { WorkflowRuntime, type WorkflowGraph, type WorkflowResult } from "./workflow";
 import type { AgentConfig, AgentResult, LabValue } from "./agent-types";
 import type { PromptFormat, PromptInput, ProviderResult, SemanticOutput } from "./types";
 
@@ -24,6 +25,15 @@ export interface ProjectRun {
   provider?: ProviderResult;
   python?: PythonExecutionResult;
   agent?: AgentResult;
+  workflow?: WorkflowResult;
+  projectConfigHash?: string;
+  inputFixtureHash?: string;
+  projectRevision?: string;
+  agentRunId?: string;
+  workflowRunId?: string;
+  evalRunId?: string;
+  approvalReceiptId?: string;
+  importVerificationId?: string;
   artifactHash?: string;
 }
 
@@ -107,6 +117,8 @@ export async function runWorkBriefProject(input: WorkBriefProjectInput): Promise
   }
   const providerVersion = input.providerVersion ?? "mock-provider-v1";
   const fixtureHash = await hashFixtureSet(sources);
+  const projectConfigHash = await sha256Json({ goal: input.goal, outputSchema: input.outputSchema, constraints: input.constraints, format: input.format, providerVersion, projectId: "work-brief" });
+  trace.push({ step: "project_identity", projectConfigHash, inputFixtureHash: fixtureHash, runId: input.runId ?? "work-brief-run-1" });
   const prompt = await PromptBuilder.build({ ...input, sources }, fixtureHash, providerVersion);
   trace.push({ step: "build_prompt", requestHash: prompt.requestHash, fixtureHash });
   const provider = await new MockProvider(providerVersion).run(prompt.request, input.runId ?? "work-brief-run-1");
@@ -132,7 +144,7 @@ export async function runWorkBriefProject(input: WorkBriefProjectInput): Promise
     "execution-trace.json": JSON.stringify(trace, null, 2),
   };
   const bundled = await withArtifactManifest("work-brief", files);
-  return { projectId: "work-brief", status: "COMPLETED", trace, files: bundled.files, output, provider, artifactHash: bundled.artifactHash };
+  return { projectId: "work-brief", status: "COMPLETED", trace, files: bundled.files, output, provider, projectConfigHash, inputFixtureHash: fixtureHash, evalRunId: (input.runId ?? "work-brief-run-1") + "-eval", artifactHash: bundled.artifactHash };
 }
 
 export async function runWorkBriefRepairScenario(): Promise<{ failed: ProjectRun; repaired: ProjectRun }> {
@@ -155,6 +167,39 @@ export const PYTHON_CLEANING_FIXTURE = [
   "A-001,12.00",
   "A-003, 5.25",
 ].join("\n") + "\n";
+
+export interface PythonCleaningExpected {
+  cleaned: { order_id: string; amount: number }[];
+  summary: { count: number; total: number; warning_count: number };
+  warnings: Array<Record<string, unknown>>;
+}
+
+function parseCsvRows(inputCsv: string): Array<{ order_id: string; amount: string; row: number }> {
+  const lines = inputCsv.replaceAll("\r\n", "\n").replaceAll("\r", "\n").split("\n");
+  const header = (lines.shift() ?? "").split(",").map(value => value.trim());
+  if (header.length < 2 || header[0] !== "order_id" || header[1] !== "amount") return [];
+  return lines.filter(line => line.trim().length > 0).map((line, index) => {
+    const [order_id = "", amount = ""] = line.split(",");
+    return { order_id, amount, row: index + 2 };
+  });
+}
+
+export function calculatePythonCleaningReference(inputCsv: string): PythonCleaningExpected {
+  const seen = new Set<string>();
+  const cleaned: PythonCleaningExpected["cleaned"] = [];
+  const warnings: PythonCleaningExpected["warnings"] = [];
+  for (const row of parseCsvRows(inputCsv)) {
+    const orderId = row.order_id.trim();
+    const amountText = row.amount.trim();
+    if (!orderId) { warnings.push({ row: row.row, code: "ORDER_ID_MISSING" }); continue; }
+    if (seen.has(orderId)) { warnings.push({ row: row.row, code: "DUPLICATE_ORDER_ID", order_id: orderId }); continue; }
+    const amount = Number(amountText);
+    if (!amountText || !Number.isFinite(amount)) { warnings.push({ row: row.row, code: "AMOUNT_INVALID", value: amountText }); continue; }
+    seen.add(orderId);
+    cleaned.push({ order_id: orderId, amount });
+  }
+  return { cleaned, summary: { count: cleaned.length, total: Number(cleaned.reduce((sum, row) => sum + row.amount, 0).toFixed(2)), warning_count: warnings.length }, warnings };
+}
 
 export const PYTHON_CLEANING_SOURCE = `import csv, io, json
 rows = list(csv.DictReader(io.StringIO(input["csv"])))
@@ -199,31 +244,39 @@ export async function runPythonCleaningProject(runtime: PythonRuntime, options: 
   const source = options.source ?? PYTHON_CLEANING_SOURCE;
   const inputCsv = options.inputCsv ?? PYTHON_CLEANING_FIXTURE;
   const runId = options.runId ?? "python-cleaning-run-1";
-  const trace: Record<string, unknown>[] = [{ step: "input_csv", runId, rows: inputCsv.trim().split("\n").length - 1 }];
+  const expected = calculatePythonCleaningReference(inputCsv);
+  const inputFixtureHash = await sha256Json({ inputCsv });
+  const projectConfigHash = await sha256Json({ source, inputFixtureHash, projectId: "python-cleaning" });
+  const trace: Record<string, unknown>[] = [{ step: "input_csv", runId, inputFixtureHash, projectConfigHash, rows: inputCsv.trim().split("\n").length - 1 }];
   const python = await runtime.execute({ code: source, input: { csv: inputCsv }, timeoutMs: 10_000 });
   trace.push({ step: "python_execute", mode: python.mode, status: python.status, stdout: python.stdout, stderr: python.stderr, workerTrace: python.trace });
   if (python.status !== "ok") return { ...failureRun("python-cleaning", "PYTHON_EXECUTION_FAILED", python.stderr || "Python 程序执行失败。", trace), python };
-  let parsed: { cleaned: { order_id: string; amount: number }[]; summary: { count: number; total: number; warning_count: number }; warnings: unknown[] };
+  let parsed: PythonCleaningExpected;
   try {
-    parsed = JSON.parse(python.stdout.trim()) as typeof parsed;
+    parsed = JSON.parse(python.stdout.trim()) as PythonCleaningExpected;
   } catch {
     return { ...failureRun("python-cleaning", "PYTHON_OUTPUT_INVALID", "程序输出不是可解析的 JSON。", trace), python };
   }
-  const valid = Array.isArray(parsed.cleaned) && parsed.summary?.count === parsed.cleaned.length &&
-    parsed.cleaned.every(row => typeof row.order_id === "string" && Number.isFinite(row.amount)) &&
-    parsed.summary.total === Number(parsed.cleaned.reduce((sum, row) => sum + row.amount, 0).toFixed(2));
-  trace.push({ step: "validate_python_output", status: valid ? "ok" : "failed", count: parsed.summary?.count, warningCount: parsed.summary?.warning_count });
-  if (!valid) return { ...failureRun("python-cleaning", "PYTHON_OUTPUT_VALIDATION_FAILED", "cleaned rows 与 summary 不一致。", trace), python, output: parsed };
+  const checks = {
+    cleanedMatchesReference: canonicalJson(parsed.cleaned) === canonicalJson(expected.cleaned),
+    summaryMatchesReference: canonicalJson(parsed.summary) === canonicalJson(expected.summary),
+    warningsMatchReference: canonicalJson(parsed.warnings) === canonicalJson(expected.warnings),
+  };
+  const valid = Object.values(checks).every(Boolean);
+  trace.push({ step: "validate_against_independent_reference", status: valid ? "ok" : "failed", checks, expected, actual: parsed });
+  const evalReport = { projectId: "python-cleaning", inputFixtureHash, checks, score: Object.values(checks).filter(Boolean).length / Object.values(checks).length, independentReference: "calculatePythonCleaningReference" };
+  if (!valid) return { ...failureRun("python-cleaning", "PYTHON_REFERENCE_MISMATCH", "程序输出与独立 CSV 参考计算不一致。", trace), python, output: parsed };
   const files: Record<string, string> = {
     "main.py": source,
     "input.csv": inputCsv,
     "cleaned.csv": csvFromRows(parsed.cleaned),
     "summary.json": JSON.stringify(parsed.summary, null, 2),
     "execution-trace.json": JSON.stringify(trace, null, 2),
+    "eval-report.json": JSON.stringify(evalReport, null, 2),
     "README.md": "# Python 数据处理工具\n\n使用本地 Pyodide 执行 main.py，清理输入 CSV，保留警告并导出统计结果。\n",
   };
   const bundled = await withArtifactManifest("python-cleaning", files);
-  return { projectId: "python-cleaning", status: "COMPLETED", trace, files: bundled.files, output: parsed, python, artifactHash: bundled.artifactHash };
+  return { projectId: "python-cleaning", status: "COMPLETED", trace, files: bundled.files, output: parsed, python, projectConfigHash, inputFixtureHash, evalRunId: runId + "-eval", artifactHash: bundled.artifactHash };
 }
 
 const LOCAL_AGENT_FIXTURE = { requestId: "REQ-001", topic: "本地资料检索", priority: "normal", desiredOutput: "decision" } satisfies LabValue;
@@ -238,12 +291,12 @@ export interface LocalAgentProjectOptions {
 
 export async function runLocalAgentProject(options: LocalAgentProjectOptions = {}): Promise<ProjectRun> {
   const trace: Record<string, unknown>[] = [];
-  const fixture = { ...LOCAL_AGENT_FIXTURE, ...(options.topic ? { topic: options.topic } : {}) };
+  const task = options.task?.trim() || `检索主题 ${options.topic || LOCAL_AGENT_FIXTURE.topic} 并输出 decision`;
+  const fixture = { ...LOCAL_AGENT_FIXTURE, ...(options.topic ? { topic: options.topic } : {}), task };
   const registry = new ToolRegistry({ support_request: fixture });
   const runtime = new AgentRuntime(registry);
   const allowedTools = options.allowedTools ? [...options.allowedTools] : [...LOCAL_AGENT_ALLOWED_TOOLS];
   const config: AgentConfig = { allowedTools, maxSteps: 8 };
-  const task = options.task?.trim() || `检索主题 ${fixture.topic} 并输出 decision`;
   const initial = await runtime.run(config, { fixture: "support_request", fields: ["topic", "priority"], task, context: { topic: fixture.topic }, artifactName: "decision.json" });
   trace.push({ step: "initial_run", status: initial.status, stoppedReason: initial.stoppedReason, trace: initial.trace });
   if (initial.status !== "awaiting_approval") {
@@ -251,6 +304,19 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
   }
   const repaired = await runtime.resume(initial.state, { approval: { type: "approved", toolId: "write_artifact" } });
   trace.push({ step: "resume_after_approval", status: repaired.status, stoppedReason: repaired.stoppedReason, trace: repaired.trace });
+  const workflowRunId = (options.runId ?? "local-agent-run-1") + "-workflow";
+  const workflowGraph = { start: "start", nodes: [
+    { id: "start", type: "start", next: "read" },
+    { id: "read", type: "tool", toolId: "read_fixture", args: { fixture: "support_request" }, next: "out" },
+    { id: "out", type: "output" },
+  ] } satisfies WorkflowGraph;
+  const workflow = await new WorkflowRuntime(registry).run(workflowGraph, { fixture: "support_request" }, { allowedTools });
+  trace.push({ step: "linked_workflow", runId: workflowRunId, status: workflow.status, trace: workflow.trace });
+  if (workflow.status !== "completed" || canonicalJson(workflow.output) !== canonicalJson(fixture)) {
+    return { ...failureRun("local-agent", "WORKFLOW_LINKAGE_FAILED", "Workflow 没有使用同一份项目资料完成读取。", trace), agent: repaired, workflow };
+  }
+  const inputFixtureHash = await sha256Json(fixture);
+  const projectConfigHash = await sha256Json({ fixture, task, allowedTools, workflowGraph });
   const evaluation = new EvaluationEngine().evaluateDetailed({
     caseId: "local-agent-approval",
     expectedOutput: { name: "decision.json", value: { topic: fixture.topic, priority: fixture.priority } },
@@ -270,13 +336,15 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
   }
   const files: Record<string, string> = {
     "agent-config.json": JSON.stringify({ ...config, task, provider: "DeterministicMockModel", offlineOnly: true }, null, 2),
+    "project-config.json": JSON.stringify({ projectConfigHash, inputFixtureHash, task, allowedTools, workflowGraph }, null, 2),
     "tools.json": JSON.stringify(registry.list(), null, 2),
     "knowledge-base.json": JSON.stringify({ sources: ["support_request"], records: [fixture] }, null, 2),
     "workflow.json": JSON.stringify({ steps: ["read_fixture", "extract_fields", "approval_gate", "write_artifact", "evaluate_trace"] }, null, 2),
+    "workflow-trace.json": JSON.stringify({ runId: workflowRunId, status: workflow.status, trace: workflow.trace, output: workflow.output }, null, 2),
     "execution-trace.json": JSON.stringify(trace, null, 2),
     "eval-report.json": JSON.stringify(evaluation, null, 2),
     "final-report.md": "# 工具型知识助手 Agent\n\nAgent 在本地虚构资料上完成检索、字段提取、审批后写入和轨迹评估。\n",
   };
   const bundled = await withArtifactManifest("local-agent", files);
-  return { projectId: "local-agent", status: "COMPLETED", trace, files: bundled.files, output: repaired.output, evaluation, agent: repaired, artifactHash: bundled.artifactHash };
+  return { projectId: "local-agent", status: "COMPLETED", trace, files: bundled.files, output: repaired.output, evaluation, agent: repaired, workflow, projectConfigHash, inputFixtureHash, agentRunId: options.runId ?? "local-agent-run-1", workflowRunId, evalRunId: (options.runId ?? "local-agent-run-1") + "-eval", approvalReceiptId: (options.runId ?? "local-agent-run-1") + "-approval", artifactHash: bundled.artifactHash };
 }

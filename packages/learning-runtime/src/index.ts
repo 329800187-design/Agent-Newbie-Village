@@ -26,6 +26,7 @@ export * from "./events";
 export * from "./context-builder";
 export * from "./harness";
 export * from "./skill-lab";
+export * from "./mcp-lab";
 export * from "./workflow-editor-model";
 export * from "./save-system";
 export * from "./gamification";

@@ -1,5 +1,5 @@
 import { loadPyodide, type PyodideAPI } from "pyodide";
-import { enforcePythonPolicy, validatePythonFiles } from "./python-worker";
+import { enforcePythonPolicy, resolvePythonResourceLimits, validatePythonFiles, type PythonResourceLimits } from "./python-worker";
 import { sha256Json } from "./canonical";
 import type { PythonWorkerLike, PythonWorkerRequest, PythonWorkerResponse } from "./python-worker";
 
@@ -25,12 +25,15 @@ export function createNodePyodideWorker(): PythonWorkerLike {
       if (!terminated) onmessage?.({ data: { type: "result", requestId: request.requestId, result: policy } } as MessageEvent<PythonWorkerResponse>);
       return;
     }
-    const filePolicy = validatePythonFiles(request.files ?? {});
+    const limits = resolvePythonResourceLimits(request.resourceLimits ?? { maxOutputBytes: request.maxOutputBytes });
+    const filePolicy = validatePythonFiles(request.files ?? {}, limits);
     if (filePolicy) {
       if (!terminated) onmessage?.({ data: { type: "result", requestId: request.requestId, result: filePolicy } } as MessageEvent<PythonWorkerResponse>);
       return;
     }
     const started = Date.now();
+    let outputLimitExceeded = false;
+    let stderrLimitExceeded = false;
     try {
       pyodidePromise ??= loadPyodide();
       const pyodide = await pyodidePromise;
@@ -47,16 +50,14 @@ export function createNodePyodideWorker(): PythonWorkerLike {
       await pyodide.runPythonAsync("import os\nos.chdir('/workspace')");
       const stdout: string[] = [];
       const stderr: string[] = [];
-      pyodide.setStdout({ batched: (value: string) => stdout.push(value) });
-      pyodide.setStderr({ batched: (value: string) => stderr.push(value) });
+      let stdoutBytes = 0;
+      let stderrBytes = 0;
+      pyodide.setStdout({ batched: (value: string) => { stdoutBytes += byteLength(value); if (stdoutBytes > limits.maxOutputBytes) { outputLimitExceeded = true; throw new ResourceLimitError("OUTPUT_TOO_LARGE"); } stdout.push(value); } });
+      pyodide.setStderr({ batched: (value: string) => { stderrBytes += byteLength(value); if (stderrBytes > limits.maxStderrBytes) { stderrLimitExceeded = true; throw new ResourceLimitError("STDERR_TOO_LARGE"); } stderr.push(value); } });
       pyodide.globals.set("input", pyodide.toPy(request.input));
       await pyodide.runPythonAsync(request.code, { filename: `python-${request.requestId}.py` });
       const output = stdout.length ? `${stdout.join("\n")}\n` : "";
-      if (new TextEncoder().encode(output).length > (request.maxOutputBytes ?? 100_000)) {
-        if (!terminated) onmessage?.({ data: { type: "result", requestId: request.requestId, result: { mode: "PYODIDE", status: "error", stdout: "", stderr: "OUTPUT_TOO_LARGE", trace: [{ kind: "POLICY", message: "OUTPUT_TOO_LARGE" }] } } } as MessageEvent<PythonWorkerResponse>);
-        return;
-      }
-      const files = snapshotFiles(fs);
+      const files = snapshotFiles(fs, limits);
       const result = {
         mode: "PYODIDE" as const,
         status: "ok" as const,
@@ -70,10 +71,11 @@ export function createNodePyodideWorker(): PythonWorkerLike {
       if (!terminated) onmessage?.({ data: { type: "result", requestId: request.requestId, result } } as MessageEvent<PythonWorkerResponse>);
     } catch (error) {
       if (terminated) return;
-      const message = error instanceof Error ? error.message : String(error);
+      const limitCode = outputLimitExceeded ? "OUTPUT_TOO_LARGE" : stderrLimitExceeded ? "STDERR_TOO_LARGE" : undefined;
+      const message = limitCode ?? (error instanceof ResourceLimitError ? error.code : error instanceof Error ? error.message : String(error));
       onmessage?.({ data: { type: "result", requestId: request.requestId, result: {
         mode: "PYODIDE", status: "error", stdout: "", stderr: message,
-        trace: [{ kind: "ERROR", message }],
+        trace: [{ kind: limitCode || error instanceof ResourceLimitError ? "POLICY" : "ERROR", message }],
       } } } as MessageEvent<PythonWorkerResponse>);
     }
   }
@@ -91,6 +93,12 @@ type NodePyodideFs = {
   readFile(path: string, options?: { encoding?: string }): Uint8Array | string;
 };
 
+class ResourceLimitError extends Error {
+  constructor(readonly code: string) { super(code); }
+}
+
+function byteLength(value: string): number { return new TextEncoder().encode(value).length; }
+
 function clearWorkspace(fs: NodePyodideFs, path = "/workspace"): void {
   for (const entry of fs.readdir(path)) {
     if (entry === "." || entry === "..") continue;
@@ -100,15 +108,20 @@ function clearWorkspace(fs: NodePyodideFs, path = "/workspace"): void {
   }
 }
 
-function snapshotFiles(fs: NodePyodideFs, path = "/workspace"): Record<string, string> {
-  const result: Record<string, string> = {};
+function snapshotFiles(fs: NodePyodideFs, limits: PythonResourceLimits, path = "/workspace", result: Record<string, string> = {}, totalBytes = { value: 0 }): Record<string, string> {
   for (const entry of fs.readdir(path)) {
     if (entry === "." || entry === "..") continue;
     const child = `${path}/${entry}`;
-    if (fs.isDir(fs.stat(child).mode)) Object.assign(result, snapshotFiles(fs, child));
+    if (fs.isDir(fs.stat(child).mode)) snapshotFiles(fs, limits, child, result, totalBytes);
     else {
       const raw = fs.readFile(child, { encoding: "utf8" });
-      result[child] = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
+      const content = typeof raw === "string" ? raw : new TextDecoder().decode(raw);
+      const bytes = byteLength(content);
+      if (Object.keys(result).length >= limits.maxFiles) throw new ResourceLimitError("VIRTUAL_FILE_COUNT_LIMIT");
+      if (bytes > limits.maxFileBytes) throw new ResourceLimitError("VIRTUAL_FILE_SIZE_LIMIT");
+      totalBytes.value += bytes;
+      if (totalBytes.value > limits.maxTotalFileBytes) throw new ResourceLimitError("VIRTUAL_FILE_TOTAL_LIMIT");
+      result[child] = content;
     }
   }
   return result;

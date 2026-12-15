@@ -12,12 +12,25 @@ const port = Number(args.get("--port") ?? 4173);
 const mime = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".json": "application/json; charset=utf-8",
   ".wasm": "application/wasm",
   ".zip": "application/zip",
   ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+  ".woff2": "font/woff2",
 };
+// Pyodide uses WebAssembly inside the Worker. `wasm-unsafe-eval` permits that
+// WebAssembly compilation path without enabling JavaScript eval or remote
+// script sources.
+const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; child-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'";
+
+function setSecurityHeaders(response) {
+  response.setHeader("X-Content-Type-Options", "nosniff");
+  response.setHeader("Content-Security-Policy", csp);
+}
 
 if (!existsSync(join(root, "index.html"))) {
   console.error(`START_BLOCKED: prebuilt learner bundle is missing at ${root}`);
@@ -25,14 +38,33 @@ if (!existsSync(join(root, "index.html"))) {
 }
 
 const server = createServer((request, response) => {
-  const requestPath = decodeURIComponent((request.url ?? "/").split("?", 1)[0]);
-  const relative = requestPath === "/" ? "index.html" : requestPath.replace(/^\//u, "");
+  let requestPath;
+  try {
+    requestPath = decodeURIComponent((request.url ?? "/").split("?", 1)[0]);
+  } catch {
+    response.statusCode = 400;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    setSecurityHeaders(response);
+    response.end("BAD_REQUEST");
+    return;
+  }
+  const relative = requestPath === "/" ? "index.html" : requestPath.replace(/^\/+/u, "");
   const candidate = resolve(normalize(join(root, relative)));
   const safe = candidate === root || candidate.startsWith(`${root}/`);
-  const file = safe && existsSync(candidate) && statSync(candidate).isFile() ? candidate : join(root, "index.html");
+  let isFile = false;
+  try { isFile = safe && existsSync(candidate) && statSync(candidate).isFile(); } catch { isFile = false; }
+  if (!isFile) {
+    response.statusCode = 404;
+    response.setHeader("Content-Type", "text/plain; charset=utf-8");
+    setSecurityHeaders(response);
+    response.end("NOT_FOUND");
+    return;
+  }
   response.statusCode = 200;
-  response.setHeader("Content-Type", mime[extname(file)] ?? "application/octet-stream");
-  createReadStream(file).on("error", error => { response.statusCode = 500; response.end(String(error)); }).pipe(response);
+  response.setHeader("Content-Type", mime[extname(candidate).toLowerCase()] ?? "application/octet-stream");
+  setSecurityHeaders(response);
+  if (request.method === "HEAD") { response.end(); return; }
+  createReadStream(candidate).on("error", error => { response.statusCode = 500; response.end(String(error)); }).pipe(response);
 });
 
 server.listen(port, host, () => console.log(`OFFLINE_LEARNER_URL=http://${host}:${port}/`));
