@@ -8,6 +8,7 @@ const ROOT = path.resolve(process.env.PHASE322_ROOT || path.join(__dirname, ".."
 const PORT = 4175;
 const MODE = process.env.PHASE322_BROWSER_MODE === "prebuilt" ? "prebuilt" : "dev";
 const REPORT_ROOT = process.env.PHASE322_REPORT_ROOT || "reports/restart-2026-phase3.2.2/evidence/browser";
+const REPORT_PATH = path.isAbsolute(REPORT_ROOT) ? REPORT_ROOT : path.join(ROOT, REPORT_ROOT);
 
 function waitForServer(url, timeoutMs = 15_000) {
   const started = Date.now();
@@ -39,7 +40,7 @@ async function runAndExport(page, projectId) {
   await page.click(`[data-action="export-project"][data-project-id="${projectId}"]`);
   const file = await download;
   if (!file.suggestedFilename().includes(projectId)) throw new Error(`unexpected export filename: ${file.suggestedFilename()}`);
-  const importDir = path.join(ROOT, REPORT_ROOT);
+  const importDir = REPORT_PATH;
   fs.mkdirSync(importDir, { recursive: true });
   const importedPath = path.join(importDir, `${projectId}-roundtrip.json`);
   await file.saveAs(importedPath);
@@ -216,7 +217,7 @@ async function main() {
     const backupDownload = page.waitForEvent("download");
     await page.click('[data-action="export-backup"]');
     const backupFile = await backupDownload;
-    const backupPath = path.join(ROOT, REPORT_ROOT, "learning-backup.json");
+    const backupPath = path.join(REPORT_PATH, "learning-backup.json");
     await backupFile.saveAs(backupPath);
     await page.locator('[data-action="import-backup-file"]').setInputFiles(backupPath);
     await waitForText(page, '[data-testid="backup-status"]', "BACKUP_LOADED");
@@ -227,8 +228,8 @@ async function main() {
     await waitForText(page, '[data-testid="backup-status"]', "RESTORED_AND_VERIFIED");
     report.assert((await page.locator('[data-testid="backup-status"]').textContent()).includes("RESTORED_AND_VERIFIED"), "产品学习存档支持导出、验证、确认恢复和 Read Back");
 
-    fs.mkdirSync(path.join(ROOT, REPORT_ROOT), { recursive: true });
-    await page.screenshot({ path: path.join(ROOT, REPORT_ROOT, `phase32.2-${MODE}-final.png`), fullPage: true });
+    fs.mkdirSync(REPORT_PATH, { recursive: true });
+    await page.screenshot({ path: path.join(REPORT_PATH, `phase32.2-${MODE}-final.png`), fullPage: true });
     report.assert(diagnostics.pageErrors?.length === 0, `无 pageerror (${diagnostics.pageErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.consoleErrors?.length === 0, `无 console error (${diagnostics.consoleErrors?.join(" | ") || ""})`);
     report.assert(diagnostics.failedRequests?.length === 0, `无资源请求失败 (${diagnostics.failedRequests?.join(" | ") || ""})`);
