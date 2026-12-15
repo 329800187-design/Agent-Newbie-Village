@@ -1,0 +1,53 @@
+name: Phase 3.2 product integration
+
+on:
+  push:
+    branches: ["restart-2026/phase3.2-product-integration"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  learner:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Use supported Node LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck:phase2
+      - name: Deterministic tests
+        run: npm run test:phase2
+      - name: Build learner
+        run: npm run build:learner
+      - name: Prebuilt environment gate
+        run: node tools/check-environment.mjs --mode=prebuilt --json
+      - name: Windows launcher smoke test
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $process = Start-Process -FilePath cmd.exe -ArgumentList '/c', 'tools\start.bat' -PassThru -WindowStyle Hidden
+          try {
+            $ready = $false
+            1..30 | ForEach-Object {
+              if (-not $ready) {
+                try {
+                  $response = Invoke-WebRequest -UseBasicParsing -TimeoutSec 1 http://127.0.0.1:4173/
+                  if ($response.StatusCode -lt 500) { $ready = $true }
+                } catch {}
+                if (-not $ready) { Start-Sleep -Seconds 1 }
+              }
+            }
+            if (-not $ready) { throw 'Windows launcher did not become ready' }
+          } finally {
+            taskkill /PID $process.Id /T /F 2>$null
+          }

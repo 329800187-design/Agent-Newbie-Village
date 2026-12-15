@@ -35,10 +35,16 @@ export class HarnessRuntime {
     return this.advance(runId, steps, input, 0, [], options);
   }
 
-  async resume(runId: string, steps: readonly HarnessStep[], checkpoint: HarnessCheckpoint, options: { maxSteps?: number } = {}): Promise<HarnessResult> {
-    const saved = await this.repository.get(`checkpoint/${runId}`);
+  async loadCheckpoint(runId: string): Promise<HarnessCheckpoint | undefined> {
+    return await this.repository.get(`checkpoint/${runId}`) as unknown as HarnessCheckpoint | undefined;
+  }
+
+  async resume(runId: string, steps: readonly HarnessStep[], checkpoint?: HarnessCheckpoint, options: { maxSteps?: number } = {}): Promise<HarnessResult> {
+    const saved = await this.loadCheckpoint(runId);
     if (!saved) throw new Error("CHECKPOINT_NOT_FOUND");
-    return this.advance(runId, steps, checkpoint.value, checkpoint.nextIndex, checkpoint.trace, options);
+    const effective = checkpoint ?? saved;
+    if (effective.runId !== runId) throw new Error("CHECKPOINT_RUN_MISMATCH");
+    return this.advance(runId, steps, effective.value, effective.nextIndex, effective.trace, options);
   }
 
   private async advance(runId: string, steps: readonly HarnessStep[], initial: LabValue, start: number, existingTrace: HarnessEvent[], options: { interruptAfter?: number; maxSteps?: number }): Promise<HarnessResult> {

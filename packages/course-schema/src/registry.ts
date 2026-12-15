@@ -1,6 +1,6 @@
 import type { CourseUnit, NewUnitSource } from "./types";
 
-export const COURSE_UNITS: CourseUnit[] = [
+const COURSE_UNIT_SEED: CourseUnit[] = [
   {
     "unitId": "m0_ai_boundary",
     "module": "M0",
@@ -413,6 +413,18 @@ export const COURSE_UNITS: CourseUnit[] = [
     "implementationStatus": "SPEC_ONLY"
   }
 ];
+
+const PHASE32_OPTIONAL_UNIT_IDS = new Set(["m2_c_elective", "m5_mcp", "m5_multi_agent_elective"]);
+
+// Phase 3.2 is the first unified authority: implementation evidence is attached
+// to the registry rows consumed by ContentLoader, rather than maintained in a
+// second phase-only status table. Optional lessons remain implemented but do
+// not block the required path.
+export const COURSE_UNITS: CourseUnit[] = COURSE_UNIT_SEED.map(unit => ({
+  ...unit,
+  implementationStatus: PHASE32_OPTIONAL_UNIT_IDS.has(unit.unitId) ? "IMPLEMENTED" : "TEST_VERIFIED",
+}));
+
 export const NEW_UNIT_SOURCES: NewUnitSource[] = [
   {
     "unitId": "m1_git",

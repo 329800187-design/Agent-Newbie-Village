@@ -36,4 +36,15 @@ describe("Phase 3.1 evaluation lab", () => {
     expect(report.checks.artifactIntegrity).toBe(false);
     expect(report.failureReasons.length).toBeGreaterThan(2);
   });
+
+  it("validates the declared JSON schema instead of treating any non-empty output as valid", async () => {
+    const run = await new AgentRuntime().run({}, { values: [2, 3] });
+    const report = new EvaluationEngine().evaluateDetailed({
+      caseId: "schema", expectedOutput: 5, requiredFields: [], semanticRule: output => output === 5,
+      permissionRequired: [], artifactNames: [], trajectory: [],
+      jsonSchema: { type: "object", required: ["value"], properties: { value: { type: "number" } } },
+    }, run);
+    expect(report.checks.jsonSchema).toBe(false);
+    expect(report.failureReasons).toContain("jsonSchema");
+  });
 });

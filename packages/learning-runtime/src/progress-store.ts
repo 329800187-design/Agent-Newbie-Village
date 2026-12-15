@@ -46,6 +46,7 @@ class Projection {
         this.states[unitId] = "COMPLETED";
         this.xp += 10;
         this.achievements.add("completed:" + unitId);
+        if (unitId === "m7_capstone_uat") this.achievements.add("graduation:phase32");
         for (const unit of this.course) {
           if (this.states[unit.unitId] === "LOCKED" && unit.prerequisites.every(id => completed(this.states[id])))
             this.states[unit.unitId] = "AVAILABLE";

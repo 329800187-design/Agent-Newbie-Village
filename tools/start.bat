@@ -13,14 +13,15 @@ if not exist "apps\learner\vite.config.ts" (
   set "EXIT_CODE=2"
   goto :finish
 )
-node tools\check-environment.mjs >nul
-if errorlevel 1 (
-  echo START_BLOCKED: local environment check did not pass; no dependency installation was attempted 1>&2
-  set "EXIT_CODE=2"
-  goto :finish
+set "MODE="
+node tools\check-environment.mjs --mode=dev >nul
+if not errorlevel 1 set "MODE=dev"
+if not defined MODE (
+  node tools\check-environment.mjs --mode=prebuilt >nul
+  if not errorlevel 1 set "MODE=prebuilt"
 )
-if not exist "node_modules\.bin\vite.cmd" if not exist "apps\learner\node_modules\.bin\vite.cmd" if not exist "dist\learner\index.html" (
-  echo START_BLOCKED: local Vite dependency and prebuilt learner bundle are missing; no network install was attempted 1>&2
+if not defined MODE (
+  echo START_BLOCKED: supported Node, local dependencies, and prebuilt bundle checks did not pass; no network install was attempted 1>&2
   set "EXIT_CODE=2"
   goto :finish
 )
@@ -28,9 +29,7 @@ if not exist "node_modules\.bin\vite.cmd" if not exist "apps\learner\node_module
 set npm_config_offline=true
 if "%LEARNER_PORT%"=="" set "LEARNER_PORT=4173"
 if not exist ".runtime" mkdir ".runtime"
-if exist "node_modules\.bin\vite.cmd" (
-  start "Agent Newbie Village" /b cmd /c "npm run dev:learner -- --host 127.0.0.1 --port %LEARNER_PORT% > .runtime\learner.log 2>&1"
-) else if exist "apps\learner\node_modules\.bin\vite.cmd" (
+if "%MODE%"=="dev" (
   start "Agent Newbie Village" /b cmd /c "npm run dev:learner -- --host 127.0.0.1 --port %LEARNER_PORT% > .runtime\learner.log 2>&1"
 ) else (
   start "Agent Newbie Village" /b cmd /c "node tools\serve-dist.mjs --host 127.0.0.1 --port %LEARNER_PORT% > .runtime\learner.log 2>&1"
@@ -53,6 +52,7 @@ if "%READY%"=="0" (
   goto :finish
 )
 echo LEARNER_URL=http://127.0.0.1:%LEARNER_PORT%/
+echo LEARNER_MODE=%MODE%
 echo LEARNER_LOG=.runtime\learner.log
 start "" "http://127.0.0.1:%LEARNER_PORT%/"
 set "EXIT_CODE=0"

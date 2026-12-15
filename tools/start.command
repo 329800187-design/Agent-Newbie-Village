@@ -10,13 +10,13 @@ if [ ! -f "package.json" ] || [ ! -f "apps/learner/vite.config.ts" ]; then
   exit 2
 fi
 
-if ! node tools/check-environment.mjs >/dev/null; then
-  echo "START_BLOCKED: local environment check did not pass; no dependency installation was attempted" >&2
-  exit 2
-fi
-
-if [ ! -e "node_modules/.bin/vite" ] && [ ! -e "apps/learner/node_modules/.bin/vite" ] && [ ! -f "dist/learner/index.html" ]; then
-  echo "START_BLOCKED: local Vite dependency and prebuilt learner bundle are missing; no network install was attempted" >&2
+MODE=""
+if node tools/check-environment.mjs --mode=dev >/dev/null; then
+  MODE="dev"
+elif node tools/check-environment.mjs --mode=prebuilt >/dev/null; then
+  MODE="prebuilt"
+else
+  echo "START_BLOCKED: supported Node, local dependencies, and prebuilt bundle checks did not pass; no network install was attempted" >&2
   exit 2
 fi
 
@@ -27,7 +27,7 @@ RUNTIME_DIR="$ROOT/.runtime"
 LOG_FILE="$RUNTIME_DIR/learner.log"
 mkdir -p "$RUNTIME_DIR"
 
-if [ -e "node_modules/.bin/vite" ] || [ -e "apps/learner/node_modules/.bin/vite" ]; then
+if [ "$MODE" = "dev" ]; then
   npm run dev:learner -- --host 127.0.0.1 --port "$LEARNER_PORT" >"$LOG_FILE" 2>&1 &
 else
   node tools/serve-dist.mjs --host 127.0.0.1 --port "$LEARNER_PORT" >"$LOG_FILE" 2>&1 &
@@ -51,6 +51,7 @@ fi
 
 URL="http://127.0.0.1:$LEARNER_PORT/"
 echo "LEARNER_URL=$URL"
+echo "LEARNER_MODE=$MODE"
 echo "LEARNER_LOG=$LOG_FILE"
 open "$URL"
 wait "$SERVER_PID"

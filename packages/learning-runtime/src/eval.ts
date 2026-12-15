@@ -6,12 +6,20 @@ export interface EvaluationDataset {
   trajectory: Pick<LabEvent, "type" | "toolId" | "nodeId">[];
 }
 
+export interface EvaluationJsonSchema {
+  type?: "object" | "array" | "string" | "number" | "boolean" | "null";
+  required?: string[];
+  properties?: Record<string, EvaluationJsonSchema>;
+  items?: EvaluationJsonSchema;
+}
+
 export interface EvaluationCase extends EvaluationDataset {
   caseId: string;
   requiredFields: string[];
   semanticRule: (output: LabValue) => boolean;
   permissionRequired: string[];
   artifactNames: string[];
+  jsonSchema?: EvaluationJsonSchema;
 }
 
 export interface DetailedEvaluationReport {
@@ -52,7 +60,7 @@ export class EvaluationEngine {
   evaluateDetailed(dataset: EvaluationCase, run: Pick<LabResult, "output" | "status" | "trace" | "artifacts">): DetailedEvaluationReport {
     const exactMatch = run.status === "completed" && canonicalJson(run.output) === canonicalJson(dataset.expectedOutput);
     const isObject = run.output !== null && typeof run.output === "object" && !Array.isArray(run.output);
-    const jsonSchema = run.output !== undefined && run.output !== null;
+    const jsonSchema = dataset.jsonSchema ? validateJsonSchema(run.output, dataset.jsonSchema) : run.output !== undefined && run.output !== null;
     const requiredField = dataset.requiredFields.every(field => isObject && Object.hasOwn(run.output as Record<string, unknown>, field));
     const semanticRule = run.status === "completed" && dataset.semanticRule(run.output);
     const calls = run.trace.filter(event => event.type === "tool_call");
@@ -68,4 +76,19 @@ export class EvaluationEngine {
     const failureReasons = Object.entries(checks).filter(([, value]) => !value).map(([name]) => name);
     return { caseId: dataset.caseId, checks, score: Object.values(checks).filter(Boolean).length / Object.values(checks).length, failureReasons };
   }
+}
+
+function validateJsonSchema(value: unknown, schema: EvaluationJsonSchema): boolean {
+  if (schema.type === "null") return value === null;
+  if (schema.type === "object") {
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+    const object = value as Record<string, unknown>;
+    if (schema.required?.some(key => !Object.hasOwn(object, key))) return false;
+    return Object.entries(schema.properties ?? {}).every(([key, child]) => !Object.hasOwn(object, key) || validateJsonSchema(object[key], child));
+  }
+  if (schema.type === "array") return Array.isArray(value) && (!schema.items || value.every(item => validateJsonSchema(item, schema.items!)));
+  if (schema.type === "string") return typeof value === "string";
+  if (schema.type === "number") return typeof value === "number" && Number.isFinite(value);
+  if (schema.type === "boolean") return typeof value === "boolean";
+  return true;
 }

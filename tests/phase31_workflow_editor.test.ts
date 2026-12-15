@@ -32,4 +32,18 @@ describe("Phase 3.1 Workflow Builder", () => {
     expect(result.status).toBe("completed");
     expect(result.trace.some(event => event.type === "tool_result")).toBe(true);
   });
+
+  it("connects condition and loop ports without collapsing them into next", () => {
+    const model = new WorkflowEditorModel({ start: "start", nodes: [
+      { id: "start", type: "start", next: "condition" },
+      { id: "condition", type: "condition", equals: "yes", yes: "loop", no: "out" },
+      { id: "loop", type: "loop", iterations: 1, body: "prompt", next: "out" },
+      { id: "prompt", type: "prompt", template: "{{value}}", next: "loop" },
+      { id: "out", type: "output" },
+    ] });
+    model.connect("condition", "out", "no");
+    model.connect("loop", "prompt", "body");
+    expect(model.graph.nodes.find(node => node.id === "condition")).toMatchObject({ yes: "loop", no: "out" });
+    expect(model.graph.nodes.find(node => node.id === "loop")).toMatchObject({ body: "prompt", next: "out" });
+  });
 });

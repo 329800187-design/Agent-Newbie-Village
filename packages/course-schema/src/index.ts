@@ -9,5 +9,8 @@ export * from "./lesson-registry";
 export * from "./status-matrix";
 export * from "./content-loader";
 export * from "./phase31-curriculum";
+export * from "./phase32-lessons";
+export * from "./world-registry";
+export * from "./phase32-course";
 export * from "./asset-registry";
 export * from "./tech-reference-registry";

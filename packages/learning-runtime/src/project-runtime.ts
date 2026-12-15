@@ -229,13 +229,19 @@ export async function runPythonCleaningProject(runtime: PythonRuntime, options: 
 const LOCAL_AGENT_FIXTURE = { requestId: "REQ-001", topic: "本地资料检索", priority: "normal", desiredOutput: "decision" } satisfies LabValue;
 const LOCAL_AGENT_ALLOWED_TOOLS = ["read_fixture", "extract_fields", "write_artifact"] as const;
 
-export interface LocalAgentProjectOptions { runId?: string }
+export interface LocalAgentProjectOptions {
+  runId?: string;
+  topic?: string;
+  allowedTools?: readonly string[];
+}
 
 export async function runLocalAgentProject(options: LocalAgentProjectOptions = {}): Promise<ProjectRun> {
   const trace: Record<string, unknown>[] = [];
-  const registry = new ToolRegistry({ support_request: LOCAL_AGENT_FIXTURE });
+  const fixture = { ...LOCAL_AGENT_FIXTURE, ...(options.topic ? { topic: options.topic } : {}) };
+  const registry = new ToolRegistry({ support_request: fixture });
   const runtime = new AgentRuntime(registry);
-  const config: AgentConfig = { allowedTools: [...LOCAL_AGENT_ALLOWED_TOOLS], maxSteps: 8 };
+  const allowedTools = options.allowedTools ? [...options.allowedTools] : [...LOCAL_AGENT_ALLOWED_TOOLS];
+  const config: AgentConfig = { allowedTools, maxSteps: 8 };
   const initial = await runtime.run(config, { fixture: "support_request", fields: ["topic", "priority"], artifactName: "decision.json" });
   trace.push({ step: "initial_run", status: initial.status, stoppedReason: initial.stoppedReason, trace: initial.trace });
   if (initial.status !== "awaiting_approval") {
@@ -245,7 +251,7 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
   trace.push({ step: "resume_after_approval", status: repaired.status, stoppedReason: repaired.stoppedReason, trace: repaired.trace });
   const evaluation = new EvaluationEngine().evaluateDetailed({
     caseId: "local-agent-approval",
-    expectedOutput: { name: "decision.json", value: { topic: "本地资料检索", priority: "normal" } },
+    expectedOutput: { name: "decision.json", value: { topic: fixture.topic, priority: fixture.priority } },
     requiredFields: ["name", "value"],
     semanticRule: output => output !== null && typeof output === "object" && (output as { value?: unknown }).value !== undefined,
     permissionRequired: ["write_artifact"],
@@ -263,7 +269,7 @@ export async function runLocalAgentProject(options: LocalAgentProjectOptions = {
   const files: Record<string, string> = {
     "agent-config.json": JSON.stringify({ ...config, provider: "DeterministicMockModel", offlineOnly: true }, null, 2),
     "tools.json": JSON.stringify(registry.list(), null, 2),
-    "knowledge-base.json": JSON.stringify({ sources: ["support_request"], records: [LOCAL_AGENT_FIXTURE] }, null, 2),
+    "knowledge-base.json": JSON.stringify({ sources: ["support_request"], records: [fixture] }, null, 2),
     "workflow.json": JSON.stringify({ steps: ["read_fixture", "extract_fields", "approval_gate", "write_artifact", "evaluate_trace"] }, null, 2),
     "execution-trace.json": JSON.stringify(trace, null, 2),
     "eval-report.json": JSON.stringify(evaluation, null, 2),

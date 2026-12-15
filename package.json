@@ -1,6 +1,9 @@
 {
   "name": "agent-village-skeleton-tests",
   "private": true,
+  "engines": {
+    "node": ">=22.12.0 <27"
+  },
   "workspaces": [
     "apps/learner"
   ],

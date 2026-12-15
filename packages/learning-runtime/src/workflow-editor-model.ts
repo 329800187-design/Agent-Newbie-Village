@@ -99,11 +99,20 @@ export class WorkflowEditorModel {
       return { ...node, next: node.next === id ? "" : node.next } as WorkflowNode;
     });
   }
-  connect(from: string, to: string): void {
+  connect(from: string, to: string, port: "next" | "yes" | "no" | "body" = "next"): void {
     const node = this.graph.nodes.find(item => item.id === from);
     if (!node || node.type === "output") { this.invalidConnections.push(`INVALID_EDGE:${from}->${to}`); return; }
-    if (node.type === "condition") { node.yes = to; return; }
-    if (node.type === "loop") { node.next = to; return; }
+    if (node.type === "condition") {
+      if (port === "yes" || port === "no") { node[port] = to; return; }
+      this.invalidConnections.push(`INVALID_PORT:${from}:${port}`);
+      return;
+    }
+    if (node.type === "loop") {
+      if (port === "body" || port === "next") { node[port] = to; return; }
+      this.invalidConnections.push(`INVALID_PORT:${from}:${port}`);
+      return;
+    }
+    if (port !== "next") { this.invalidConnections.push(`INVALID_PORT:${from}:${port}`); return; }
     node.next = to;
   }
   editNode(id: string, patch: Partial<WorkflowNode>): void {

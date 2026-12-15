@@ -23,6 +23,8 @@ export interface PythonExecutionRequest {
   code: string;
   input?: Record<string, unknown>;
   timeoutMs?: number;
+  files?: Record<string, string>;
+  maxOutputBytes?: number;
 }
 
 export interface PythonExecutionResult extends PythonWorkerResult {
@@ -72,7 +74,7 @@ export class PythonRuntime {
         trace: [{ kind: "POLICY", message: "PYODIDE_NOT_VERIFIED: PYODIDE_RUNTIME_NOT_BUNDLED" }],
       };
     }
-    return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs);
+      return this.executeInWorker(requestId, request.code, request.input ?? {}, timeoutMs, request.files ?? {}, request.maxOutputBytes ?? 100_000);
   }
 
   async terminate(): Promise<void> {
@@ -96,6 +98,8 @@ export class PythonRuntime {
     code: string,
     input: Record<string, unknown>,
     timeoutMs: number,
+    files: Record<string, string>,
+    maxOutputBytes: number,
   ): Promise<PythonExecutionResult> {
     const worker = this.workerFactory!();
     return new Promise((resolve) => {
@@ -136,7 +140,7 @@ export class PythonRuntime {
           trace: [{ kind: "ERROR", message: event.message || "PYODIDE_WORKER_ERROR" }],
         });
       };
-      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs));
+      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs, files, maxOutputBytes));
     });
   }
 }

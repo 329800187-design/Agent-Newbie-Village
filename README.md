@@ -1,16 +1,16 @@
 # Agent 新手村 · Agent Newbie Village
 
-**面向零基础小白的 AI Agent 游戏化学习软件**
+**面向零基础小白的 AI Agent 游戏化学习工作台**
 
-一个完全不懂终端、代码、环境、Agent 和工作流的普通人，打开浏览器就能从零学会指挥 AI。
+一个完全不懂终端、代码、环境、Agent 和工作流的普通人，打开浏览器就能沿着世界地图学习，并在本地确定性运行时中构建可验证的 AI 工作流。
 
 ---
 
 ## 是什么
 
-Agent 新手村是一个**单文件 HTML 浏览器游戏**（~550KB），无需安装、无需服务器、无需注册，双击即用。
+当前主产品是 Phase 3.2 的离线优先浏览器应用：课程、实验室、作品和进度由同一套 TypeScript 运行时驱动，支持开发模式与预构建静态模式。历史单文件 HTML 仍保留为旧版资料，不是当前默认入口。
 
-通过 8 个世界的 74 个关卡，NPC 小黑带你从 "AI 是什么" 走到 "亲手设计一条带审批、带重试、带验收的完整工作流"。
+通过 8 个世界、39 个新 Unit（兼容 74 个 Legacy ID），培培与小黑带你从 "AI 是什么" 走到 "亲手设计一条带审批、带重试、带验收的完整工作流"。
 
 ---
 
@@ -27,7 +27,7 @@ Agent 新手村是一个**单文件 HTML 浏览器游戏**（~550KB），无需�
 | 6 | **智能体工坊** | 9 关 | Agent 配置：目标/工具/权限/停止条件/异常处理，三场景验证 |
 | 7 | **工作流工场** | 7 关 | 工作流设计：输入→处理→判断→人工确认→输出，三场景验收 |
 
-**70 主线 + 4 可选 = 74 关** · 8 个 Boss 战 · 8 张能力认证
+**36 个可玩且可验证 + 3 个选修 = 39 个新 Unit** · 兼容 74 个 Legacy ID · 8 个 Boss 战
 
 ---
 
@@ -41,17 +41,19 @@ Agent 新手村是一个**单文件 HTML 浏览器游戏**（~550KB），无需�
 
 - **零基础友好**：所有术语当面解释，没有预设知识门槛
 - **真实能力产出**：不止做选择题——读代码、查报错、配置 Agent、设计工作流
-- **完全离线**：纯静态 HTML，无后端、无数据库、无在线依赖
+- **离线优先**：本地 IndexedDB、Pyodide Worker 和确定性 Mock，不连接真实 Provider
 - **手机也能用**：响应式设计，480px 到 1280px 自适应
 
 ---
 
 ## 快速开始
 
-### 方式一：直接打开（推荐）
+### 方式一：启动当前 Phase 3.2 产品（推荐）
 ```
-双击 Agent新手村_R1.2-alpha2.html
+./tools/start.command
 ```
+
+启动器优先使用本地开发依赖；依赖不可用但 `dist/learner` 存在时，会自动切换到预构建离线服务。两种模式都打开根路径，不依赖 CDN、模型下载或自动安装。
 
 ### 方式二：克隆仓库
 ```bash
@@ -60,7 +62,7 @@ cd Agent-Newbie-Village
 # 打开 release/R1.2-alpha2/Agent新手村_R1.2-alpha2.html
 ```
 
-不需要 `npm install`，不需要 `python -m http.server`，浏览器直接打开就能跑。
+开发模式需要已存在的本地依赖；预构建模式不需要 `node_modules`。Windows 使用 `tools\\start.bat`。
 
 ---
 
@@ -68,23 +70,22 @@ cd Agent-Newbie-Village
 
 | 版本 | 日期 | SHA256 | 状态 |
 |------|------|--------|------|
+| **Phase 3.2 candidate** | 2026-12-14 | 见 `reports/restart-2026-phase3.2/` | 当前工程候选，待负责人审阅 |
 | **R1.2-alpha2** | 2026-07-27 | `a8f18212` | ⬅ 当前最新 · 工程冻结，待产品负责人实测 |
 | R1.2-alpha1 | 2026-07-25 | `4eb33a5b` | 前一冻结基线 |
 | R1.1 权威版 | 2026-07-16 | `6a5204e5` | 原始权威基线 |
 
 ---
 
-## 技术栈
+## 当前技术栈
 
-- 单文件 HTML5 + 内联 CSS + 原生 JavaScript
-- localStorage 存档（`agent_village_d`）
-- 虚拟终端引擎（W1 黑窗口村）
-- Agent 模拟运行引擎（W6 智能体工坊）
-- 工作流模拟引擎（W7 工作流工场）
-- 入村能力测试 + 分层学习系统
-- 关卡验证器（LevelValidator）
+- TypeScript packages + Vite learner shell
+- IndexedDB prototype save/progress/artifact/checkpoint stores
+- Pyodide 314.0.8 in a Web Worker with `/workspace` virtual files
+- local deterministic Agent/Workflow/Skill/MCP/Evals labs
+- 8-world map, 39-unit CourseManifest, 74-ID compatibility mapping
 
-零框架、零构建、零运行时依赖。
+历史 R1.2 单文件 HTML 的运行时和 `agent_village_d` 存档仍作为只读兼容资料保留，不会被 Phase 3.2 默认入口覆盖。
 
 ---
 
@@ -124,15 +125,14 @@ Agent-Newbie-Village/
 
 ---
 
-## Phase 3 核心产品开发状态
+## Phase 3.2 核心产品开发状态
 
-Phase 3 在独立分支 `restart-2026/phase3-core-product` 提供新的游戏化学习工作台：世界地图、课程内容、可验证练习、失败诊断与重试、IndexedDB 原型进度、作品导出，以及三个离线项目夹具。
+Phase 3.2 在分支 `restart-2026/phase3.2-product-integration` 提供完整的游戏化学习工作台：默认根路径、8 世界地图、39 个课程 Unit、专属 Lesson/Exercise、失败诊断与重试、Python/Agent/Workflow/Skill/MCP/Memory/Harness/Evals 实验室、IndexedDB 进度与检查点、三个可编辑项目及文件级作品导出。
 
 ```bash
-export PATH=/opt/homebrew/opt/node@20/bin:$PATH
 npm run dev:learner
 ```
 
-项目要求 Node `>=20.19.0 <21`。`tools/start.command` 和 `tools/start.bat` 只使用本地依赖并在启动前执行离线环境检查，不会自动安装依赖或访问线上 Provider。
+项目支持 Node `>=22.12.0 <27`，推荐 Node 26 LTS（见 `.nvmrc`）。`tools/check-environment.mjs --mode=dev` 检查本地开发依赖；`--mode=prebuilt` 只检查 Node 与 `dist/learner`，不要求 `node_modules`。两个启动器都只使用本地文件，不会自动安装依赖、下载模型或访问线上 Provider。
 
-当前验证范围：Phase 3 浏览器回归、旧 Phase 2 浏览器兼容回归、确定性运行时和构建均已通过；真实 Provider、真实 Pyodide 执行、产品负责人手工 UAT 和正式 Release 仍未运行或未验证。Phase 3 交付证据位于 `reports/restart-2026-phase3/`。
+当前验证范围：确定性运行时、真实本地 Pyodide 适配器、构建和自动化浏览器回归均需以 Phase 3.2 报告中的新鲜日志为准；真实 Provider、真实用户 UAT、Windows Runner 实际执行和正式 Release 仍不在本轮范围。Phase 3.2 交付证据位于 `reports/restart-2026-phase3.2/`。

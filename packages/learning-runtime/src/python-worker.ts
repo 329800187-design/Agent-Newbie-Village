@@ -1,3 +1,5 @@
+import { normalizeVirtualPath } from "./python-virtual-fs";
+
 export type PythonExecutionMode = "PYODIDE" | "TRACE_SIMULATION";
 export type PythonExecutionStatus = "ok" | "error" | "timeout" | "terminated";
 
@@ -10,6 +12,9 @@ export interface PythonWorkerRequest {
   allowNetwork: false;
   allowHostFile: false;
   allowPackageInstall: false;
+  files?: Record<string, string>;
+  maxOutputBytes?: number;
+  cleanWorkspace: true;
 }
 
 export interface PythonTraceEvent {
@@ -27,11 +32,22 @@ export interface PythonWorkerResult {
   output?: unknown;
   executionDuration?: number;
   resultHash?: string;
+  files?: Record<string, string>;
 }
 
 export function enforcePythonPolicy(code: string): PythonWorkerResult | undefined {
   const trace: PythonTraceEvent[] = [];
-  if (/\b(open|Path)\s*\(/u.test(code)) {
+  if (new TextEncoder().encode(code).length > 100_000) {
+    trace.push({ kind: "POLICY", message: "INPUT_TOO_LARGE" });
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: "INPUT_TOO_LARGE", trace };
+  }
+  const fileLiterals = [...code.matchAll(/\b(?:open|Path)\s*\(\s*["']([^"']+)["']/gu)].map(match => match[1]);
+  const hasDynamicFilePath = /\b(?:open|Path)\s*\(\s*[^"']/u.test(code);
+  const hasVirtualPathEscape = fileLiterals.some(path => {
+    if (!path.startsWith("/workspace/")) return false;
+    try { normalizeVirtualPath(path); return false; } catch { return true; }
+  });
+  if (hasDynamicFilePath || fileLiterals.some(path => path.startsWith("/") && !path.startsWith("/workspace/")) || hasVirtualPathEscape) {
     trace.push({ kind: "POLICY", message: "HOST_FILE_ACCESS_DISABLED" });
     return { mode: "PYODIDE", status: "error", stdout: "", stderr: "HOST_FILE_ACCESS_DISABLED", trace };
   }
@@ -69,6 +85,8 @@ export function makePythonWorkerRequest(
   code: string,
   input: Record<string, unknown>,
   timeoutMs: number,
+  files: Record<string, string> = {},
+  maxOutputBytes = 100_000,
 ): PythonWorkerRequest {
   return {
     type: "execute",
@@ -79,7 +97,22 @@ export function makePythonWorkerRequest(
     allowNetwork: false,
     allowHostFile: false,
     allowPackageInstall: false,
+    files,
+    maxOutputBytes,
+    cleanWorkspace: true,
   };
+}
+
+export function validatePythonFiles(files: Record<string, string>): PythonWorkerResult | undefined {
+  try {
+    for (const [path, content] of Object.entries(files)) {
+      if (normalizeVirtualPath(path) === "/workspace" || typeof content !== "string") throw new Error("VIRTUAL_PATH_OUTSIDE_WORKSPACE");
+    }
+    return undefined;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return { mode: "PYODIDE", status: "error", stdout: "", stderr: message, trace: [{ kind: "POLICY", message }] };
+  }
 }
 
 /**

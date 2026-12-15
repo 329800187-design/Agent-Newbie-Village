@@ -32,6 +32,16 @@ describe("Phase 3.1 Python Lab", () => {
     }
   }, 60_000);
 
+  it("runs all fourteen negative experiment fixtures and records failed validation evidence", async () => {
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => createNodePyodideWorker() });
+    for (const experiment of PYTHON_EXPERIMENTS) {
+      const result = await runtime.execute({ code: experiment.failureCodeSample, input: experiment.input, timeoutMs: 10_000 });
+      expect(result.mode, experiment.id).toBe("PYODIDE");
+      expect(result.trace.length, experiment.id).toBeGreaterThan(0);
+      expect(experiment.validate(result.stdout, result.status), experiment.id).toBe(false);
+    }
+  }, 60_000);
+
   it("enforces file and network policy before real execution", async () => {
     const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => createNodePyodideWorker() });
     const file = await runtime.execute({ code: 'open("/etc/passwd")', input: {} });
@@ -40,5 +50,15 @@ describe("Phase 3.1 Python Lab", () => {
     expect(file.stderr).toContain("HOST_FILE_ACCESS_DISABLED");
     expect(network.status).toBe("error");
     expect(network.stderr).toContain("NETWORK_DISABLED");
+  }, 30_000);
+
+  it("enforces virtual input and stdout limits in the real worker adapter", async () => {
+    const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => createNodePyodideWorker() });
+    const outsideFile = await runtime.execute({ code: 'print("seed")', input: {}, files: { "/workspace/../secret.txt": "no" } });
+    const oversizedOutput = await runtime.execute({ code: 'print("x" * 100001)', input: {}, timeoutMs: 10_000 });
+    expect(outsideFile.status).toBe("error");
+    expect(outsideFile.stderr).toContain("VIRTUAL_PATH_ESCAPE");
+    expect(oversizedOutput.status).toBe("error");
+    expect(oversizedOutput.stderr).toContain("OUTPUT_TOO_LARGE");
   }, 30_000);
 });

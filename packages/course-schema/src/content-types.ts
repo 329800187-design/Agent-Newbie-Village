@@ -25,6 +25,8 @@ export interface LessonContent {
   lessonId: string;
   unitId: string;
   title: string;
+  /** Phase 3.2 presents these fields as the four-step teaching experience. */
+  why?: string;
   learningGoals: string[];
   /** Existing Course Unit IDs. An introductory lesson may have none. */
   prerequisites: string[];
@@ -40,4 +42,12 @@ export interface LessonContent {
   completionConditions: string[];
   artifact: { type: string; description: string };
   extensions: string[];
+  agentUseCase?: string;
+  steps?: string[];
+  failureEvidence?: string[];
+  repairTask?: string;
+  challenge?: string;
+  ahaMoment?: string;
+  outcome?: string;
+  nextStep?: string;
 }

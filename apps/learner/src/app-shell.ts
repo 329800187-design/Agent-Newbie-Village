@@ -1,12 +1,16 @@
 import { createProductShell } from "./product-shell";
 import { createVerticalSlice } from "./vertical-slice";
-import { createPhase31Shell } from "./phase31-shell";
+import { createPhase32Shell } from "./phase32-shell";
+
+export type AppEntry = "PHASE32" | "PHASE2_LEGACY";
+
+export function resolveAppEntry(params: URLSearchParams): AppEntry {
+  return params.get("shell") === "phase2" ? "PHASE2_LEGACY" : "PHASE32";
+}
 
 export function createAppShell(root: HTMLElement): void {
-  const legacy = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("shell") === "phase2";
-  const phase31Mode = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("phase31") : null;
-  const phase31 = phase31Mode === "e2e" || phase31Mode === "novice";
-  if (legacy) createVerticalSlice(root);
-  else if (phase31) createPhase31Shell(root);
-  else createProductShell(root);
+  const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
+  if (resolveAppEntry(params) === "PHASE2_LEGACY") createVerticalSlice(root);
+  else if (params.get("phase3") === "e2e") createProductShell(root);
+  else createPhase32Shell(root);
 }
