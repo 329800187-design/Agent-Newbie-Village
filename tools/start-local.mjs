@@ -149,8 +149,20 @@ async function main() {
     rmSync(portFile, { force: true });
   }
 
-  const mode = selectMode();
-  const port = await choosePort();
+  let mode;
+  let port;
+  try {
+    mode = selectMode();
+    port = await choosePort();
+  } catch (error) {
+    writeStatus([
+      "PRODUCT_START=FAILED",
+      "DEFAULT_HOME=FAILED",
+      "SERVER_IDENTITY=FAILED",
+      `START_ERROR=${error instanceof Error ? error.message : String(error)}`,
+    ]);
+    throw error;
+  }
   const url = `http://${host}:${port}/`;
   const logFd = openSync(logFile, "a");
   const command = mode === "dev" ? (process.platform === "win32" ? "npm.cmd" : "npm") : process.execPath;
