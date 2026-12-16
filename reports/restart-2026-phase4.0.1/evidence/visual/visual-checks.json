@@ -1,0 +1,193 @@
+{
+  "viewport": {
+    "tested": [
+      [
+        1440,
+        900
+      ],
+      [
+        1280,
+        800
+      ],
+      [
+        1024,
+        768
+      ],
+      [
+        768,
+        1024
+      ],
+      [
+        390,
+        844
+      ],
+      [
+        360,
+        800
+      ]
+    ]
+  },
+  "checks": [
+    {
+      "name": "continuous map exists",
+      "passed": true
+    },
+    {
+      "name": "eight spatial world pins",
+      "passed": true
+    },
+    {
+      "name": "39 nodes remain bound",
+      "passed": true
+    },
+    {
+      "name": "world unlock state is rendered from progress",
+      "passed": true
+    },
+    {
+      "name": "world progress state is rendered from progress",
+      "passed": true
+    },
+    {
+      "name": "eight Boss gallery images",
+      "passed": true
+    },
+    {
+      "name": "24 terrain images integrated",
+      "passed": true
+    },
+    {
+      "name": "world map and main art are loaded",
+      "passed": true
+    },
+    {
+      "name": "Boss art is loaded",
+      "passed": true
+    },
+    {
+      "name": "map zoom changes state",
+      "passed": true
+    },
+    {
+      "name": "map drag changes canvas transform",
+      "passed": true
+    },
+    {
+      "name": "world jump scrolls map or page",
+      "passed": true
+    },
+    {
+      "name": "16 character action showcase tiles",
+      "passed": true
+    },
+    {
+      "name": "action showcase images are loaded",
+      "passed": true
+    },
+    {
+      "name": "feedback scene is tied to current learning state",
+      "passed": true
+    },
+    {
+      "name": "failure feedback switches to repair state",
+      "passed": true
+    },
+    {
+      "name": "failure feedback uses warning action",
+      "passed": true
+    },
+    {
+      "name": "completion feedback switches to success state",
+      "passed": true
+    },
+    {
+      "name": "completion produces an accepted artifact",
+      "passed": true
+    },
+    {
+      "name": "lab page is visible",
+      "passed": true
+    },
+    {
+      "name": "lab page has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "completion page is visible",
+      "passed": true
+    },
+    {
+      "name": "completion page keeps action evidence",
+      "passed": true
+    },
+    {
+      "name": "mobile map has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "mobile map is a vertical route",
+      "passed": true
+    },
+    {
+      "name": "mobile world pin meets touch target",
+      "passed": true
+    },
+    {
+      "name": "mobile course has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "desktop-1280 map has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "desktop-1280 map keeps 8 worlds and 39 nodes",
+      "passed": true
+    },
+    {
+      "name": "desktop-1280 course has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "tablet-1024 map has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "tablet-1024 map keeps 8 worlds and 39 nodes",
+      "passed": true
+    },
+    {
+      "name": "tablet-1024 course has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "tablet-768 map has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "tablet-768 map keeps 8 worlds and 39 nodes",
+      "passed": true
+    },
+    {
+      "name": "tablet-768 course has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "mobile-360 map has no horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "mobile-360 map keeps 8 worlds and 39 nodes",
+      "passed": true
+    },
+    {
+      "name": "mobile-360 course has no horizontal overflow",
+      "passed": true
+    }
+  ],
+  "diagnostics": {
+    "pageErrors": [],
+    "failedRequests": [],
+    "consoleErrors": []
+  }
+}

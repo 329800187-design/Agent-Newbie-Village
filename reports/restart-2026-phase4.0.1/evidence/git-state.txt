@@ -1,0 +1,36 @@
+Phase 4.0.1 read-only Git state evidence
+=========================================
+BRANCH=restart-2026/phase4.0.1-game-art-completion
+BASELINE_HEAD=0081bae21a30b003356064bb9d8594c20fe0d870
+IMPLEMENTATION_HEAD=7f7b305351d1637f1d092ad7d9d47114da329a2c
+
+The following pre-existing untracked report directories were preserved and not cleaned:
+?? reports/restart-2026-phase3.2.1/
+?? reports/restart-2026-phase3.2.2/
+?? reports/restart-2026-phase3.3-baseline/
+?? reports/restart-2026-phase3.3/
+?? reports/restart-2026-phase3.4/
+
+Phase 4.0.1 implementation changes from BASELINE_HEAD:
+A apps/learner/public/art/bosses/ (8 PNG files)
+A apps/learner/public/art/characters/actions/ (16 PNG files)
+A apps/learner/public/art/terrain/ (24 PNG files)
+A apps/learner/public/art/phase4-asset-manifest.json
+A packages/course-schema/src/phase4-asset-metadata.ts
+M apps/learner/src/character-guide.ts
+M apps/learner/src/phase32-shell.ts
+M apps/learner/src/phase32-world-map.ts
+M package.json
+M packages/course-schema/src/index.ts
+M packages/course-schema/src/phase4-visual-registry.ts
+A tests/phase401_visual_assets.test.js
+A tests/phase401_visual_e2e.js
+A tools/generate_phase401_asset_manifest.mjs
+A tools/package_phase401.mjs
+
+Read-only checks performed:
+git status --short --branch
+git log -3 --oneline --decorate
+git diff --stat 0081bae21a30b003356064bb9d8594c20fe0d870..7f7b305351d1637f1d092ad7d9d47114da329a2c
+git diff --name-status 0081bae21a30b003356064bb9d8594c20fe0d870..7f7b305351d1637f1d092ad7d9d47114da329a2c
+
