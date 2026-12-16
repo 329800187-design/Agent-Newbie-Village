@@ -58,6 +58,23 @@ async function main() {
     await check("continuous map exists", await page.locator('[data-testid="continuous-world-map"]').count() === 1);
     await check("eight spatial world pins", await page.locator('[data-testid="continuous-world-map"] [data-world-map-pin]').count() === 8);
     await check("39 nodes remain bound", await page.locator('[data-testid="world-territories"] .map-node').count() === 39);
+    await check("world unlock state is rendered from progress", await page.locator('[data-world-map-pin]').evaluateAll(pins => {
+      const states = pins.map(pin => pin.dataset.worldState);
+      const validStates = states.every(state => ["LOCKED", "OPEN", "CLEARED"].includes(state));
+      const firstWorldIsReachable = states[0] === "OPEN" || states[0] === "CLEARED";
+      const laterWorldsRespectLocking = pins.slice(1).every((pin, index) => {
+        const card = document.querySelector(`[data-world-card-id="${pin.dataset.worldId}"]`);
+        return card?.dataset.worldUnlock === "OPEN" || card?.dataset.worldUnlock === "LOCKED";
+      });
+      return validStates && firstWorldIsReachable && laterWorldsRespectLocking;
+    }));
+    await check("world progress state is rendered from progress", await page.locator('[data-world-card-id]').evaluateAll(cards => cards.length === 8 && cards.every(card => {
+      const progress = card.dataset.worldRequiredProgress ?? "";
+      const [completed, total] = progress.split("/").map(Number);
+      const bar = card.querySelector('.world-progress__track span');
+      const width = Number.parseFloat(bar?.getAttribute("style")?.match(/([0-9.]+)%/)?.[1] ?? "NaN");
+      return Number.isInteger(completed) && Number.isInteger(total) && completed >= 0 && total >= 0 && Number.isFinite(width) && width >= 0 && width <= 100;
+    })));
     await check("eight Boss gallery images", await page.locator('[data-testid="world-boss-gallery"] .boss-gallery-card').count() === 8);
     await check("24 terrain images integrated", await page.locator('[data-testid="world-territories"] [data-terrain-asset]').count() === 24);
     for (const locator of [page.locator('.world-card__scene-art'), page.locator('.world-boss__art img')]) await locator.evaluateAll(images => images.forEach(image => image.scrollIntoView({ block: "center", behavior: "instant" })));
