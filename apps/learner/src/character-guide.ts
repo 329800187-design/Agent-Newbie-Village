@@ -3,7 +3,7 @@ export interface GuideState {
   message: string;
 }
 
-import { PHASE4_CHARACTER_REGISTRY } from "../../../packages/course-schema/src/phase4-visual-registry";
+import { PHASE4_CHARACTER_REGISTRY, phase4CharacterActionPath } from "../../../packages/course-schema/src/phase4-visual-registry";
 
 const GUIDES = [
   {
@@ -30,20 +30,38 @@ const esc = (value: string): string => value
   .replaceAll(">", "&gt;")
   .replaceAll('"', "&quot;");
 
-/** Render the Phase 4 full-body character masters; legacy PNGs are not runtime fallbacks. */
+function actionForState(characterId: "peipei" | "xiaohei", phase: GuideState["phase"]): string {
+  if (characterId === "peipei") {
+    if (phase === "ERROR") return "peipei_confused";
+    if (phase === "SUCCESS" || phase === "SAVED") return "peipei_celebrate";
+    if (phase === "LOADING") return "peipei_think";
+    return "peipei_pointing";
+  }
+  if (phase === "ERROR") return "xiaohei_warning";
+  if (phase === "SUCCESS" || phase === "SAVED") return "xiaohei_celebrate";
+  if (phase === "LOADING") return "xiaohei_think";
+  return "xiaohei_observe";
+}
+
+/** Render a state-bound Phase 4 action asset; legacy PNGs are not runtime fallbacks. */
 export function renderCharacterGuide(container: HTMLElement, state: GuideState): void {
-  container.innerHTML = GUIDES.map(guide => `
-    <article class="guide-card character-card character-card--${guide.characterId}" data-testid="${guide.testId}" data-visual-source="PHASE4_IMAGEGEN_MASTER" data-character-id="${guide.characterId}" data-action-id="${guide.actionId}">
-      <div class="guide-avatar character-stage" data-asset-reference="${PHASE4_CHARACTER_REGISTRY.find(item => item.characterId === guide.characterId)?.masterAssetId ?? guide.characterId}" data-asset-status="MASTER" aria-hidden="true">
-        <span class="character-glow"></span><img class="guide-avatar__art character-art is-encourage" src="/art/characters/${guide.characterId}-master.png" alt="${esc(guide.name)}" loading="eager" decoding="async" />
+  container.innerHTML = GUIDES.map(guide => {
+    const actionId = actionForState(guide.characterId, state.phase);
+    const character = PHASE4_CHARACTER_REGISTRY.find(item => item.characterId === guide.characterId);
+    const action = character?.actions.find(item => item.actionId === actionId);
+    return `
+    <article class="guide-card character-card character-card--${guide.characterId}" data-testid="${guide.testId}" data-visual-source="PHASE4_IMAGEGEN_ACTION" data-character-id="${guide.characterId}" data-action-id="${actionId}">
+      <div class="guide-avatar character-stage" data-asset-reference="${action?.assetId ?? actionId}" data-asset-status="FINAL" aria-hidden="true">
+        <span class="character-glow"></span><img class="guide-avatar__art character-art ${action?.motionClass ?? "is-idle"}" src="${phase4CharacterActionPath(guide.characterId, actionId)}" alt="${esc(guide.name)}" loading="eager" decoding="async" />
         <span data-testid="${guide.testId}-fallback" class="fallback-symbol" hidden>${guide.testId === "character-peipei" ? "✦" : "●"}</span>
       </div>
       <div>
         <strong>${guide.name}</strong><span class="guide-role">${guide.role}</span>
         <p>${esc(guide.testId === "character-peipei" ? guide.message : state.phase === "ERROR" ? "先停下来检查证据，再决定下一步。" : state.message)}</p>
-        <small data-testid="${guide.testId}-asset-label">Phase 4 母版 · ${guide.actionId.replace(`${guide.characterId}_`, "")} · 本地离线</small>
+        <small data-testid="${guide.testId}-asset-label">Phase 4 动作 · ${action?.label ?? actionId} · 本地离线</small>
       </div>
-    </article>`).join("");
+    </article>`;
+  }).join("");
   container.querySelectorAll<HTMLImageElement>(".character-art").forEach(image => image.addEventListener("error", () => {
     image.hidden = true;
     image.closest(".character-stage")?.classList.add("has-asset-fallback");

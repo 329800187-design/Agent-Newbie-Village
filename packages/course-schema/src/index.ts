@@ -15,3 +15,4 @@ export * from "./phase32-course";
 export * from "./asset-registry";
 export * from "./tech-reference-registry";
 export * from "./phase4-visual-registry";
+export * from "./phase4-asset-metadata";

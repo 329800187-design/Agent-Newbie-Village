@@ -14,7 +14,8 @@
     "test:phase2": "vitest run --config vitest.config.ts",
     "typecheck:phase2": "tsc -p tsconfig.phase2.json --noEmit",
     "build:learner": "vite build --config apps/learner/vite.config.ts",
-    "dev:learner": "vite --config apps/learner/vite.config.ts"
+    "dev:learner": "vite --config apps/learner/vite.config.ts",
+    "assets:phase4.0.1": "node tools/generate_phase401_asset_manifest.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
