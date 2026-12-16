@@ -153,7 +153,21 @@ async function main() {
     await check("mobile course has no horizontal overflow", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
     await screenshot("mobile-course", { fullPage: true });
 
-    await fs.promises.writeFile(path.join(REPORT_ROOT, "visual-checks.json"), `${JSON.stringify({ viewport: { desktop: [1440, 900], mobile: [390, 844] }, checks: results, diagnostics }, null, 2)}\n`);
+    for (const viewport of [
+      [1280, 800, "desktop-1280"],
+      [1024, 768, "tablet-1024"],
+      [768, 1024, "tablet-768"],
+      [360, 800, "mobile-360"],
+    ]) {
+      await page.setViewportSize({ width: viewport[0], height: viewport[1] });
+      await goto("map");
+      await check(`${viewport[2]} map has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+      await check(`${viewport[2]} map keeps 8 worlds and 39 nodes`, await page.locator('[data-world-map-pin]').count() === 8 && await page.locator('[data-testid="world-territories"] .map-node').count() === 39);
+      await page.click('[data-nav="task"]');
+      await check(`${viewport[2]} course has no horizontal overflow`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    }
+
+    await fs.promises.writeFile(path.join(REPORT_ROOT, "visual-checks.json"), `${JSON.stringify({ viewport: { tested: [[1440, 900], [1280, 800], [1024, 768], [768, 1024], [390, 844], [360, 800]] }, checks: results, diagnostics }, null, 2)}\n`);
     if (diagnostics.pageErrors?.length || diagnostics.consoleErrors?.length || diagnostics.failedRequests?.length) throw new Error(`BROWSER_DIAGNOSTICS:${JSON.stringify(diagnostics)}`);
     console.log(`Phase 4.0.1 visual E2E: ${results.length} checks passed`);
   } finally {
