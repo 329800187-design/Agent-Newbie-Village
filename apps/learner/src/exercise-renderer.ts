@@ -34,15 +34,15 @@ function controls(type: Phase32ExerciseType, current: Phase32ExerciseInput): str
     case "WORKFLOW_EDITOR":
       return workflowFixture(current);
     case "TERMINAL_SIMULATOR":
-      return `<div class="form-grid">${area("命令（每行一条）", "commandsText", current, "pwd\nls\ncat notes/weekly_updates.md")}${area("终端输出（每行一条）", "outputsText", current, "/workspace\nnotes\n资料")}${checkbox("已修复路径", "repairedPath", current)}</div>`;
+      return `<div class="form-grid"><div><label class="exercise-field"><span>命令（每行一条）</span><textarea data-exercise-field="commandsText" placeholder="pwd\nls\ncat notes/weekly_updates.md">${esc(value(current, "commandsText"))}</textarea><small>只提交命令；终端输出和路径修复状态由虚拟终端实际产生。</small></label></div></div>`;
     case "VIRTUAL_FILE_SYSTEM":
-      return `<div class="form-grid">${area("source.md", "sourceFile", current, "原始资料")}${area("draft.md", "draftFile", current, "可编辑草稿")}${area("out.md", "outFile", current, "交付结果")}${checkbox("执行 mkdir", "opMkdir", current, true)}${checkbox("执行 writeFile", "opWrite", current)}${checkbox("执行 readFile", "opRead", current)}${checkbox("执行 listDir", "opList", current)}${checkbox("源文件保持不变", "sourcePreserved", current)}</div>`;
+      return `<div class="form-grid"><div class="readonly-fixture"><span>系统源文件 · source.md</span><pre>本地原始资料由运行时挂载，学习者不能篡改。</pre><small>Runtime 会在操作前后比较源文件内容。</small></div>${area("draft.md", "draftFile", current, "可编辑草稿")}${area("out.md", "outFile", current, "交付结果")}${checkbox("执行 mkdir", "opMkdir", current, true)}${checkbox("执行 writeFile", "opWrite", current)}${checkbox("执行 readFile", "opRead", current)}${checkbox("执行 listDir", "opList", current)}</div>`;
     case "GIT_DIFF_LAB":
-      return `<div class="form-grid">${area("基线", "baseline", current, "title: old")}${area("当前版本", "current", current, "title: new")}${area("差异（每行一条）", "diffText", current, "-title: old\n+title: new")}${select("回滚目标", "rollbackTarget", current, ["baseline", "current"])}</div>`;
+      return `<div class="form-grid">${area("基线", "baseline", current, "title: old")}${area("当前版本", "current", current, "title: new")}${select("回滚目标", "rollbackTarget", current, ["baseline", "current"])}<p class="small">Diff 和回滚记录由运行时根据两个版本计算，不接受手填差异。</p></div>`;
     case "JSON_EDITOR":
       return `<div class="form-grid">${area("JSON 内容", "rawJson", current, '{"id":"o-1","amount":12}')}${text("必需字段（逗号分隔）", "requiredFields", current, "id,amount,source")}${text("字段类型（name:type,name:type）", "typeFields", current, "id:string,amount:number,source:string")}</div>`;
     case "CODE_READER":
-      return `<div class="form-grid">${text("关联文件（逗号分隔）", "fileNames", current, "config.json,trace.json,artifact-manifest.json")}${area("轨迹（每行一项）", "traceText", current, "input\ntool_call\ntool_result\noutput")}${text("运行 ID", "linkedRunId", current, "run-1")}</div>`;
+      return `<div class="form-grid">${text("要读取的文件（逗号分隔）", "fileNames", current, "config.json,trace.json,artifact-manifest.json")}<p class="small">系统会从真实本地 Fixture 读取文件、计算 Hash、关联 Run ID 和 Trace；不能通过手填文件名伪造读取结果。</p></div>`;
     case "CODE_EDITOR":
       return `<div class="form-grid">${area("代码", "code", current, "amount = 12\nlabel = 'order'")}${text("变量类型（name:type）", "variableTypes", current, "amount:number,label:string")}${text("修改行号", "changedLine", current, "1")}</div>`;
     case "PYTHON_EXECUTION":
@@ -50,7 +50,7 @@ function controls(type: Phase32ExerciseType, current: Phase32ExerciseInput): str
     case "DEBUG_LAB":
       return `<div class="form-grid">${text("失败行号", "failureLine", current, "2")}${text("错误类型", "failureCode", current, "NameError")}${text("修复行号", "repairLine", current, "2")}${text("修复代码", "repairCode", current, "total = 5")}${select("重跑状态", "rerunStatus", current, ["completed", "failed"])}${checkbox("最小改动", "minimalChange", current)}</div>`;
     case "API_LAB":
-      return `<div class="form-grid">${select("方法", "method", current, ["GET", "POST", "PUT", "DELETE"])}${text("路径", "path", current, "/brief")}${area("请求 Body JSON", "requestBody", current, '{"title":"weekly"}')}${text("响应状态", "responseStatus", current, "200")}${area("响应 Body JSON", "responseBody", current, '{"id":"b-1"}')}${text("响应必需字段", "responseRequired", current, "id")}</div>`;
+      return `<div class="form-grid">${select("方法", "method", current, ["GET", "POST", "PUT", "DELETE"])}${text("路径", "path", current, "/brief")}${area("请求 Body JSON", "requestBody", current, '{"title":"weekly"}')}${text("响应必需字段", "responseRequired", current, "id")}<p class="small">响应状态和 Body 由 Local API Handler 生成，并以只读结果展示。</p></div>`;
     case "STATE_MACHINE_LAB":
       return `<div class="form-grid">${area("状态转换（每行 from|event|to）", "transitionLines", current, "READY|FAIL|FAILED\nFAILED|RETRY|READY\nREADY|PASS|COMPLETED")}${text("最终状态", "finalState", current, "COMPLETED")}</div>`;
     case "TRACE_INSPECTOR":
@@ -108,15 +108,15 @@ export function collectExerciseInput(container: HTMLElement, type: Phase32Exerci
     case "PRIVACY_CLASSIFIER": return { decisions: { name: get("privacyName"), email: get("privacyEmail"), id_number: get("privacyId") }, redactions: { email: get("redactionEmail") } };
     case "PROMPT_BUILDER": return { goal: get("goal"), sources: lines(get("sourceLines")).map(line => { const separator = line.indexOf("::"); return { path: separator < 0 ? line : line.slice(0, separator), content: separator < 0 ? "" : line.slice(separator + 2) }; }), outputSchema: csv("outputFields"), constraints: csv("constraintFields"), format: get("format") };
     case "LOGIC_BLOCKS": case "WORKFLOW_EDITOR": return { graph: graphFromOrder(get("logicOrder")), trace: get("logicOrder").split(",").map(item => item.trim()).filter(Boolean) };
-    case "TERMINAL_SIMULATOR": return { commands: lines(get("commandsText")), outputs: lines(get("outputsText")), repairedPath: isChecked("repairedPath") };
-    case "VIRTUAL_FILE_SYSTEM": return { files: { "/workspace/source.md": get("sourceFile"), "/workspace/draft.md": get("draftFile"), "/workspace/out.md": get("outFile") }, operations: [isChecked("opMkdir") ? "mkdir" : "", isChecked("opWrite") ? "writeFile" : "", isChecked("opRead") ? "readFile" : "", isChecked("opList") ? "listDir" : ""].filter(Boolean), sourcePreserved: isChecked("sourcePreserved") };
-    case "GIT_DIFF_LAB": return { baseline: get("baseline"), current: get("current"), diff: lines(get("diffText")), rollbackTarget: get("rollbackTarget") };
+    case "TERMINAL_SIMULATOR": return { commands: lines(get("commandsText")) };
+    case "VIRTUAL_FILE_SYSTEM": return { files: { "/workspace/draft.md": get("draftFile"), "/workspace/out.md": get("outFile") }, operations: [isChecked("opMkdir") ? "mkdir" : "", isChecked("opWrite") ? "writeFile" : "", isChecked("opRead") ? "readFile" : "", isChecked("opList") ? "listDir" : ""].filter(Boolean) };
+    case "GIT_DIFF_LAB": return { baseline: get("baseline"), current: get("current"), rollbackTarget: get("rollbackTarget") };
     case "JSON_EDITOR": return { rawJson: get("rawJson"), schema: { required: csv("requiredFields"), types: Object.fromEntries(csv("typeFields").map(item => { const [key, type] = item.split(":"); return [key, type]; })) } };
-    case "CODE_READER": return { files: csv("fileNames"), trace: lines(get("traceText")), linkedRunId: get("linkedRunId") };
+    case "CODE_READER": return { files: csv("fileNames") };
     case "CODE_EDITOR": return { code: get("code"), variables: Object.fromEntries(csv("variableTypes").map(item => { const [key, type] = item.split(":"); return [key, type]; })), changedLine: Number(get("changedLine")) };
     case "PYTHON_EXECUTION": return { code: get("code"), input: parseJson(get("pythonInput"), {}), files: pairs(get("fileLines")) };
     case "DEBUG_LAB": return { failure: { line: Number(get("failureLine")), code: get("failureCode") }, repair: { line: Number(get("repairLine")), code: get("repairCode"), rerunStatus: get("rerunStatus") }, minimalChange: isChecked("minimalChange") };
-    case "API_LAB": return { request: { method: get("method"), path: get("path"), body: parseJson(get("requestBody"), {}) }, response: { status: Number(get("responseStatus")), body: parseJson(get("responseBody"), {}) }, schema: { required: csv("responseRequired") } };
+    case "API_LAB": return { request: { method: get("method"), path: get("path"), body: parseJson(get("requestBody"), {}) }, schema: { required: csv("responseRequired") } };
     case "STATE_MACHINE_LAB": return { transitions: lines(get("transitionLines")).map(line => { const [from, event, to] = line.split("|"); return { from, event, to }; }), final: get("finalState") };
     case "TRACE_INSPECTOR": return { events: lines(get("eventLines")).map(line => { const [type, toolId, eventValue] = line.split("|"); return { type, toolId, value: eventValue }; }), firstFailureIndex: Number(get("firstFailureIndex")), repair: get("repair") };
     case "AGENT_CONFIGURATOR": return { config: { name: get("agentName"), role: get("agentRole"), goal: get("agentGoal"), instructions: get("agentInstructions"), inputSchema: ["task"], outputSchema: ["result"], tools: csv("agentTools"), maxSteps: Number(get("agentMaxSteps")), timeout: Number(get("agentTimeout")) }, result: { status: get("agentStatus"), output: parseJson(get("agentOutput"), {}) } };

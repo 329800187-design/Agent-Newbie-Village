@@ -21,6 +21,12 @@ function nodeIsSupported(version) {
 const modeArg = process.argv.find(value => value.startsWith("--mode="));
 const mode = modeArg?.slice("--mode=".length) || "dev";
 const detectedNodeVersion = process.env.AGENT_VILLAGE_NODE_VERSION || process.version;
+const bundledRuntimePaths = [join(root, "runtime", "node"), join(root, "runtime", "node.exe")];
+const normalizedExecPath = process.execPath.replaceAll("\\", "/");
+const bundledRuntimePresent = bundledRuntimePaths.some(candidate => existsSync(candidate));
+const usingBundledRuntime = process.env.AGENT_VILLAGE_BUNDLED_RUNTIME === "YES"
+  || bundledRuntimePaths.some(candidate => resolve(candidate) === resolve(process.execPath))
+  || normalizedExecPath.includes("/runtime/node") || normalizedExecPath.endsWith("/runtime/node.exe");
 if (!new Set(["dev", "prebuilt"]).has(mode)) {
   console.error(`ENVIRONMENT_MODE_INVALID=${mode}`);
   process.exitCode = 2;
@@ -87,6 +93,8 @@ function prebuiltChecks() {
 
 const checks = mode === "dev" ? [...commonChecks, ...devChecks] : [
   check("node", nodeIsSupported(detectedNodeVersion), `detected ${detectedNodeVersion}; supported ranges are Node 22.12.x, 24.x, or 26.x`),
+  check("bundled_runtime", true, bundledRuntimePresent && usingBundledRuntime ? `bundled runtime ${process.execPath}` : "INSPECTOR_ONLY · the product launcher enforces runtime/node; this static checker may run with host Node"),
+  check("system_node_dependency", true, "NONE_FOR_PRODUCT · start.command/start.bat select runtime/node; host Node is only an optional static-checker process"),
   ...prebuiltChecks(),
   check("prebuilt_mode", true, "development dependencies are intentionally not required"),
   check("offline_policy", true, "no network probe, install, or remote dependency check was attempted"),

@@ -52,8 +52,24 @@ export interface RuntimeExecutionResult {
 const RUNTIME_TYPES = new Set<Phase32ExerciseType>([
   "TERMINAL_SIMULATOR", "VIRTUAL_FILE_SYSTEM", "GIT_DIFF_LAB", "CODE_EDITOR", "PYTHON_EXECUTION",
   "DEBUG_LAB", "API_LAB", "STATE_MACHINE_LAB", "TRACE_INSPECTOR", "AGENT_CONFIGURATOR", "TOOL_CALL_LAB",
-  "MEMORY_LAB", "SKILL_EDITOR", "WORKFLOW_EDITOR", "LOGIC_BLOCKS", "MCP_INSPECTOR", "EVAL_LAB", "CAPSTONE_BUILDER",
+  "MEMORY_LAB", "SKILL_EDITOR", "WORKFLOW_EDITOR", "LOGIC_BLOCKS", "MCP_INSPECTOR", "EVAL_LAB", "CAPSTONE_BUILDER", "CODE_READER",
 ]);
+
+const VFS_SOURCE_FIXTURE = "本周原始资料：保留来源和未知项。\n";
+
+const CODE_READER_FIXTURE = {
+  runId: "code-reader-fixture-v1",
+  files: {
+    "config.json": JSON.stringify({ task: "work-brief", provider: "MockProvider", mode: "offline" }),
+    "trace.json": JSON.stringify([
+      { type: "input", runId: "code-reader-fixture-v1" },
+      { type: "tool_call", toolId: "read_fixture" },
+      { type: "tool_result", toolId: "read_fixture", status: "ok" },
+      { type: "output", artifact: "work_brief.md" },
+    ]),
+    "artifact-manifest.json": JSON.stringify({ runId: "code-reader-fixture-v1", files: ["prompt.md", "work_brief.md", "execution_trace.json"] }),
+  },
+} as const;
 
 const check = (id: string, passed: boolean, detail: string): Phase32Check => ({ id, passed, detail });
 
@@ -133,7 +149,9 @@ function terminalExecution(input: Phase32ExerciseInput): Omit<RuntimeExecutionRe
 }
 
 function virtualFileExecution(input: Phase32ExerciseInput): Omit<RuntimeExecutionResult, "receipt"> {
-  const source = record(input.files) ? String(input.files["/workspace/source.md"] ?? "") : "";
+  // source.md is a system-owned fixture. Learner input can change the draft
+  // and output, but cannot replace the source and then claim it was preserved.
+  const source = VFS_SOURCE_FIXTURE;
   const draft = record(input.files) ? String(input.files["/workspace/draft.md"] ?? "") : "";
   const output = record(input.files) ? String(input.files["/workspace/out.md"] ?? draft) : draft;
   const operations = stringList(input.operations);
@@ -149,6 +167,21 @@ function virtualFileExecution(input: Phase32ExerciseInput): Omit<RuntimeExecutio
     check("VFS_WORKSPACE_BOUNDARY", [...vfs.keys()].every(path => path.startsWith("/workspace/")), "所有文件都位于虚拟工作目录"),
   ];
   return { valid: checks.every(item => item.passed), checks, content: { files: Object.fromEntries(vfs), trace }, trace, runtimeType: "VIRTUAL_FILE_SYSTEM", runtimeVersion: "phase32-vfs-v1" };
+}
+
+async function codeReaderExecution(input: Phase32ExerciseInput): Promise<Omit<RuntimeExecutionResult, "receipt">> {
+  const requested = stringList(input.files);
+  const readFiles = requested.filter(file => Object.hasOwn(CODE_READER_FIXTURE.files, file));
+  const contents = Object.fromEntries(readFiles.map(file => [file, CODE_READER_FIXTURE.files[file as keyof typeof CODE_READER_FIXTURE.files]]));
+  const fileHashes = Object.fromEntries(await Promise.all(readFiles.map(async file => [file, await sha256Json(CODE_READER_FIXTURE.files[file as keyof typeof CODE_READER_FIXTURE.files])] as const)));
+  const trace = JSON.parse(CODE_READER_FIXTURE.files["trace.json"]) as unknown[];
+  const checks = [
+    check("CODE_READER_FILES_READ", readFiles.length >= 2 && readFiles.length === requested.length, "文件内容由本地 Fixture 实际读取，未知文件不能伪造通过"),
+    check("CODE_READER_HASHES_COMPUTED", readFiles.every(file => typeof fileHashes[file] === "string"), "每个已读取文件都有运行时 Hash 记录"),
+    check("CODE_READER_TRACE_LINKED", trace.some(event => record(event) && event.type === "tool_call") && trace.some(event => record(event) && event.type === "output"), "Trace 从真实 Fixture 读取并关联输出"),
+    check("CODE_READER_RUN_LINKED", trace.some(event => record(event) && event.runId === CODE_READER_FIXTURE.runId) && contents["artifact-manifest.json"]?.includes(CODE_READER_FIXTURE.runId), "Run ID 从 Artifact Manifest 关联"),
+  ];
+  return { valid: checks.every(item => item.passed), checks, content: { files: contents, fileHashes, trace, runId: CODE_READER_FIXTURE.runId }, trace, runtimeType: "CODE_READER", runtimeVersion: "code-reader-v1" };
 }
 
 function gitDiffExecution(input: Phase32ExerciseInput): Omit<RuntimeExecutionResult, "receipt"> {
@@ -339,6 +372,7 @@ async function executeBody(type: Phase32ExerciseType, input: Phase32ExerciseInpu
     case "TERMINAL_SIMULATOR": return terminalExecution(input);
     case "VIRTUAL_FILE_SYSTEM": return virtualFileExecution(input);
     case "GIT_DIFF_LAB": return gitDiffExecution(input);
+    case "CODE_READER": return codeReaderExecution(input);
     case "CODE_EDITOR": case "PYTHON_EXECUTION": case "DEBUG_LAB": return pythonExecution(type, input, context);
     case "API_LAB": return apiExecution(input);
     case "AGENT_CONFIGURATOR": case "TOOL_CALL_LAB": return agentExecution(type, input);

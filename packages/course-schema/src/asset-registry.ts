@@ -90,7 +90,7 @@ export interface VectorVisualSlot {
   readonly page: "shared-ui" | "guide" | "world-map" | "feedback";
   readonly worldId?: string;
   readonly status: "FORMAL_LOCAL_VECTOR";
-  readonly source: "PHASE3_3_AUTHORED_SVG";
+  readonly source: "PHASE3_3_AUTHORED_SVG" | "PHASE3_4_AUTHORED_SVG";
 }
 
 const VECTOR_VISUAL_PATH = "/visual/agent-village.svg";
@@ -109,7 +109,58 @@ export const VECTOR_VISUAL_SLOTS: readonly VectorVisualSlot[] = [
   { visualId: "world-runtime-workshop", symbolId: "world-runtime-workshop", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "runtime-workshop", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
   { visualId: "world-agent-workshop", symbolId: "world-agent-workshop", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "agent-workshop", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
   { visualId: "world-workflow-factory", symbolId: "world-workflow-factory", path: VECTOR_VISUAL_PATH, page: "world-map", worldId: "workflow-factory", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_3_AUTHORED_SVG" },
+  { visualId: "character-peipei-celebrate", symbolId: "character-peipei-celebrate", path: VECTOR_VISUAL_PATH, page: "guide", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "character-xiaohei-observe", symbolId: "character-xiaohei-observe", path: VECTOR_VISUAL_PATH, page: "guide", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "map-node-open", symbolId: "map-node-open", path: VECTOR_VISUAL_PATH, page: "world-map", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "map-node-complete", symbolId: "map-node-complete", path: VECTOR_VISUAL_PATH, page: "world-map", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "boss-terminal", symbolId: "boss-terminal", path: VECTOR_VISUAL_PATH, page: "world-map", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "boss-graduation", symbolId: "boss-graduation", path: VECTOR_VISUAL_PATH, page: "world-map", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "feedback-aha", symbolId: "feedback-aha", path: VECTOR_VISUAL_PATH, page: "feedback", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "feedback-upgrade", symbolId: "feedback-upgrade", path: VECTOR_VISUAL_PATH, page: "feedback", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
+  { visualId: "feedback-graduation", symbolId: "feedback-graduation", path: VECTOR_VISUAL_PATH, page: "feedback", status: "FORMAL_LOCAL_VECTOR", source: "PHASE3_4_AUTHORED_SVG" },
 ];
+
+export interface CharacterArtRegistryEntry {
+  readonly characterId: "peipei" | "xiaohei";
+  readonly poseId: string;
+  readonly symbolId: string;
+  readonly use: "guide" | "world-map" | "feedback";
+  readonly status: "FORMAL_LOCAL_VECTOR";
+}
+
+export const CHARACTER_ART_REGISTRY: readonly CharacterArtRegistryEntry[] = [
+  { characterId: "peipei", poseId: "full-front", symbolId: "character-peipei", use: "guide", status: "FORMAL_LOCAL_VECTOR" },
+  { characterId: "peipei", poseId: "celebrate", symbolId: "character-peipei-celebrate", use: "world-map", status: "FORMAL_LOCAL_VECTOR" },
+  { characterId: "xiaohei", poseId: "full-front", symbolId: "character-xiaohei", use: "guide", status: "FORMAL_LOCAL_VECTOR" },
+  { characterId: "xiaohei", poseId: "observe", symbolId: "character-xiaohei-observe", use: "world-map", status: "FORMAL_LOCAL_VECTOR" },
+];
+
+export interface WorldArtRegistryEntry {
+  readonly worldId: string;
+  readonly sceneSymbolId: string;
+  readonly bossSymbolId: string;
+  readonly nodeOpenSymbolId: "map-node-open";
+  readonly nodeCompleteSymbolId: "map-node-complete";
+  readonly status: "FORMAL_LOCAL_VECTOR";
+}
+
+export const WORLD_ART_REGISTRY: readonly WorldArtRegistryEntry[] = [
+  ...["ai-camp", "black-window-village", "code-forest", "c-language-mine", "python-garden", "runtime-workshop", "agent-workshop", "workflow-factory"].map((worldId, index) => ({
+    worldId,
+    sceneSymbolId: ["world-ai-camp", "world-black-window-village", "world-code-forest", "world-c-language-mine", "world-python-garden", "world-runtime-workshop", "world-agent-workshop", "world-workflow-factory"][index],
+    bossSymbolId: index === 7 ? "boss-graduation" : "boss-terminal",
+    nodeOpenSymbolId: "map-node-open" as const,
+    nodeCompleteSymbolId: "map-node-complete" as const,
+    status: "FORMAL_LOCAL_VECTOR" as const,
+  })),
+];
+
+/** Phase 3.4 authored slots used by the map, guide and feedback surfaces. */
+export const PHASE34_VISUAL_SLOT_MANIFEST = [
+  ...CHARACTER_ART_REGISTRY.map(entry => ({ slotId: `character:${entry.characterId}:${entry.poseId}`, symbolId: entry.symbolId, page: entry.use, status: entry.status })),
+  ...WORLD_ART_REGISTRY.map(entry => ({ slotId: `world:${entry.worldId}:scene`, symbolId: entry.sceneSymbolId, page: "world-map" as const, status: entry.status })),
+  ...["feedback-aha", "feedback-upgrade", "feedback-graduation"].map(symbolId => ({ slotId: `feedback:${symbolId}`, symbolId, page: "feedback" as const, status: "FORMAL_LOCAL_VECTOR" as const })),
+] as const;
 
 export function findVectorVisual(visualId: string): VectorVisualSlot | undefined {
   return VECTOR_VISUAL_SLOTS.find(slot => slot.visualId === visualId);

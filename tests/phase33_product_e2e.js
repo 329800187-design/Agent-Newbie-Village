@@ -7,6 +7,7 @@ const { launch, attachCollectors, TestReport } = require("./_pw.js");
 const ROOT = path.resolve(process.env.PHASE33_ROOT || path.join(__dirname, ".."));
 const PORT = Number(process.env.PHASE33_PORT || 4183);
 const MODE = process.env.PHASE33_BROWSER_MODE === "dev" ? "dev" : "prebuilt";
+const SERVER_RUNTIME = process.env.PHASE33_RUNTIME || (MODE === "prebuilt" ? "node" : "npx");
 const REPORT_ROOT = process.env.PHASE33_REPORT_ROOT || "reports/restart-2026-phase3.3/evidence/browser";
 const REPORT_PATH = path.isAbsolute(REPORT_ROOT) ? REPORT_ROOT : path.join(ROOT, REPORT_ROOT);
 
@@ -29,7 +30,7 @@ function waitForServer(url, timeoutMs = 15_000) {
 async function main() {
   const report = new TestReport(`Phase 3.3 playable product ${MODE} visual/responsive E2E`);
   const server = MODE === "prebuilt"
-    ? spawn("node", ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] })
+    ? spawn(SERVER_RUNTIME, ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] })
     : spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   let context;

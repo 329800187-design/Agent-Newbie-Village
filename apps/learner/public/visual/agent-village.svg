@@ -121,6 +121,53 @@
       <path d="M84 45h55m-28-17v34m101-17h44" stroke="#9ff0c4" stroke-linecap="round" stroke-width="7"/>
     </symbol>
 
+    <!-- Phase 3.4 scene extensions: the same character masters are reused in
+         different poses so the map has authored state feedback, not generic
+         colored placeholders. -->
+    <symbol id="character-peipei-celebrate" viewBox="0 0 220 220">
+      <use href="#character-peipei"/>
+      <path d="M35 64 18 47m167 17 18-17M25 112l-16 5m186-5 16 5" stroke="#ffd078" stroke-linecap="round" stroke-width="7"/>
+      <path d="m27 28 5 12m161-12-5 12" stroke="#9ff0c4" stroke-linecap="round" stroke-width="5"/>
+    </symbol>
+    <symbol id="character-xiaohei-observe" viewBox="0 0 220 220">
+      <use href="#character-xiaohei"/>
+      <path d="M36 52h42M142 52h42" stroke="#9bbdff" stroke-linecap="round" stroke-width="6"/>
+      <circle cx="27" cy="52" r="5" fill="#ffd078"/><circle cx="193" cy="52" r="5" fill="#ffd078"/>
+      <path d="M30 133h-15m190 0h-15" stroke="#9ff0c4" stroke-linecap="round" stroke-width="6"/>
+    </symbol>
+    <symbol id="map-node-open" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r="28" fill="#315995" stroke="#ffd078" stroke-width="4"/>
+      <path d="m24 37 8 8 17-19" fill="none" stroke="#f5f7ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+    </symbol>
+    <symbol id="map-node-complete" viewBox="0 0 72 72">
+      <circle cx="36" cy="36" r="28" fill="#2c876c" stroke="#9ff0c4" stroke-width="4"/>
+      <path d="m21 37 10 10 21-24" fill="none" stroke="#f5f7ff" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+    </symbol>
+    <symbol id="boss-terminal" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="#8a5e42" stroke="#ffd078" stroke-width="6"/>
+      <path d="M31 48h58M31 64h37M31 80h47" stroke="#f5f7ff" stroke-linecap="round" stroke-width="7"/>
+      <path d="m80 66 10 10 16-20" fill="none" stroke="#9ff0c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="6"/>
+    </symbol>
+    <symbol id="boss-graduation" viewBox="0 0 120 120">
+      <circle cx="60" cy="60" r="50" fill="#6d4c9d" stroke="#ffd078" stroke-width="6"/>
+      <path d="m22 48 38-18 38 18-38 18Z" fill="#9bbdff" stroke="#f5f7ff" stroke-width="4"/>
+      <path d="M35 58v22c15 12 35 12 50 0V58M97 49v30" fill="none" stroke="#f5f7ff" stroke-linecap="round" stroke-width="5"/>
+    </symbol>
+    <symbol id="feedback-aha" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="43" fill="#9bbdff"/>
+      <path d="M50 19v15m0 32v15M19 50h15m32 0h15M28 28l11 11m22 22 11 11m0-44L61 39M39 61 28 72" stroke="#132036" stroke-linecap="round" stroke-width="7"/>
+      <circle cx="50" cy="50" r="10" fill="#ffd078"/>
+    </symbol>
+    <symbol id="feedback-upgrade" viewBox="0 0 100 100">
+      <path d="M50 87V23m0 0L28 45m22-22 22 22" fill="none" stroke="#9ff0c4" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>
+      <circle cx="50" cy="50" r="43" fill="none" stroke="#ffd078" stroke-width="5" stroke-dasharray="8 8"/>
+    </symbol>
+    <symbol id="feedback-graduation" viewBox="0 0 100 100">
+      <path d="m18 43 32-16 32 16-32 16Z" fill="#ffd078" stroke="#132036" stroke-width="4"/>
+      <path d="M30 53v20c12 10 28 10 40 0V53M82 44v28" fill="none" stroke="#9ff0c4" stroke-linecap="round" stroke-width="6"/>
+      <circle cx="50" cy="84" r="5" fill="#9bbdff"/>
+    </symbol>
+
     <symbol id="feedback-success" viewBox="0 0 100 100">
       <circle cx="50" cy="50" r="43" fill="#9ff0c4"/>
       <path d="m26 51 15 15 34-36" fill="none" stroke="#132036" stroke-linecap="round" stroke-linejoin="round" stroke-width="10"/>

@@ -77,4 +77,16 @@ describe("Phase 3.2 typed Exercise Registry", () => {
     const reusedContext = await challenge.validate({ challengeId: challenge.challengeId, context: "客户周报的新资料场景", input: { ...candidate, decision: "保留未知项并请求回查" } }, definition.exampleInput);
     expect(reusedContext.errorCode).toBe("MASTERY_CONTEXT_REUSED");
   });
+
+  it("keeps the mastery answer private and rejects empty or context-only candidates", async () => {
+    const definition = PHASE32_EXERCISE_REGISTRY.m3_python_basics;
+    const challenge = createMasteryChallengeRegistry(PHASE32_EXERCISE_REGISTRY).m3_python_basics;
+    const publicSpec = challenge.getChallenge();
+    expect("input" in publicSpec).toBe(false);
+    expect(JSON.stringify(publicSpec)).not.toContain("total = 7");
+    const empty = await challenge.validate({ challengeId: challenge.challengeId, context: "一个新的业务场景", input: {} }, definition.exampleInput);
+    expect(empty.errorCode).toBe("MASTERY_INPUT_EMPTY");
+    const contextOnly = await challenge.validate({ challengeId: challenge.challengeId, context: "另一个新的业务场景", input: { ...definition.exampleInput, context: "changed-only" } }, definition.exampleInput);
+    expect(contextOnly.errorCode).toBe("MASTERY_IRRELEVANT_CHANGE");
+  });
 });

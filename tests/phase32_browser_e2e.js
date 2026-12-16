@@ -7,6 +7,7 @@ const { launch, attachCollectors, TestReport } = require("./_pw.js");
 const ROOT = path.resolve(process.env.PHASE322_ROOT || path.join(__dirname, ".."));
 const PORT = 4175;
 const MODE = process.env.PHASE322_BROWSER_MODE === "prebuilt" ? "prebuilt" : "dev";
+const SERVER_RUNTIME = process.env.PHASE322_RUNTIME || (MODE === "prebuilt" ? "node" : "npx");
 const REPORT_ROOT = process.env.PHASE322_REPORT_ROOT || "reports/restart-2026-phase3.2.2/evidence/browser";
 const REPORT_PATH = path.isAbsolute(REPORT_ROOT) ? REPORT_ROOT : path.join(ROOT, REPORT_ROOT);
 
@@ -51,7 +52,7 @@ async function runAndExport(page, projectId) {
 async function main() {
   const report = new TestReport(`Phase 3.2.2 ${MODE} product browser E2E`);
   const server = MODE === "prebuilt"
-    ? spawn("node", ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] })
+    ? spawn(SERVER_RUNTIME, ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] })
     : spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   let context;
@@ -73,6 +74,7 @@ async function main() {
     report.assert(await page.locator('[data-app="agent-village-phase32"]').count() === 1, "根路径默认进入 Phase 3.2 产品");
     report.assert(await page.locator('[data-testid="world-map"] .world-card').count() === 8, "八个历史世界均可见");
     report.assert(await page.locator('[data-testid="world-map"] .map-node').count() === 39, "39 个 Unit 由 CourseManifest 生成");
+    report.assert(await page.locator('[data-testid="map-overview"] .map-overview-stop').count() === 8 && await page.locator('[data-testid="world-map"] [data-node-role="boss"]').count() === 8, "地图总览、八条关卡路径和八个 Boss 终点可见");
     report.assert(await page.locator('[data-testid="product-nav"] [data-nav]').count() === 7, "地图/任务/词典/实验室/作品/成就/设置导航可见");
     report.assert(await page.locator('[data-testid="guide-panel"] [data-testid="character-peipei"]').count() === 1 && await page.locator('[data-testid="guide-panel"] [data-testid="character-xiaohei"]').count() === 1, "培培与小黑引导可见");
     report.assert(await page.locator('[data-view="map"]').isVisible() && !(await page.locator('[data-view="task"]').first().isVisible()), "默认只显示地图主视图");
@@ -108,6 +110,8 @@ async function main() {
     await page.click('[data-action="run-phase32-exercise"]');
     await waitForText(page, '[data-testid="exercise-status"]', "COMPLETED");
     report.assert((await page.locator('[data-testid="artifact-preview"]').textContent()).includes("accepted"), "修复后生成可观察 Unit artifact");
+    const masteryValues = await page.locator('[data-testid="mastery-renderer-container"] [data-exercise-field]').evaluateAll(elements => elements.map(element => ({ value: element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement ? element.value : "", checked: element instanceof HTMLInputElement ? element.checked : false })));
+    report.assert(masteryValues.every(item => item.value === "" && item.checked === false), "独立挑战表单为空白，没有预填训练答案");
     await page.locator('[data-field="mastery-json"]').fill(JSON.stringify({ challengeId: "phase32-mastery-m0_ai_boundary", context: "把事实/推断/未知分类迁移到客户周报", input: { classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "customer_weekly.md", inference: "meeting_summary.md", unknown: "follow_up.md" }, decision: "保留未知项并回查来源" } }));
     await page.click('[data-action="submit-mastery"]');
     await waitForText(page, '[data-testid="mastery-status"]', "MASTERED");

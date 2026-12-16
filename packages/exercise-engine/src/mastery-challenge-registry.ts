@@ -15,10 +15,15 @@ export interface MasteryChallengeSpec {
   unitId: string;
   fixtureId: string;
   fixtureHash: string;
+  /** Public challenge materials only. The expected answer is never part of this object. */
+  fixture: {
+    title: string;
+    scenario: string;
+    materials: string[];
+  };
   taskRequirements: string[];
   expectedBehavior: string[];
   issuedAt: string;
-  input: Phase32ExerciseInput;
 }
 
 export interface MasteryChallengeResult {
@@ -48,7 +53,7 @@ function clone<T>(value: T): T {
   return structuredClone(value);
 }
 
-function challengeInput(definition: Phase32ExerciseDefinition): Phase32ExerciseInput {
+function expectedInput(definition: Phase32ExerciseDefinition): Phase32ExerciseInput {
   const base = clone(definition.exampleInput);
   switch (definition.exerciseType) {
     case "DATA_CLASSIFIER": return { ...base, classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "customer_weekly.md", inference: "meeting_summary.md", unknown: "follow_up.md" }, decision: "把未知项放入客户周报待确认区" };
@@ -75,6 +80,14 @@ function challengeInput(definition: Phase32ExerciseDefinition): Phase32ExerciseI
   }
 }
 
+function fixtureDescription(definition: Phase32ExerciseDefinition, fixtureId: string): MasteryChallengeSpec["fixture"] {
+  return {
+    title: `${definition.unitId} 独立业务资料`,
+    scenario: `读取系统挂载的「${fixtureId}」材料，完成一次新的 ${definition.exerciseType} 操作；提交的内容必须来自你的实际操作。`,
+    materials: ["customer_weekly.md", "risk_register.md", "artifact-manifest.json"],
+  };
+}
+
 function meaningfulInput(type: Phase32ExerciseType, input: Phase32ExerciseInput): unknown {
   const omit = (keys: string[]) => Object.fromEntries(Object.entries(input).filter(([key]) => !keys.includes(key)));
   switch (type) {
@@ -96,17 +109,22 @@ export function createMasteryChallengeRegistry(
   return Object.fromEntries(Object.values(definitions).map(definition => {
     const challengeId = `phase32-mastery-${definition.unitId}`;
     const fixtureId = `${definition.unitId}-mastery-fixture-v1`;
+    // This is deliberately closure-private. It is used only by the independent
+    // validator; neither the UI-facing spec nor the exported artifact contains
+    // the expected answer.
+    const expectedAnswer = expectedInput(definition);
+    const fixture = fixtureDescription(definition, fixtureId);
     const specWithoutHash = {
       challengeId, challengeVersion: "v1", unitId: definition.unitId, fixtureId,
       taskRequirements: [`使用 ${definition.exerciseType} 的独立资料完成任务`, "保留实际执行证据", "不能复制训练输入"],
       expectedBehavior: ["运行时结果必须通过 Unit validator", "输出和 Trace 必须关联当前挑战 Fixture"],
       issuedAt: "SYSTEM_ISSUED",
-      input: challengeInput(definition),
+      fixture,
     };
     const usedContexts = new Set<string>();
     const usedCandidates = new Set<string>();
     let fixtureHashPromise: Promise<string> | undefined;
-    const getFixtureHash = () => fixtureHashPromise ??= sha256Json(specWithoutHash.input);
+    const getFixtureHash = () => fixtureHashPromise ??= sha256Json(expectedAnswer);
     const challenge: MasteryChallengeDefinition = {
       unitId: definition.unitId,
       challengeId,
@@ -120,11 +138,12 @@ export function createMasteryChallengeRegistry(
         const trainingHash = await sha256Json(trainingInput);
         const candidateHash = await sha256Json(candidate.input);
         const fixtureHash = await getFixtureHash();
+        if (!record(candidate.input) || Object.keys(candidate.input).length === 0) return { valid: false, errorCode: "MASTERY_INPUT_EMPTY", candidateHash, trainingHash, fixtureHash };
         if (candidateHash === trainingHash) return { valid: false, errorCode: "MASTERY_INPUT_REUSED", candidateHash, trainingHash, fixtureHash };
         const normalizedContext = candidate.context.trim();
         if (usedContexts.has(normalizedContext)) return { valid: false, errorCode: "MASTERY_CONTEXT_REUSED", candidateHash, trainingHash, fixtureHash };
         const candidateMeaning = await sha256Json(meaningfulInput(definition.exerciseType, candidate.input));
-        const fixtureMeaning = await sha256Json(meaningfulInput(definition.exerciseType, specWithoutHash.input));
+        const fixtureMeaning = await sha256Json(meaningfulInput(definition.exerciseType, expectedAnswer));
         if (candidateMeaning === await sha256Json(meaningfulInput(definition.exerciseType, trainingInput))) return { valid: false, errorCode: "MASTERY_IRRELEVANT_CHANGE", candidateHash, trainingHash, fixtureHash };
         // The original data-classification lesson teaches a transferable rule,
         // so a learner may apply that rule to the original fixture with a new

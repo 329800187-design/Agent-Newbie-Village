@@ -39,6 +39,29 @@ describe("Phase 3.2.2 runtime evidence closure", () => {
     expect(result.valid).toBe(false);
   });
 
+  it("generates terminal, VFS, Git and API evidence instead of trusting declared outputs", async () => {
+    const context = { status: "READY" as const, retriesUsed: 0, attempts: [] };
+    const terminal = PHASE32_EXERCISE_REGISTRY.m1_terminal;
+    const terminalResult = await terminal.validate({ commands: ["pwd", "ls", "cat notes/weekly_updates.md"], outputs: ["FORGED"], repairedPath: false }, { exerciseId: terminal.exerciseId, ...context });
+    expect(terminalResult.valid).toBe(true);
+    expect(JSON.stringify(terminalResult.output?.artifact.content)).not.toContain("FORGED");
+
+    const vfs = PHASE32_EXERCISE_REGISTRY.m1_files;
+    const vfsResult = await vfs.validate({ files: { "/workspace/source.md": "ATTACKER_SOURCE", "/workspace/draft.md": "draft", "/workspace/out.md": "out" }, operations: ["mkdir", "writeFile", "readFile", "listDir"], sourcePreserved: false }, { exerciseId: vfs.exerciseId, ...context });
+    expect(vfsResult.valid).toBe(true);
+    expect(JSON.stringify(vfsResult.output?.artifact.content)).toContain("本周原始资料");
+
+    const git = PHASE32_EXERCISE_REGISTRY.m1_git;
+    const gitResult = await git.validate({ baseline: "title: old", current: "title: new", diff: ["FORGED_DIFF"], rollbackTarget: "baseline" }, { exerciseId: git.exerciseId, ...context });
+    expect(gitResult.valid).toBe(true);
+    expect(JSON.stringify(gitResult.output?.artifact.content)).not.toContain("FORGED_DIFF");
+
+    const api = PHASE32_EXERCISE_REGISTRY.m3_http_api;
+    const apiResult = await api.validate({ request: { method: "POST", path: "/brief", body: { title: "weekly" } }, response: { status: 500, body: { id: "forged" } }, schema: { required: ["id"] } }, { exerciseId: api.exerciseId, ...context });
+    expect(apiResult.valid).toBe(true);
+    expect(JSON.stringify(apiResult.output?.artifact.content)).not.toContain("forged");
+  });
+
   it("rejects constant Python output across independent CSV fixtures", async () => {
     const runtime = new PythonRuntime({ mode: "PYODIDE", workerFactory: () => createNodePyodideWorker() });
     const inputs = [
@@ -67,7 +90,8 @@ describe("Phase 3.2.2 runtime evidence closure", () => {
     expect(irrelevant.errorCode).toBe("MASTERY_IRRELEVANT_CHANGE");
     const issued = challenge.getChallenge();
     expect(issued.fixtureId).toContain("mastery-fixture");
-    const accepted = await challenge.validate({ challengeId: challenge.challengeId, context: "把代码练习迁移到客户数据", input: issued.input }, training);
+    expect("input" in issued).toBe(false);
+    const accepted = await challenge.validate({ challengeId: challenge.challengeId, context: "把代码练习迁移到客户数据", input: { code: "total = 7\nlabel = 'customer'", input: { value: 7 } } }, training);
     expect(accepted.valid).toBe(true);
     expect(accepted.fixtureHash).toMatch(/^[a-f0-9]{64}$/u);
     expect(accepted.output?.receipt.fixtureHash).toBe(accepted.fixtureHash);
