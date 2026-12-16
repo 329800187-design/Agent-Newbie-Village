@@ -1,0 +1,5 @@
+/* Phase 4 derived visual slots. Product shell currently inlines the critical
+   rules so the first paint stays local and deterministic. This file remains a
+   replaceable slot for scene-specific Boss/completion effects. */
+.phase4-boss-glow { box-shadow: 0 0 0 1px rgba(231, 125, 98, .42), 0 0 48px rgba(231, 125, 98, .16); }
+.phase4-completion-glow { box-shadow: 0 0 0 1px rgba(127, 208, 192, .46), 0 0 48px rgba(127, 208, 192, .2); }

@@ -14,3 +14,4 @@ export * from "./world-registry";
 export * from "./phase32-course";
 export * from "./asset-registry";
 export * from "./tech-reference-registry";
+export * from "./phase4-visual-registry";

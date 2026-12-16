@@ -7,11 +7,13 @@ import process from "node:process";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(fileURLToPath(new URL("..", import.meta.url)));
-const output = process.env.PHASE34_OUTPUT_DIR || "/Users/mac/Desktop/Agent新手村-可体验版";
-const macRuntime = process.env.PHASE34_MAC_RUNTIME;
-const winRuntime = process.env.PHASE34_WIN_RUNTIME;
+const phaseLabel = process.env.PHASE_DELIVERY_LABEL || "Phase 3.4.1";
+const phaseId = process.env.PHASE_DELIVERY_ID || "phase34.1";
+const output = process.env.PHASE_DELIVERY_OUTPUT_DIR || process.env.PHASE34_OUTPUT_DIR || "/Users/mac/Desktop/Agent新手村-可体验版";
+const macRuntime = process.env.PHASE_DELIVERY_MAC_RUNTIME || process.env.PHASE34_MAC_RUNTIME;
+const winRuntime = process.env.PHASE_DELIVERY_WIN_RUNTIME || process.env.PHASE34_WIN_RUNTIME;
 const nodeVersion = "v26.15.0";
-const buildTimestamp = process.env.PHASE341_BUILD_TIMESTAMP || new Date().toISOString();
+const buildTimestamp = process.env.PHASE_DELIVERY_BUILD_TIMESTAMP || process.env.PHASE341_BUILD_TIMESTAMP || new Date().toISOString();
 const runtimeSources = {
   mac: { url: "https://nodejs.org/dist/v26.15.0/node-v26.15.0-darwin-arm64.tar.gz", archiveSha256: "6de622de10ad1bd66a25d6d5d9cef09aafc9b9985a79e83dfa0d52f0c93be406" },
   windows: { url: "https://nodejs.org/dist/v26.15.0/win-x64/node.exe", archiveSha256: "833569f1bb586ea2e7547383f02b5f1fc3fb70fd9204399c40625603c3794588" },
@@ -58,8 +60,8 @@ function writeLauncher(folder, platform) {
 function writeReadme(folder, platform) {
   const launcher = platform === "mac" ? "Agent新手村.command" : "Agent新手村.bat";
   const stop = platform === "mac" ? "tools/stop.command" : "tools\\stop.bat";
-  writeFileSync(join(folder, "README-使用说明.md"), `# Agent 新手村 2.0 · Phase 3.4.1\n\n这是离线可体验版，不需要安装 Node、Python、npm 依赖或 API Key。启动器始终优先使用包内 Node ${nodeVersion}。\n\n## 启动\n\n双击 **${launcher}**。产品会使用包内运行时，自动选择本地端口并尝试打开浏览器。\n\n## 停止\n\n双击 **${stop}**；运行日志在 .runtime/learner.log，端口和状态在 .runtime/。只有确认进程退出且端口释放后，停止命令才报告 PASS。\n\n## Python 能力边界\n\nPython Lab 使用随包 Pyodide Worker 和本地 Python Standard Library。当前包不包含 pandas、numpy 或其他第三方 Wheel，不会访问 CDN、自动安装包或向外部网络发送请求；后续第三方包必须以本地 Wheel、版本和 Hash 单独批准。\n\n## 数据边界\n\n课程、三个项目和 MockProvider 使用本地 Fixture，不会删除真实文件、写入网络或发送外部请求。\n`, "utf8");
-  writeFileSync(join(folder, "VERSION.txt"), `Agent Newbie Village 2.0\nPhase 3.4.1\nOFFLINE_RUNTIME=Node 26.15.0\nSOURCE_BRANCH=${sourceBranch}\nSOURCE_COMMIT=${sourceCommit}\n`, "utf8");
+  writeFileSync(join(folder, "README-使用说明.md"), `# Agent 新手村 2.0 · ${phaseLabel}\n\n这是离线可体验版，不需要安装 Node、Python、npm 依赖或 API Key。启动器始终优先使用包内 Node ${nodeVersion}。\n\n## 启动\n\n双击 **${launcher}**。产品会使用包内运行时，自动选择本地端口并尝试打开浏览器。\n\n## 停止\n\n双击 **${stop}**；运行日志在 .runtime/learner.log，端口和状态在 .runtime/。只有确认进程退出且端口释放后，停止命令才报告 PASS。\n\n## Python 能力边界\n\nPython Lab 使用随包 Pyodide Worker 和本地 Python Standard Library。当前包不包含 pandas、numpy 或其他第三方 Wheel，不会访问 CDN、自动安装包或向外部网络发送请求；后续第三方包必须以本地 Wheel、版本和 Hash 单独批准。\n\n## 数据边界\n\n课程、三个项目和 MockProvider 使用本地 Fixture，不会删除真实文件、写入网络或发送外部请求。\n`, "utf8");
+  writeFileSync(join(folder, "VERSION.txt"), `Agent Newbie Village 2.0\n${phaseLabel}\nOFFLINE_RUNTIME=Node 26.15.0\nSOURCE_BRANCH=${sourceBranch}\nSOURCE_COMMIT=${sourceCommit}\n`, "utf8");
 }
 
 function copyNotices(folder) {
@@ -72,9 +74,9 @@ function pyodideRuntimeHashes() {
 }
 
 function writeProvenance(folder, platform, runtimeSha256) {
-  const evidence = (process.env.PHASE341_TEST_EVIDENCE || "NOT_PROVIDED_AT_PACKAGE_TIME").split(";").map(item => item.trim()).filter(Boolean);
+  const evidence = (process.env.PHASE_DELIVERY_TEST_EVIDENCE || process.env.PHASE341_TEST_EVIDENCE || "NOT_PROVIDED_AT_PACKAGE_TIME").split(";").map(item => item.trim()).filter(Boolean);
   const provenance = {
-    schemaVersion: "phase34.1-build-provenance-v1",
+    schemaVersion: `${phaseId}-build-provenance-v1`,
     sourceBranch,
     sourceCommit,
     buildTimestamp,
@@ -115,7 +117,7 @@ function assemble(platform, runtimePath) {
   copyNotices(folder);
   const runtimeFile = join(folder, "runtime", platform === "mac" ? "node" : "node.exe");
   const manifest = {
-    schemaVersion: "phase34.1-offline-delivery-v1",
+    schemaVersion: `${phaseId}-offline-delivery-v1`,
     platform,
     nodeVersion,
     bundledRuntime: "YES",
@@ -131,7 +133,7 @@ function assemble(platform, runtimePath) {
   return { name, folder, runtimeSha256: manifest.packagedRuntimeSha256, provenance };
 }
 
-const staging = mkdtempSync(join(tmpdir(), "agent-village-phase34.1-package-"));
+const staging = mkdtempSync(join(tmpdir(), `agent-village-${phaseId}-package-`));
 mkdirSync(output, { recursive: true });
 try {
   if (!macRuntime || !winRuntime) throw new Error("PACKAGE_RUNTIME_INPUTS_REQUIRED: set PHASE34_MAC_RUNTIME and PHASE34_WIN_RUNTIME");
@@ -152,7 +154,7 @@ try {
     cpSync(item.folder, join(output, item.name), { recursive: true });
     packages.push({ file: zipPath, desktopFile: desktopZip, sha256: packageHash, bytes: readFileSync(zipPath).byteLength, runtimeSha256: item.runtimeSha256, platform: item.provenance.platform });
   }
-  const delivery = { schemaVersion: "phase34.1-delivery-manifest-v1", generatedAt: buildTimestamp, sourceBranch, sourceCommit, root: output, packages, runtimeSources };
+  const delivery = { schemaVersion: `${phaseId}-delivery-manifest-v1`, phaseLabel, generatedAt: buildTimestamp, sourceBranch, sourceCommit, root: output, packages, runtimeSources };
   const manifestPath = join(output, "DELIVERY_MANIFEST.json");
   writeFileSync(manifestPath, `${JSON.stringify(delivery, null, 2)}\n`, "utf8");
   writeFileSync(join(output, "DELIVERY_MANIFEST.sha256"), `${sha256(manifestPath)}  DELIVERY_MANIFEST.json\n`, "utf8");
