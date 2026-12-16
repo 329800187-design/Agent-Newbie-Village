@@ -123,6 +123,24 @@ async function main() {
     await page.waitForFunction(() => document.querySelector('[data-testid="learning-feedback"]')?.getAttribute("data-feedback-state") === "REPAIR", null, { timeout: 30_000 });
     await check("failure feedback switches to repair state", await page.locator('[data-testid="learning-feedback"]').getAttribute("data-feedback-state") === "REPAIR");
     await check("failure feedback uses warning action", (await page.locator('[data-testid="guide-panel"] [data-testid="character-xiaohei"]').getAttribute("data-action-id")) === "xiaohei_warning");
+    await page.click('[data-action="retry-phase32-exercise"]');
+    await page.locator('[data-exercise-field="classFact"]').selectOption("FACT");
+    await page.locator('[data-exercise-field="classInference"]').selectOption("INFERENCE");
+    await page.locator('[data-exercise-field="classUnknown"]').selectOption("UNKNOWN");
+    await page.locator('[data-exercise-field="sourceFact"]').fill("weekly_updates.md");
+    await page.locator('[data-exercise-field="decision"]').fill("保留未知项并回查来源");
+    await page.click('[data-action="run-phase32-exercise"]');
+    await page.waitForFunction(() => document.querySelector('[data-testid="exercise-status"]')?.textContent === "COMPLETED", null, { timeout: 30_000 });
+    await check("completion feedback switches to success state", await page.locator('[data-testid="learning-feedback"]').getAttribute("data-feedback-state") === "SUCCESS");
+    await check("completion produces an accepted artifact", (await page.locator('[data-testid="artifact-preview"]').textContent()).includes("accepted"));
+    await page.click('[data-nav="labs"]');
+    await check("lab page is visible", await page.locator('[data-primary-view="labs"]').isVisible());
+    await check("lab page has no horizontal overflow", await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    await screenshot("desktop-lab", { fullPage: true });
+    await page.click('[data-nav="achievements"]');
+    await check("completion page is visible", await page.locator('[data-testid="progress-panel"]').isVisible());
+    await check("completion page keeps action evidence", await page.locator('[data-testid="character-action-showcase"] .character-action-tile').count() === 16);
+    await screenshot("desktop-completion", { fullPage: true });
 
     await page.setViewportSize({ width: 390, height: 844 });
     await goto("map");
