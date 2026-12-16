@@ -185,7 +185,16 @@ export const PHASE34_VISUAL_SLOT_MANIFEST = [
 ] as const;
 
 /** All currently authored symbols are local prototypes, never final artwork. */
-export const VECTOR_VISUAL_SLOT_MANIFEST = PHASE34_VISUAL_SLOT_MANIFEST;
+export const VECTOR_VISUAL_SLOT_MANIFEST = VECTOR_VISUAL_SLOTS.map(slot => ({
+  slotId: `vector:${slot.visualId}`,
+  visualId: slot.visualId,
+  symbolId: slot.symbolId,
+  path: slot.path,
+  page: slot.page,
+  worldId: slot.worldId,
+  status: slot.status,
+  source: slot.source,
+}));
 
 export function findVectorVisual(visualId: string): VectorVisualSlot | undefined {
   return VECTOR_VISUAL_SLOTS.find(slot => slot.visualId === visualId);

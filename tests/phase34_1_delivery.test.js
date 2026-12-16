@@ -7,6 +7,7 @@ import {
   LEGACY_COMPLETION_POLICIES,
   MANAGED_ASSET_REGISTRY,
   PHASE32_STATUS_MATRIX,
+  VECTOR_VISUAL_SLOT_MANIFEST,
   WORLD_REGISTRY,
   assetRecoverySummary,
   validateCourseSchema,
@@ -94,6 +95,8 @@ describe("Phase 3.4.1 delivery boundaries", () => {
     expect(summary.byRecoveryClass).toMatchObject({ placeholder: 108, low_res_preview: 63, recreate_after_approval: 1 });
     expect(summary.availableLegacyAssets).toBe(0);
     expect(MANAGED_ASSET_REGISTRY.every(asset => asset.visualState === "MISSING" && asset.packagedState === "NOT_PACKAGED")).toBe(true);
+    expect(VECTOR_VISUAL_SLOT_MANIFEST).toHaveLength(22);
+    expect(VECTOR_VISUAL_SLOT_MANIFEST.every(slot => slot.status === "VECTOR_PROTOTYPE")).toBe(true);
   });
 
   it("keeps MockProvider request and semantic hashes independent of run identity", async () => {

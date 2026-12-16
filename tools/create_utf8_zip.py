@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import os
 import stat
+import struct
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 
@@ -19,6 +21,17 @@ def add_tree(archive: zipfile.ZipFile, root: Path, package_name: str) -> None:
         info.create_system = 3
         info.compress_type = zipfile.ZIP_DEFLATED
         info.flag_bits |= 0x800  # UTF-8 / EFS flag, required by standard tools.
+        # Info-ZIP Unicode Path Extra Field (0x7075).  EFS is the primary
+        # signal, while this field gives older extractors an explicit UTF-8
+        # fallback for package and file names containing Chinese characters.
+        filename_bytes = arcname.encode("utf-8")
+        info.extra = struct.pack(
+            "<HHBI",
+            0x7075,
+            5 + len(filename_bytes),
+            1,
+            zlib.crc32(filename_bytes) & 0xFFFFFFFF,
+        ) + filename_bytes
         mode = stat.S_IMODE(path.stat().st_mode)
         info.external_attr = (mode << 16) | (0o100000 if mode & 0o111 else 0o100000)
         archive.writestr(info, path.read_bytes())
