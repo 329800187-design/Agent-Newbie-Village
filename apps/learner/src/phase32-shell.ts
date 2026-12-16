@@ -63,6 +63,8 @@ type ProjectId = ProjectDraft["projectId"];
 const esc = (value: string): string => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const json = (value: unknown): string => esc(JSON.stringify(value, null, 2));
 const isRecord = (value: unknown): value is Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value);
+const REQUIRED_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "PLAYABLE_AND_VALIDATED").map(row => row.unitId);
+const OPTIONAL_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "OPTIONAL").map(row => row.unitId);
 function evaluateSemanticRule(rule: unknown, output: LabValue): boolean {
   const normalized = typeof rule === "string" && rule.trim() ? rule.trim() : "non_null";
   if (normalized === "non_null") return output !== null && output !== undefined;
@@ -251,7 +253,11 @@ class Phase32Shell {
   }
 
   private completedUnitCount(): number {
-    return Object.values(this.progressSnapshot.states).filter(value => value === "COMPLETED" || value === "MASTERED").length;
+    return REQUIRED_UNIT_IDS.filter(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId])).length;
+  }
+
+  private completedOptionalUnitCount(): number {
+    return OPTIONAL_UNIT_IDS.filter(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId])).length;
   }
 
   private nextAvailableLesson(): Phase32LessonContent {
@@ -259,8 +265,10 @@ class Phase32Shell {
   }
 
   private renderHomeDashboard(): string {
-    const total = PHASE32_COURSE_MANIFEST.units.length;
+    const total = REQUIRED_UNIT_IDS.length;
     const completed = this.completedUnitCount();
+    const optionalCompleted = this.completedOptionalUnitCount();
+    const optionalTotal = OPTIONAL_UNIT_IDS.length;
     const percentage = Math.round((completed / total) * 100);
     const next = this.nextAvailableLesson();
     const nextState = this.progressSnapshot.states[next.unitId] ?? "LOCKED";
@@ -268,11 +276,11 @@ class Phase32Shell {
     return `<section class="home-dashboard" data-testid="home-dashboard">
       <div class="home-dashboard__intro"><div><span class="eyebrow">Agent 新手村 · 本地离线学习</span><h2>今天，带一个想法穿过新手村</h2><p>从目标、资料和验证开始，逐步做出可以解释、可以修复、可以导出的 AI 工作流。</p></div><div class="offline-badge" data-testid="offline-status"><span></span>本地 MockProvider · 不需要 API Key</div></div>
       <div class="home-dashboard__grid">
-        <section class="route-card route-card--progress"><div class="route-card__label">我的探索</div><strong data-testid="home-progress">${completed}/${total} Unit</strong><div class="overall-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><small>${percentage}% · 完成不等于掌握，独立挑战会单独记录</small></section>
+        <section class="route-card route-card--progress"><div class="route-card__label">我的主线探索</div><strong data-testid="home-progress">${completed}/${total} 主线 Unit</strong><div class="overall-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><small>${percentage}% · 选修 ${optionalCompleted}/${optionalTotal}，完成不等于掌握，独立挑战会单独记录</small></section>
         <section class="route-card route-card--today"><div class="route-card__label">今日目标</div><strong>完成一次可观察的失败修复</strong><p>先让系统留下证据，再选择最小修复并重试。</p><button type="button" data-action="continue-learning">继续学习 · ${esc(next.title)}</button></section>
         <section class="route-card route-card--current"><div class="route-card__label">当前任务 · ${esc(this.selectedUnitId)}</div><strong>${esc(this.lesson?.title ?? "选择一个 Unit")}</strong><p>${esc(nextState === "FAILED" ? "有一条失败证据等待你处理。" : nextState === "COMPLETED" || nextState === "MASTERED" ? "可以继续下一关或发起独立迁移挑战。" : "从地图上的第一个开放节点开始。")}</p><button type="button" class="ghost" data-action="open-route">查看完整路线</button></section>
       </div>
-      <div class="home-dashboard__footer"><span>最近成就：${esc(recent.length ? recent.join(" · ") : "还没有成就，第一条证据等你留下")}</span><span>8 个世界 · 39 个 Unit · 3 个可选节点</span></div>
+      <div class="home-dashboard__footer"><span>最近成就：${esc(recent.length ? recent.join(" · ") : "还没有成就，第一条证据等你留下")}</span><span>8 个世界 · 39 个 Unit · 36 个主线 · 3 个选修</span></div>
     </section>`;
   }
 
@@ -287,13 +295,13 @@ class Phase32Shell {
       <header class="hero"><div class="hero-brand"><svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true"><use href="/visual/agent-village.svg#logo-mark"></use></svg><div><div class="eyebrow">Agent 新手村 2.0 · Phase 3.3</div><h1>在游戏世界里构建真实 AI 应用</h1><p>用培培的目标、 小黑的证据和一条条真实练习，把想法变成可验证的作品。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="course-hash">CONTENT ${this.loader.contentHash}</span></div></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "当前任务"], ["dictionary", "词典/知识库"], ["labs", "实验室"], ["projects", "作品"], ["achievements", "成就"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
       <section class="guide-row" data-testid="guide-panel"></section>
-      <section class="map-section primary-view" data-view="map">${this.renderHomeDashboard()}<div class="section-heading world-map-heading"><div><span class="eyebrow">八个学习区域 · 39 个 Unit</span><h2>世界地图</h2></div><span class="small">沿着路径探索；每个节点都有练习、失败证据、修复和作品出口。</span></div><div class="world-map" data-testid="world-map"></div></section>
+      <section class="map-section primary-view" data-view="map">${this.renderHomeDashboard()}<div class="section-heading world-map-heading"><div><span class="eyebrow">八个学习区域 · 39 个 Unit · 36 主线 + 3 选修</span><h2>世界地图</h2></div><span class="small">沿着主线路径探索；选修节点独立记录，不会阻塞主线通关。</span></div><div class="world-map" data-testid="world-map"></div></section>
       <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务 · ${esc(this.selectedUnitId)}</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div><div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div></section>
       <section class="workbench-section primary-view" data-view="task"><div data-testid="exercise-workbench"></div></section>
       <section class="lab-section primary-view" data-view="labs"><div class="section-heading"><div><span class="eyebrow">统一实验室</span><h2>把课程连接到运行时</h2></div><span class="small">Agent、Workflow、Skill、MCP、Memory、Harness、Evals 均为本地实验。</span></div><nav class="lab-nav" data-testid="lab-nav">${(["course", "python", "agent", "workflow", "skill", "mcp", "context", "memory", "harness", "evals"] as LabId[]).map(id => `<button type="button" class="${id === this.lab ? "active" : "ghost"}" data-lab="${id}">${id.toUpperCase()}</button>`).join("")}</nav><div data-testid="lab-panel"></div></section>
       <section class="projects-section primary-view" data-view="projects"><div class="section-heading"><div><span class="eyebrow">Guided Project Workspace</span><h2>三个可以从 DRAFT 开始的作品</h2></div><span class="small">编辑 → 失败 → 修复 → 验证 → 导出 → 重新导入</span></div><div class="project-grid" data-testid="project-list">${this.projects()}</div><pre data-testid="project-output">${esc(this.projectOutput || "选择一个作品开始编辑")}</pre></section>
       <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握提示契约、状态、证据、权限和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div><details><summary>Phase 3.3 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
-      <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.progressSnapshot.achievements.length ? "SAVED · 成就已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${Object.values(this.progressSnapshot.states).filter(value => value === "COMPLETED" || value === "MASTERED").length}/39 Unit 已完成或掌握</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p></section>
+      <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.progressSnapshot.achievements.length ? "SAVED · 成就已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${this.completedUnitCount()}/36 主线 Unit 已完成或掌握 · 选修 ${this.completedOptionalUnitCount()}/3</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要 36 个主线 Unit 和完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p></section>
       <section class="settings-section primary-view" data-view="settings"><h2>设置</h2><p>本原型只使用本地 IndexedDB，不发送真实用户数据，不连接真实 Provider。</p>${this.settings()}</section>
     </main>`;
     const labHeading = this.root.querySelector<HTMLElement>('[data-view="labs"] .section-heading');
@@ -366,7 +374,8 @@ class Phase32Shell {
 
   private selectNextLesson(): void {
     const currentIndex = this.lessons.findIndex(item => item.lessonId === this.selectedLessonId);
-    const next = this.lessons.slice(Math.max(currentIndex + 1, 0)).find(item => (this.progressSnapshot.states[item.unitId] ?? "LOCKED") !== "LOCKED");
+    const candidates = this.lessons.slice(Math.max(currentIndex + 1, 0)).filter(item => (this.progressSnapshot.states[item.unitId] ?? "LOCKED") !== "LOCKED");
+    const next = candidates.find(item => REQUIRED_UNIT_IDS.includes(item.unitId)) ?? candidates[0];
     if (next) this.selectLesson(next.lessonId);
     else {
       this.labOutput = "ROUTE_COMPLETE · 当前已没有新的开放 Unit；可以回到地图挑战其他世界。";
@@ -482,9 +491,11 @@ class Phase32Shell {
   private async persistProductSave(runId: string, kind: "failure" | "completion" | "mastery"): Promise<void> {
     const save = await this.save.get();
     const state = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
-    const completed = Object.values(this.progressSnapshot.states).filter(value => value === "COMPLETED" || value === "MASTERED").length;
-    const mastered = Object.values(this.progressSnapshot.states).filter(value => value === "MASTERED").length;
-    save.courseProgress = { completed, mastered, total: PHASE32_COURSE_MANIFEST.units.length, xp: this.progressSnapshot.xp };
+    const completed = this.completedUnitCount();
+    const mastered = REQUIRED_UNIT_IDS.filter(unitId => this.progressSnapshot.states[unitId] === "MASTERED").length;
+    const optionalCompleted = this.completedOptionalUnitCount();
+    const optionalMastered = OPTIONAL_UNIT_IDS.filter(unitId => this.progressSnapshot.states[unitId] === "MASTERED").length;
+    save.courseProgress = { completed, mastered, total: PHASE32_COURSE_MANIFEST.units.length, requiredCompleted: completed, requiredMastered: mastered, requiredTotal: REQUIRED_UNIT_IDS.length, optionalCompleted, optionalMastered, optionalTotal: OPTIONAL_UNIT_IDS.length, xp: this.progressSnapshot.xp };
     save.unitProgress[this.selectedUnitId] = { state, attempts: this.exercise.state.attempts.length };
     save.lessonProgress[this.selectedLessonId] = { unitId: this.selectedUnitId, state };
     const attemptId = `${this.selectedUnitId}:${runId}:${kind}`;

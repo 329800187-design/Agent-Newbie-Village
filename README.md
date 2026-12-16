@@ -55,6 +55,8 @@
 
 启动器优先使用本地开发依赖；依赖不可用但 `dist/learner` 存在时，会自动切换到预构建离线服务。两种模式都打开根路径，不依赖 CDN、模型下载或自动安装。
 
+Python Lab 只承诺随包 Pyodide Worker 与 Python Standard Library；当前交付不包含 pandas、numpy 或其他第三方 Wheel，也不会自动下载或安装它们。若未来课程需要第三方包，必须单独准备本地 Wheel、版本与 SHA256。
+
 ### 方式二：克隆仓库
 ```bash
 git clone https://github.com/329800187-design/Agent-Newbie-Village.git

@@ -22,9 +22,13 @@ const VECTOR_ASSET_URL = "/visual/agent-village.svg";
 function worldState(worldId: string, progress: Phase32MapProgress): "LOCKED" | "OPEN" | "CLEARED" {
   const world = WORLD_REGISTRY.find(item => item.worldId === worldId);
   if (!world) return "LOCKED";
-  const statuses = world.unitIds.map(unitId => progress.states[unitId] ?? "LOCKED");
-  if (statuses.length > 0 && statuses.every(status => status === "COMPLETED" || status === "MASTERED")) return "CLEARED";
+  const statuses = world.requiredUnitIds.map(unitId => progress.states[unitId] ?? "LOCKED");
+  if (statuses.length === 0 || statuses.every(status => status === "COMPLETED" || status === "MASTERED")) return "CLEARED";
   return statuses.some(status => status !== "LOCKED") ? "OPEN" : "LOCKED";
+}
+
+function completedCount(unitIds: readonly string[], progress: Phase32MapProgress): number {
+  return unitIds.filter(unitId => ["COMPLETED", "MASTERED"].includes(progress.states[unitId])).length;
 }
 
 function routeNode(
@@ -34,13 +38,15 @@ function routeNode(
   progress: Phase32MapProgress,
   selectedLessonId: string,
   total: number,
+  optional: boolean,
 ): string {
   const status = progress.states[unitId] ?? "LOCKED";
   const selected = lesson.lessonId === selectedLessonId;
   const canSelect = status !== "LOCKED";
   const mastery = progress.achievements.includes(`mastered:${unitId}`) ? " · 已掌握" : "";
   const endpoint = index === total - 1;
-  return `<button class="map-node ${selected ? "is-selected" : ""} ${endpoint ? "map-node--boss" : ""}" type="button" data-lesson-id="${esc(lesson.lessonId)}" data-status="${status}" data-unit-id="${esc(unitId)}" data-route-index="${index}" ${endpoint ? 'data-node-role="boss"' : 'data-node-role="lesson"'} ${canSelect ? "" : "disabled"} aria-label="${esc(`${index + 1}. ${lesson.title} · ${labels[status]}${mastery}`)}"><span class="map-node__orb"><span class="map-node__number">${endpoint ? "★" : index + 1}</span></span><span class="map-node__body"><strong>${esc(lesson.title)}</strong><small>${esc(unitId)} · ${labels[status]}${mastery}</small></span></button>`;
+  const track = optional ? "选修" : "主线";
+  return `<button class="map-node ${selected ? "is-selected" : ""} ${endpoint ? "map-node--boss" : ""}" type="button" data-lesson-id="${esc(lesson.lessonId)}" data-status="${status}" data-unit-id="${esc(unitId)}" data-track="${track}" data-route-index="${index}" ${endpoint ? 'data-node-role="boss"' : 'data-node-role="lesson"'} ${canSelect ? "" : "disabled"} aria-label="${esc(`${index + 1}. ${lesson.title} · ${track} · ${labels[status]}${mastery}`)}"><span class="map-node__orb"><span class="map-node__number">${endpoint ? "★" : index + 1}</span></span><span class="map-node__body"><strong>${esc(lesson.title)}</strong><small>${track} · ${esc(unitId)} · ${labels[status]}${mastery}</small></span></button>`;
 }
 
 export function renderPhase32WorldMap(
@@ -57,24 +63,28 @@ export function renderPhase32WorldMap(
   }).join('<span class="map-overview-link" aria-hidden="true"></span>');
 
   const territories = WORLD_REGISTRY.map((world, index) => {
-    const completed = world.unitIds.filter(unitId => ["COMPLETED", "MASTERED"].includes(progress.states[unitId])).length;
+    const completedRequired = completedCount(world.requiredUnitIds, progress);
+    const completedOptional = completedCount(world.optionalUnitIds, progress);
     const available = world.unitIds.filter(unitId => progress.states[unitId] && progress.states[unitId] !== "LOCKED").length;
-    const percentage = Math.round((completed / world.unitIds.length) * 100);
+    const percentage = world.requiredUnitIds.length === 0 ? 100 : Math.round((completedRequired / world.requiredUnitIds.length) * 100);
+    const optionalPercentage = world.optionalUnitIds.length === 0 ? 100 : Math.round((completedOptional / world.optionalUnitIds.length) * 100);
     const state = worldState(world.worldId, progress);
     const previousState = index === 0 ? "CLEARED" : worldState(WORLD_REGISTRY[index - 1].worldId, progress);
+    const optionalSet = new Set(world.optionalUnitIds);
     const routeNodes = world.unitIds.map((unitId, nodeIndex) => {
       const lesson = byUnit.get(unitId);
-      return lesson ? routeNode(unitId, nodeIndex, lesson, progress, selectedLessonId, world.unitIds.length) : "";
+      return lesson ? routeNode(unitId, nodeIndex, lesson, progress, selectedLessonId, world.unitIds.length, optionalSet.has(unitId)) : "";
     }).join("");
-    return `<section class="world-card world-card--${esc(world.theme)} world-card--${state.toLowerCase()}" data-world-id="${esc(world.worldId)}" data-world-theme="${esc(world.theme)}" data-map-style="${esc(world.mapStyle)}" data-world-progress="${completed}/${world.unitIds.length}" data-world-unlock="${previousState !== "LOCKED" ? "OPEN" : "LOCKED"}">
+    const mainlineLabel = world.requiredUnitIds.length === 0 ? "主线已通过" : state === "CLEARED" ? "主线已通关" : state === "OPEN" ? "主线探索中" : "主线待解锁";
+    return `<section class="world-card world-card--${esc(world.theme)} world-card--${state.toLowerCase()}" data-world-id="${esc(world.worldId)}" data-world-theme="${esc(world.theme)}" data-map-style="${esc(world.mapStyle)}" data-world-progress="${completedRequired}/${world.requiredUnitIds.length}" data-world-required-progress="${completedRequired}/${world.requiredUnitIds.length}" data-world-optional-progress="${completedOptional}/${world.optionalUnitIds.length}" data-world-unlock="${previousState !== "LOCKED" ? "OPEN" : "LOCKED"}">
       <div class="world-card__visual" data-visual-slot="${esc(world.backgroundVisualId)}">
-        <div class="world-card__scene-label"><span>区域 ${index + 1}</span><strong>${state === "CLEARED" ? "已通关" : state === "OPEN" ? "探索中" : "未解锁"}</strong></div>
+        <div class="world-card__scene-label"><span>区域 ${index + 1}</span><strong>${esc(mainlineLabel)}</strong></div>
         <svg viewBox="0 0 320 180" role="img" aria-label="${esc(`${world.title}场景图`)}"><use href="${VECTOR_ASSET_URL}#${esc(world.backgroundVisualId)}"></use></svg>
       </div>
       <div class="world-card__content">
-        <div class="world-card__header"><div><span class="eyebrow">${state === "CLEARED" ? "世界已通关" : state === "OPEN" ? "正在探索" : "沿路线解锁"}</span><h3>${esc(world.title)}</h3><p>${esc(world.objective)}</p></div><div class="world-card__guide" aria-hidden="true"><svg viewBox="0 0 220 220"><use href="${VECTOR_ASSET_URL}#${index % 2 === 0 ? "character-peipei-celebrate" : "character-xiaohei-observe"}"></use></svg></div><span class="small">${esc(world.characterFocus)}</span></div>
-        <div class="world-progress" aria-label="${esc(`${world.title}完成度`)}"><div class="world-progress__meta"><span>领地探索度</span><strong>${completed}/${world.unitIds.length} · ${percentage}%</strong></div><div class="world-progress__track"><span style="width:${percentage}%"></span></div><small>${available ? `${available} 个节点已开放` : "完成前置任务后开放"}</small></div>
-        <div class="world-route" data-route="${esc(world.worldId)}" data-route-count="${world.unitIds.length}"><div class="world-route__legend"><span>入口</span><span class="world-route__legend-line"></span><span>关卡路径</span><span class="world-route__legend-line world-route__legend-line--boss"></span><span>Boss 终点</span></div><div class="world-route__trail" aria-hidden="true"></div><div class="world-levels">${routeNodes}</div></div>
+        <div class="world-card__header"><div><span class="eyebrow">${esc(mainlineLabel)}</span><h3>${esc(world.title)}</h3><p>${esc(world.objective)}</p></div><div class="world-card__guide" aria-hidden="true"><svg viewBox="0 0 220 220"><use href="${VECTOR_ASSET_URL}#${index % 2 === 0 ? "character-peipei-celebrate" : "character-xiaohei-observe"}"></use></svg></div><span class="small">${esc(world.characterFocus)}</span></div>
+        <div class="world-progress" aria-label="${esc(`${world.title}主线完成度`)}"><div class="world-progress__meta"><span>主线进度</span><strong>${completedRequired}/${world.requiredUnitIds.length} · ${percentage}%</strong></div><div class="world-progress__track"><span style="width:${percentage}%"></span></div><small>${available ? `${available} 个节点已开放` : "完成前置任务后开放"}</small><div class="world-progress__meta"><span>选修探索</span><strong>${world.optionalUnitIds.length ? `${completedOptional}/${world.optionalUnitIds.length} · ${optionalPercentage}%` : "无选修"}</strong></div><small>${world.optionalUnitIds.length ? "选修挑战不阻塞主线" : "本世界全部为主线"}</small></div>
+        <div class="world-route" data-route="${esc(world.worldId)}" data-route-count="${world.unitIds.length}"><div class="world-route__legend"><span>入口</span><span class="world-route__legend-line"></span><span>主线路径</span><span class="world-route__legend-line world-route__legend-line--boss"></span><span>终点 / 选修探索</span></div><div class="world-route__trail" aria-hidden="true"></div><div class="world-levels">${routeNodes}</div></div>
         <div class="world-boss"><span>终点挑战 · BOSS</span><strong>${esc(world.bossChallenge)}</strong><small>通关条件：${esc(world.completionCondition)}</small><small>探索奖励：${esc(world.reward)}</small></div>
       </div>
     </section>`;

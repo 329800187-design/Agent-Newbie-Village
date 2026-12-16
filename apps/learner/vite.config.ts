@@ -20,6 +20,11 @@ export default defineConfig({
   plugins: [{
     name: "copy-local-pyodide-runtime",
     configureServer(server) {
+      server.middlewares.use((_request, response, next) => {
+        response.setHeader("X-Agent-Village-Server", "phase34-offline");
+        response.setHeader("X-Agent-Village-Product", "agent-village-phase32");
+        next();
+      });
       server.middlewares.use("/pyodide", (request, response, next) => {
         const rawPath = request.url?.split("?", 1)[0] ?? "";
         const file = decodeURIComponent(rawPath.replace(/^\/pyodide\//u, "").replace(/^\//u, ""));

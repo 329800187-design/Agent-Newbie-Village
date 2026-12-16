@@ -1,0 +1,11 @@
+Pyodide is distributed under the Mozilla Public License Version 2.0.
+
+Copyright the Pyodide contributors.
+
+This file is a source notice for the bundled Pyodide runtime. The complete
+license text is available at:
+https://www.mozilla.org/en-US/MPL/2.0/
+
+Upstream source and package version:
+https://github.com/pyodide/pyodide
+https://www.npmjs.com/package/pyodide/v/314.0.8

@@ -1,8 +1,10 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, normalize, resolve } from "node:path";
+import { extname, join, resolve } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { PRODUCT_MARKER, PRODUCT_SERVER_IDENTITY } from "./local-runtime.mjs";
+import { resolveStaticPath } from "./path-boundary.mjs";
 
 const root = resolve(fileURLToPath(new URL("../dist/learner/", import.meta.url)));
 const args = new Map();
@@ -30,6 +32,8 @@ const csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-sr
 function setSecurityHeaders(response) {
   response.setHeader("X-Content-Type-Options", "nosniff");
   response.setHeader("Content-Security-Policy", csp);
+  response.setHeader("X-Agent-Village-Server", PRODUCT_SERVER_IDENTITY);
+  response.setHeader("X-Agent-Village-Product", PRODUCT_MARKER);
 }
 
 if (!existsSync(join(root, "index.html"))) {
@@ -48,9 +52,7 @@ const server = createServer((request, response) => {
     response.end("BAD_REQUEST");
     return;
   }
-  const relative = requestPath === "/" ? "index.html" : requestPath.replace(/^\/+/u, "");
-  const candidate = resolve(normalize(join(root, relative)));
-  const safe = candidate === root || candidate.startsWith(`${root}/`);
+  const { candidate, safe } = resolveStaticPath(root, requestPath);
   let isFile = false;
   try { isFile = safe && existsSync(candidate) && statSync(candidate).isFile(); } catch { isFile = false; }
   if (!isFile) {

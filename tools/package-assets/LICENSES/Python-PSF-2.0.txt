@@ -1,0 +1,10 @@
+The Python Standard Library distributed through Pyodide is covered by the
+Python Software Foundation License Version 2.0 and the notices of its
+included modules.
+
+The complete license text and module notices are available at:
+https://docs.python.org/3/license.html
+https://github.com/python/cpython/blob/3.13/LICENSE
+
+This offline package does not claim that third-party Python wheels such as
+pandas or numpy are installed.
