@@ -105,24 +105,24 @@ function worldChecks(worldId: Phase5BossWorldId, input: BossChallengeInput): Bos
   }
 }
 
+/**
+ * Historical Phase 5.0 input-only validator.
+ *
+ * It is deliberately fail-closed in Phase 5.1. A learner-submitted object
+ * cannot prove that Python, a terminal, an Agent or a Workflow actually ran,
+ * so this compatibility entry point must not mint a Boss artifact. Product
+ * code uses `runPhase51BossChallenge()` from exercise-engine, which creates
+ * ExecutionReceipt-backed evidence from the selected runtime.
+ */
 export async function validateBossChallenge(worldId: string, input: BossChallengeInput, context: { runId?: string; timestamp?: string } = {}): Promise<BossChallengeResult> {
   const spec = phase5BossChallenge(worldId);
   if (!spec) throw new Error(`PHASE5_BOSS_NOT_FOUND:${worldId}`);
   const normalizedWorld = spec.worldId;
   const requestHash = await sha256Json({ worldId: normalizedWorld, input });
-  const identityChecks = [
-    check("CHALLENGE_ID", input.challengeId === `phase5-boss-${normalizedWorld}`, "挑战 ID 属于当前 Boss"),
-    check("INDEPENDENT_INPUT", input.independentInput === true, "输入明确标记为独立挑战"),
-    check("SCENARIO", text(input.scenario) && input.scenario !== spec.trainingScenarioId, "场景不同于训练样例"),
-  ];
-  const checks = [...identityChecks, ...worldChecks(normalizedWorld, input)];
-  const valid = checks.every(item => item.passed);
+  const checks = [check("RUNTIME_EXECUTION_REQUIRED", false, "旧版只检查用户提交字段，不能证明真实运行；请使用 Phase 5.1 Runtime Boss 路径")];
   const runId = context.runId ?? `boss-${normalizedWorld}-${requestHash.slice(0, 12)}`;
-  const semanticOutputHash = await sha256Json({ worldId: normalizedWorld, accepted: valid, checks: checks.map(item => ({ id: item.id, passed: item.passed })), artifactType: spec.artifactType });
-  if (!valid) return { valid: false, worldId: normalizedWorld, runId, requestHash, semanticOutputHash, errorCode: checks.find(item => !item.passed)?.id ?? "BOSS_VALIDATION_FAILED", checks };
-  const artifactContent = { worldId: normalizedWorld, challengeId: input.challengeId, scenario: input.scenario, checks, requestHash, semanticOutputHash, timestamp: context.timestamp ?? new Date().toISOString() };
-  const artifactHash = await sha256Json(artifactContent, ["timestamp"]);
-  return { valid: true, worldId: normalizedWorld, runId, requestHash, semanticOutputHash, artifactHash, checks, artifact: { type: spec.artifactType, content: artifactContent as unknown as LabValue } };
+  const semanticOutputHash = await sha256Json({ worldId: normalizedWorld, accepted: false, checks: checks.map(item => ({ id: item.id, passed: item.passed })), artifactType: spec.artifactType });
+  return { valid: false, worldId: normalizedWorld, runId, requestHash, semanticOutputHash, errorCode: "RUNTIME_EXECUTION_REQUIRED", checks };
 }
 
 export const PHASE5_BOSS_WORLD_COUNT = PHASE5_BOSS_CHALLENGES.length;

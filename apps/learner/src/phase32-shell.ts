@@ -20,6 +20,10 @@ import {
   createPhase32ExerciseEngine,
   type Phase32ExerciseInput,
   type Phase32ExerciseOutput,
+  createPhase51BossChallengeInstance,
+  runPhase51BossChallenge,
+  PHASE51_BOSS_FORM_TYPE,
+  type Phase51BossChallengeInstance,
 } from "../../../packages/exercise-engine/src";
 import {
   AgentRuntime,
@@ -50,7 +54,6 @@ import {
   runProjectDraft,
   runSkillPlayground,
   sha256Json,
-  validateBossChallenge,
   validateSkill,
   type ProjectDraft,
   type ProjectExportBundle,
@@ -159,7 +162,8 @@ class Phase32Shell {
   private onboarding: Phase5OnboardingState = createPhase5Onboarding();
   private completedBosses: Record<string, boolean> = {};
   private activeBossWorldId?: Phase5BossWorldId;
-  private bossJson = "";
+  private bossInstance?: Phase51BossChallengeInstance;
+  private bossFormInput: Phase32ExerciseInput = {};
   private bossMessage = "";
   private profileDisplayName = "新手学习者";
   private learningRecordCounts = { attempts: 0, evidence: 0, artifacts: 0 };
@@ -327,7 +331,7 @@ class Phase32Shell {
     const errorTeaching = phase5ErrorTeaching(this.selectedUnitId);
     const title = failed ? "先修复，再前进" : completed ? (unitState === "MASTERED" ? "独立迁移已验证" : "这一关完成了") : "把证据带进下一步";
     const body = failed ? `小黑：${errorTeaching.observation} 修复后必须再次验证。` : completed ? "完成状态来自 Unit validator 和本地学习状态，不是点击动画。" : "每一次输入都会留下可观察的运行结果，必要时可以回到地图。";
-    return `<section class="learning-feedback learning-feedback--${state.toLowerCase()}" data-testid="learning-feedback" data-feedback-state="${state}"><div class="learning-feedback__copy"><span class="eyebrow">${failed ? "REPAIR LOOP" : completed ? "VISUAL STATE" : "EVIDENCE FIRST"}</span><h3>${title}</h3><p>${body}</p><small>${esc(world?.title ?? "当前路线")} · ${esc(this.selectedUnitId)} · ${failed ? `现象：${errorTeaching.symptom} · 诊断：${errorTeaching.debugging}` : completed ? "实际完成状态" : "等待运行"}</small></div><div class="learning-feedback__characters"><img src="${phase4CharacterActionPath(characterId, actionId)}" alt="${characterId === "peipei" ? "培培" : "小黑"}" loading="eager" decoding="async" /><span class="learning-feedback__spark" aria-hidden="true">${failed ? "!" : completed ? "✦" : "→"}</span></div>${art ? `<div class="learning-feedback__boss"><img src="${phase4BossPath(art)}" alt="${esc(art.bossName)}" loading="lazy" decoding="async" /><span>${completed ? "BOSS DEFEATED" : "终点守卫"}</span></div>` : ""}</section>`;
+    return `<section class="learning-feedback learning-feedback--${state.toLowerCase()}" data-testid="learning-feedback" data-feedback-state="${state}"><div class="learning-feedback__copy"><span class="eyebrow">${failed ? "先修复" : completed ? "成长反馈" : "证据优先"}</span><h3>${title}</h3><p>${body}</p><small>${esc(world?.title ?? "当前路线")} · ${failed ? `现象：${errorTeaching.symptom} · 诊断：${errorTeaching.debugging}` : completed ? "实际完成状态" : "等待运行"}</small></div><div class="learning-feedback__characters"><img src="${phase4CharacterActionPath(characterId, actionId)}" alt="${characterId === "peipei" ? "培培" : "小黑"}" loading="eager" decoding="async" /><span class="learning-feedback__spark" aria-hidden="true">${failed ? "!" : completed ? "✦" : "→"}</span></div>${art ? `<div class="learning-feedback__boss"><img src="${phase4BossPath(art)}" alt="${esc(art.bossName)}" loading="lazy" decoding="async" /><span>${completed ? "BOSS DEFEATED" : "终点守卫"}</span></div>` : ""}</section>`;
   }
 
   private renderCharacterActionShowcase(): string {
@@ -338,15 +342,15 @@ class Phase32Shell {
     const lesson = this.lesson;
     const status = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
     this.root.innerHTML = `<style>${styles()}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}</style><main class="app-shell" data-app="agent-village-phase32" data-testid="primary-view">
-      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 2.0 · Phase 5.0</div><h1>在游戏世界里构建真实 AI 应用</h1><p>一条有地图、有伙伴、有证据的 AI 冒险路线。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="course-hash">CONTENT ${this.loader.contentHash}</span></div></header>
+      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 2.0 · 游戏化学习路线</div><h1>在游戏世界里构建真实 AI 应用</h1><p>一条有地图、有伙伴、有证据的 AI 冒险路线。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="course-hash">CONTENT ${this.loader.contentHash}</span></div></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "当前任务"], ["dictionary", "词典/知识库"], ["labs", "实验室"], ["projects", "作品"], ["achievements", "成就"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
       ${renderPhase5Onboarding(this.onboarding)}
       <section class="guide-row" data-testid="guide-panel"></section>
       <section class="map-section primary-view" data-view="map">${this.renderHomeDashboard()}<div class="section-heading world-map-heading"><div><span class="eyebrow">八个学习区域 · 39 个 Unit · 36 主线 + 3 选修</span><h2>世界地图</h2></div><span class="small">沿着主线路径探索；选修节点独立记录，不会阻塞主线通关。</span></div><div class="world-map" data-testid="world-map"></div></section>
-      <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务 · ${esc(this.selectedUnitId)}</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div>${this.activeBossWorldId ? this.renderBossChallenge() : `${this.renderFeedbackScene()}<div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div>`}</section>
+      <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div>${this.activeBossWorldId ? this.renderBossChallenge() : `${this.renderFeedbackScene()}<div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div>`}</section>
       <section class="workbench-section primary-view" data-view="task"><div data-testid="exercise-workbench"></div></section>
       <section class="lab-section primary-view" data-view="labs"><div class="section-heading"><div><span class="eyebrow">统一实验室</span><h2>把课程连接到运行时</h2></div><span class="small">Agent、Workflow、Skill、MCP、Memory、Harness、Evals 均为本地实验。</span></div><nav class="lab-nav" data-testid="lab-nav">${(["course", "python", "agent", "workflow", "skill", "mcp", "context", "memory", "harness", "evals"] as LabId[]).map(id => `<button type="button" class="${id === this.lab ? "active" : "ghost"}" data-lab="${id}">${id.toUpperCase()}</button>`).join("")}</nav><div data-testid="lab-panel"></div></section>
-      <section class="projects-section primary-view" data-view="projects"><div class="section-heading"><div><span class="eyebrow">Guided Project Workspace</span><h2>三个可以从 DRAFT 开始的作品</h2></div><span class="small">编辑 → 失败 → 修复 → 验证 → 导出 → 重新导入</span></div><div class="project-grid" data-testid="project-list">${this.projects()}</div><pre data-testid="project-output">${esc(this.projectOutput || "选择一个作品开始编辑")}</pre></section>
+      <section class="projects-section primary-view" data-view="projects"><div class="section-heading"><div><span class="eyebrow">作品工作台</span><h2>三个可以从草稿开始的作品</h2></div><span class="small">编辑 → 失败 → 修复 → 验证 → 导出 → 重新导入</span></div><div class="project-grid" data-testid="project-list">${this.projects()}</div><pre data-testid="project-output">${esc(this.projectOutput || "选择一个作品开始编辑")}</pre></section>
       <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握提示契约、状态、证据、权限和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><p class="content-version" data-testid="content-version">CURRICULUM_VERSION=${PHASE5_CONTENT_METADATA.CURRICULUM_VERSION} · CONTENT_VERSION=${PHASE5_CONTENT_METADATA.CONTENT_VERSION} · LAST_REVIEWED_AT=${PHASE5_CONTENT_METADATA.LAST_REVIEWED_AT} · COMPATIBILITY_STATUS=${PHASE5_CONTENT_METADATA.COMPATIBILITY_STATUS}</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div><details><summary>Phase 3.3 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
       <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录 · ${esc(this.profileDisplayName)}</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.learningRecordCounts.evidence ? "SAVED · 运行证据已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${this.completedUnitCount()}/36 主线 Unit 已完成或掌握 · 选修 ${this.completedOptionalUnitCount()}/3 · Boss ${Object.values(this.completedBosses).filter(Boolean).length}/8</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="learning-record-counts">学习记录：${this.learningRecordCounts.attempts} 次尝试 · ${this.learningRecordCounts.evidence} 条证据 · ${this.learningRecordCounts.artifacts} 个产物</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要 36 个主线 Unit 和完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p>${this.renderCharacterActionShowcase()}</section>
       <section class="settings-section primary-view" data-view="settings"><h2>设置</h2><p>本原型只使用本地 IndexedDB，不发送真实用户数据，不连接真实 Provider。</p>${this.settings()}</section>
@@ -360,13 +364,18 @@ class Phase32Shell {
       backToUnit.textContent = "返回当前 Unit";
       labHeading.append(backToUnit);
     }
-    renderPhase32WorldMap(this.root.querySelector<HTMLElement>('[data-testid="world-map"]')!, this.lessons, { ...this.progressSnapshot, bosses: this.completedBosses }, this.selectedLessonId, id => this.selectLesson(id), id => this.openBossChallenge(id));
+    renderPhase32WorldMap(this.root.querySelector<HTMLElement>('[data-testid="world-map"]')!, this.lessons, { ...this.progressSnapshot, bosses: this.completedBosses }, this.selectedLessonId, id => this.selectLesson(id), id => { void this.openBossChallenge(id); });
     const guidePhase = this.exercise?.state.status === "FAILED" ? "ERROR" : this.exercise?.state.status === "COMPLETED" ? "SUCCESS" : this.phase === "ERROR" ? "ERROR" : this.phase === "RUNNING" ? "LOADING" : "READY";
     renderCharacterGuide(this.root.querySelector<HTMLElement>('[data-testid="guide-panel"]')!, { phase: guidePhase, message: this.exercise?.state.status === "FAILED" ? "失败证据已经留下，先定位原因再修复。" : "培培负责目标，小黑负责证据；每次成长都来自一次可观察验证。" });
     const lessonContainer = this.root.querySelector<HTMLElement>('[data-testid="lesson-renderer-container"]');
     if (lessonContainer && !this.activeBossWorldId) renderLesson(lessonContainer, lesson, { failureCount: this.exercise?.evidence.filter(item => !item.valid).length ?? 0, showTechnicalDetails: this.showTechnicalDetails, showAha: this.exercise?.state.status === "COMPLETED" });
     const exerciseContainer = this.root.querySelector<HTMLElement>('[data-testid="exercise-workbench"]');
     if (exerciseContainer && !this.activeBossWorldId) this.renderExercise(exerciseContainer);
+    const bossRenderer = this.root.querySelector<HTMLElement>('[data-testid="boss-exercise-renderer"]');
+    if (bossRenderer && this.activeBossWorldId && this.bossInstance) {
+      const definition = PHASE32_EXERCISE_REGISTRY[this.bossInstance.exerciseUnitId];
+      renderExerciseRenderer(bossRenderer, definition, this.bossFormInput, PHASE51_BOSS_FORM_TYPE[this.activeBossWorldId]);
+    }
     this.renderLab(this.root.querySelector<HTMLElement>('[data-testid="lab-panel"]')!);
     this.bindEvents();
     this.applyNavigation();
@@ -379,7 +388,7 @@ class Phase32Shell {
     this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-open-task"]')?.addEventListener("click", () => void this.openOnboardingTask());
     this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-open-exercise"]')?.addEventListener("click", () => void this.advanceOnboarding("EXERCISE_OPENED"));
     this.root.querySelector<HTMLButtonElement>('[data-action="submit-boss"]')?.addEventListener("click", () => void this.submitBossChallenge());
-    this.root.querySelector<HTMLButtonElement>('[data-action="close-boss"]')?.addEventListener("click", () => { this.activeBossWorldId = undefined; this.bossMessage = ""; this.bossJson = ""; this.render(); });
+    this.root.querySelector<HTMLButtonElement>('[data-action="close-boss"]')?.addEventListener("click", () => { this.activeBossWorldId = undefined; this.bossInstance = undefined; this.bossFormInput = {}; this.bossMessage = ""; this.render(); });
     this.root.querySelectorAll<HTMLButtonElement>("[data-lab]").forEach(button => button.addEventListener("click", () => { this.lab = (button.dataset.lab ?? "course") as LabId; this.navigate("labs"); this.renderLab(this.root.querySelector<HTMLElement>('[data-testid="lab-panel"]')!); this.applyLabNavigation(); }));
     this.root.querySelector<HTMLButtonElement>('[data-action="continue-learning"]')?.addEventListener("click", () => this.navigate("task"));
     this.root.querySelector<HTMLButtonElement>('[data-action="open-route"]')?.addEventListener("click", () => {
@@ -440,13 +449,21 @@ class Phase32Shell {
     this.render();
   }
 
-  private openBossChallenge(worldId: string): void {
+  private async openBossChallenge(worldId: string): Promise<void> {
     const spec = phase5BossChallenge(worldId);
     if (!spec) return;
     this.activeBossWorldId = spec.worldId;
+    this.bossInstance = undefined;
+    this.bossFormInput = spec.worldId === "workflow-factory" ? { workflowPath: "branch" } : {};
     this.bossMessage = "";
-    this.bossJson = "";
     this.navigate("task");
+    this.render();
+    try {
+      this.bossInstance = await createPhase51BossChallengeInstance(spec.worldId);
+      this.bossMessage = "挑战资料已发布：请在操作区完成任务。运行结果由本地 Runtime 生成。";
+    } catch (error) {
+      this.bossMessage = `BOSS_INSTANCE_ERROR · ${error instanceof Error ? error.message : String(error)}`;
+    }
     this.render();
   }
 
@@ -455,45 +472,68 @@ class Phase32Shell {
     if (!worldId) return "";
     const spec = phase5BossChallenge(worldId);
     if (!spec) return "";
-    const ready = spec.prerequisiteUnitIds.every(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"));
+    const instance = this.bossInstance;
+    const ready = (instance?.requiredUnitIds ?? spec.prerequisiteUnitIds).every(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"));
     const defeated = this.completedBosses[worldId] === true;
-    return `<section class="boss-challenge" data-testid="boss-challenge" data-boss-world="${esc(worldId)}"><div class="section-heading"><div><span class="eyebrow">INDEPENDENT BOSS VALIDATION · ${esc(worldId)}</span><h2>${esc(spec.title)}</h2><p>${esc(spec.objective)}</p></div><button type="button" class="ghost" data-action="close-boss">返回学习任务</button></div><div class="boss-challenge__status"><span class="status-pill">${defeated ? "DEFEATED" : ready ? "READY" : "LOCKED"}</span><span>${ready ? "前置 Unit 已完成，可以提交独立输入。" : `还需完成 ${spec.prerequisiteUnitIds.filter(unitId => !["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED")).length} 个前置 Unit。`}</span></div><p class="boss-challenge__ability">能力边界：${esc(spec.ability)}</p><p class="small">输入必须是不同于训练例题的新场景，并包含：${esc(spec.inputFields.join("、"))}</p><p class="small">验收标准：${esc(spec.acceptanceCriteria.join("；"))}</p><textarea data-field="boss-json" placeholder='请输入独立挑战 JSON，例如 {"challengeId":"phase5-boss-...","scenario":"一份新的业务资料","independentInput":true}'>${esc(this.bossJson)}</textarea><div class="actions"><button type="button" data-action="submit-boss" ${ready && !defeated ? "" : "disabled"}>运行 Boss 验证</button></div><p data-testid="boss-status" class="status-line">${esc(this.bossMessage || (defeated ? "BOSS_DEFEATED · 独立证据和 Artifact 已保存" : "等待独立挑战输入"))}</p></section>`;
+    const missing = (instance?.requiredUnitIds ?? spec.prerequisiteUnitIds).filter(unitId => !["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"));
+    const fixture = instance?.fixture;
+    return `<section class="boss-challenge" data-testid="boss-challenge" data-boss-world="${esc(worldId)}"><div class="section-heading"><div><span class="eyebrow">终点挑战 · 独立能力验证</span><h2>${esc(spec.title)}</h2><p>${esc(spec.objective)}</p></div><button type="button" class="ghost" data-action="close-boss">返回学习任务</button></div><div class="boss-challenge__status"><span class="status-pill">${defeated ? "已通关" : ready ? "可挑战" : "未解锁"}</span><span>${ready ? "前置学习已满足；提交的是操作，系统会生成独立证据。" : `还需完成 ${missing.length} 个前置单元。`}</span></div><p class="boss-challenge__ability">能力边界：${esc(spec.ability)}</p>${fixture ? `<section class="boss-fixture" data-testid="boss-fixture"><h3>系统发布的挑战资料</h3><strong>${esc(fixture.title)}</strong><p>${esc(fixture.scenario)}</p><ul>${fixture.materials.map(item => `<li>${esc(item)}</li>`).join("")}</ul><small>资料由系统锁定；不能通过修改挑战 ID、输出或 Trace 来证明完成。</small></section>` : `<p class="status-line">正在发布挑战资料…</p>`}<section class="boss-task-contract"><h3>本关要完成</h3><ul>${(instance?.taskRequirements ?? spec.acceptanceCriteria).map(item => `<li>${esc(item)}</li>`).join("")}</ul></section>${instance ? `<div data-testid="boss-exercise-renderer"></div><details class="advanced-input"><summary>高级结构化输入（可选）</summary><p class="small">高级输入仍不能声明 runId、状态、输出、Trace、Hash 或成功布尔值；系统会拒绝这些证明字段。</p></details>` : ""}<div class="actions"><button type="button" data-action="submit-boss" ${ready && !defeated && instance ? "" : "disabled"}>运行并验证挑战</button></div><p data-testid="boss-status" class="status-line">${esc(this.bossMessage || (defeated ? "已通关 · 独立运行证据和作品已保存" : instance ? "等待你的实际操作" : "等待系统发布挑战资料"))}</p></section>`;
   }
 
   private async submitBossChallenge(): Promise<void> {
     const worldId = this.activeBossWorldId;
-    if (!worldId) return;
-    const raw = this.root.querySelector<HTMLTextAreaElement>('[data-field="boss-json"]')?.value.trim() ?? this.bossJson.trim();
-    this.bossJson = raw;
-    let input: Record<string, unknown> = {};
-    try {
-      const parsed = JSON.parse(raw) as unknown;
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) input = parsed as Record<string, unknown>;
-    } catch {
-      this.bossMessage = "BOSS_INPUT_INVALID · 请输入合法 JSON，再运行验证";
+    const instance = this.bossInstance;
+    if (!worldId || !instance) return;
+    // This is a service-side gate, independent of the button's disabled state.
+    this.progressSnapshot = await this.progress.snapshot();
+    if (!instance.requiredUnitIds.every(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"))) {
+      this.bossMessage = "BOSS_LOCKED · 前置学习状态已变化，请先完成前置任务";
       this.render();
       return;
     }
-    const result = await validateBossChallenge(worldId, input, { runId: `phase5-boss:${worldId}:${Date.now()}` });
+    const renderer = this.root.querySelector<HTMLElement>('[data-testid="boss-exercise-renderer"]');
+    const type = PHASE51_BOSS_FORM_TYPE[worldId];
+    const input = renderer ? collectExerciseInput(renderer, type) : {};
+    this.bossFormInput = structuredClone(input);
+    this.phase = "RUNNING";
+    this.bossMessage = "运行中 · 正在生成执行状态、Trace 和 Receipt…";
+    this.render();
+    if (type === "PYTHON_EXECUTION") {
+      this.pythonRuntime ??= new PythonRuntime({ mode: "PYODIDE", workerFactory: createBrowserPyodideWorker, defaultTimeoutMs: 10_000 });
+    }
+    const result = await runPhase51BossChallenge(instance, input, { attemptId: `phase51-boss:${worldId}:${Date.now()}`, ...(this.pythonRuntime ? { pythonRuntime: this.pythonRuntime } : {}) });
+    const primaryRunId = result.runId;
     if (!result.valid || !result.artifact || !result.artifactHash) {
-      this.bossMessage = `BOSS_FAILED · ${result.errorCode ?? "BOSS_VALIDATION_FAILED"} · 请按失败检查逐项修复`;
+      const failedChecks = result.checks.filter(check => !check.passed).map(check => `${check.id}:${check.detail}`).slice(0, 3).join(" · ");
+      this.bossMessage = `BOSS_FAILED · ${result.errorCode ?? "BOSS_VALIDATION_FAILED"} · ${failedChecks || "请按失败检查逐项修复"}`;
       const save = await this.save.get();
-      save.attempts.push({ attemptId: result.runId, unitId: `boss:${worldId}`, runId: result.runId, kind: "boss-failure", state: result.errorCode ?? "FAILED" });
-      save.evidence.push({ unitId: `boss:${worldId}`, runId: result.runId, kind: "boss", valid: false, independent: true, challengeId: `phase5-boss-${worldId}` });
+      save.attempts.push({ attemptId: primaryRunId, unitId: `boss:${worldId}`, runId: primaryRunId, kind: "boss-failure", state: result.errorCode ?? "FAILED", receiptIds: result.receipts.map(receipt => receipt.receiptId) });
+      save.evidence.push({ unitId: `boss:${worldId}`, runId: primaryRunId, kind: "boss", valid: false, independent: true, challengeId: instance.challengeId, fixtureId: instance.fixtureId, fixtureHash: instance.fixtureHash, runtimeStatus: result.runtimeStatus, checks: result.checks.map(check => ({ id: check.id, passed: check.passed, detail: check.detail })) });
       await this.save.put(save);
       this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
+      this.phase = "READY";
       this.render();
       return;
     }
-    await this.artifacts.collect(result.runId, { name: result.artifact.type, value: result.artifact.content });
+    // Re-check immediately before the completion write as well. A Boss cannot
+    // be cleared because the UI used to be enabled earlier in the session.
+    this.progressSnapshot = await this.progress.snapshot();
+    if (!instance.requiredUnitIds.every(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"))) {
+      this.bossMessage = "BOSS_LOCKED · 运行完成但前置状态已变化，未写入通关奖励";
+      this.phase = "READY";
+      this.render();
+      return;
+    }
+    await this.artifacts.collect(primaryRunId, { name: result.artifact.type, value: result.artifact.content });
     const save = await this.save.get();
-    save.attempts.push({ attemptId: result.runId, unitId: `boss:${worldId}`, runId: result.runId, kind: "boss-completion", state: "COMPLETED" });
-    save.evidence.push({ unitId: `boss:${worldId}`, runId: result.runId, kind: "boss", valid: true, independent: true, challengeId: `phase5-boss-${worldId}`, candidateHash: result.semanticOutputHash, artifactRunId: result.runId });
+    save.attempts.push({ attemptId: primaryRunId, unitId: `boss:${worldId}`, runId: primaryRunId, kind: "boss-completion", state: "COMPLETED", receiptIds: result.receipts.map(receipt => receipt.receiptId) });
+    save.evidence.push({ unitId: `boss:${worldId}`, runId: primaryRunId, kind: "boss", valid: true, independent: true, challengeId: instance.challengeId, fixtureId: instance.fixtureId, fixtureHash: instance.fixtureHash, candidateHash: result.semanticOutputHash, artifactRunId: primaryRunId, runtimeStatus: result.runtimeStatus, checks: result.checks.map(check => ({ id: check.id, passed: check.passed, detail: check.detail })) });
     save.achievements = [...new Set([...save.achievements, `boss:defeated:${worldId}`])];
     await this.save.put(save);
     this.completedBosses[worldId] = true;
     this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
-    this.bossMessage = `BOSS_DEFEATED · ${result.artifactHash} · 证据已写入本地存档`;
+    this.bossMessage = `BOSS_DEFEATED · ${result.artifactHash} · 运行证据已写入本地存档`;
+    this.phase = "READY";
     this.render();
   }
 
@@ -536,7 +576,7 @@ class Phase32Shell {
     const masteryPanel = status === "COMPLETED" || unitState === "MASTERED"
       ? `<section class="mastery-panel" data-testid="mastery-panel"><h3>独立迁移挑战 · 完成 ≠ 掌握</h3><p class="small">系统发布：${esc(masterySpec?.fixtureId ?? "unknown")} · ${esc(masteryChallenge?.contextPrompt ?? "")}</p><p class="mastery-brief"><strong>${esc(masterySpec?.fixture.title ?? "新的业务资料")}</strong><br>${esc(masterySpec?.fixture.scenario ?? "请用新的实际输入完成任务。")}<br><span class="small">可观察材料：${esc(masterySpec?.fixture.materials.join("、") ?? "系统 Fixture")}</span></p><p class="small">这里是空白挑战表单。正确答案不会下发到页面；输出、Trace、Artifact 和 Receipt 均由运行时创建。</p><div data-testid="mastery-renderer-container"></div><label>挑战上下文<input data-field="mastery-context" value="${esc("把这套方法迁移到一份新的业务资料")}"></label><details class="advanced-input" open><summary>高级 JSON（可选，兼容旧存档/调试）</summary><textarea data-field="mastery-json" placeholder='可选：{"challengeId":"系统发布的 ID","context":"你选择的新业务场景","input":{...}}'>${esc(this.masteryJson)}</textarea></details><button type="button" data-action="submit-mastery" ${unitState === "MASTERED" ? "disabled" : ""}>验证独立掌握</button><p data-testid="mastery-status" class="status-line">${esc(this.masteryMessage || (unitState === "MASTERED" ? "MASTERED · 已通过独立证据" : "等待独立迁移输入"))}</p></section>`
       : "";
-    container.innerHTML = `<div class="workbench-layout"><div class="workbench-main"><div class="workbench-heading"><div><span class="eyebrow">${esc(definition.exerciseType)} · ${esc(this.selectedUnitId)}</span><h2>失败 → 证据 → 修复 → 重试</h2></div><span class="status-pill" data-testid="exercise-status">${status}</span></div><p>先用表单完成基础练习；提交错误后会留下具体证据、诊断和修复提示。</p><p class="small" data-testid="exercise-schema">输入契约：${esc(schemaHint)}</p><div data-testid="exercise-renderer-container"></div><details class="advanced-input"><summary>高级 JSON（兼容旧存档和调试）</summary><textarea data-field="exercise-json" placeholder="可选：直接输入结构化操作 JSON">${esc(this.exerciseJson)}</textarea></details><div class="actions"><button type="button" data-action="run-phase32-exercise" ${status === "READY" ? "" : "disabled"}>运行并验证</button><button type="button" class="secondary" data-action="retry-phase32-exercise" ${status === "FAILED" ? "" : "disabled"}>修复后重试</button><button type="button" class="ghost" data-action="phase32-hint">显示渐进提示</button>${status === "COMPLETED" ? `<button type="button" class="secondary" data-action="next-unit">继续下一关</button>` : ""}</div><p class="status-line">${status === "COMPLETED" ? "COMPLETED · Unit artifact 已保存" : status === "FAILED" ? "FAILED · 查看失败证据和诊断" : "READY · 等待真实输入"}</p><p data-testid="exercise-hint" class="hint-box"></p>${masteryPanel}</div><aside class="workbench-side"><section class="panel" data-testid="trace-panel"><h3>Trace / Evidence</h3><pre>${json(snapshot.evidence)}</pre></section><section class="panel"><h3>Artifact</h3><pre data-testid="artifact-preview">${status === "COMPLETED" ? json(snapshot.evidence.at(-1)?.output) : "通过 Unit validator 后生成。"}</pre></section></aside></div>`;
+    container.innerHTML = `<div class="workbench-layout"><div class="workbench-main"><div class="workbench-heading"><div><span class="eyebrow">学习练习</span><h2>${esc(this.lesson?.title ?? "当前练习")} · 失败 → 证据 → 修复 → 重试</h2></div><span class="status-pill" data-testid="exercise-status">${status}</span></div><p>先用表单完成基础练习；提交错误后会留下具体证据、诊断和修复提示。</p><p class="small" data-testid="exercise-schema">本关提示：${esc(schemaHint)}</p><div data-testid="exercise-renderer-container"></div><details class="advanced-input"><summary>高级 JSON（兼容旧存档和调试）</summary><textarea data-field="exercise-json" placeholder="可选：直接输入结构化操作 JSON">${esc(this.exerciseJson)}</textarea></details><div class="actions"><button type="button" data-action="run-phase32-exercise" ${status === "READY" ? "" : "disabled"}>运行并验证</button><button type="button" class="secondary" data-action="retry-phase32-exercise" ${status === "FAILED" ? "" : "disabled"}>修复后重试</button><button type="button" class="ghost" data-action="phase32-hint">显示渐进提示</button>${status === "COMPLETED" ? `<button type="button" class="secondary" data-action="next-unit">继续下一关</button>` : ""}</div><p class="status-line">${status === "COMPLETED" ? "COMPLETED · Unit artifact 已保存" : status === "FAILED" ? "FAILED · 查看失败证据和诊断" : "READY · 等待真实输入"}</p><p data-testid="exercise-hint" class="hint-box"></p>${masteryPanel}</div><aside class="workbench-side"><section class="panel" data-testid="trace-panel"><h3>运行记录</h3><pre>${json(snapshot.evidence)}</pre></section><section class="panel"><h3>作品预览</h3><pre data-testid="artifact-preview">${status === "COMPLETED" ? json(snapshot.evidence.at(-1)?.output) : "通过验证后生成。"}</pre></section></aside></div>`;
     renderExerciseRenderer(container.querySelector<HTMLElement>('[data-testid="exercise-renderer-container"]')!, definition, this.exerciseFormInput);
     const masteryRenderer = container.querySelector<HTMLElement>('[data-testid="mastery-renderer-container"]');
     // Never pass the system-issued expected answer to the renderer. The

@@ -30,10 +30,12 @@ async function choosePort() {
     if (!(await portIsFree(requested, host))) throw new Error(`PORT_IN_USE:${requested}; choose another LEARNER_PORT`);
     return requested;
   }
-  const start = Number(process.env.LEARNER_PORT_START || 4173);
-  const end = Number(process.env.LEARNER_PORT_END || start + 26);
-  for (let port = start; port <= end; port += 1) if (await portIsFree(port, host)) return port;
-  throw new Error(`NO_FREE_PORT:${start}-${end}`);
+  // The default origin is part of the local profile boundary. Silently
+  // moving to another port creates a new IndexedDB origin and looks like a
+  // blank product, so require an explicit LEARNER_PORT when 4173 is occupied.
+  const stablePort = Number(process.env.LEARNER_PORT_DEFAULT || 4173);
+  if (!(await portIsFree(stablePort, host))) throw new Error(`PORT_IN_USE:${stablePort}; stable save origin is occupied; stop the existing owner or set LEARNER_PORT explicitly`);
+  return stablePort;
 }
 
 function checkEnvironment(mode) {

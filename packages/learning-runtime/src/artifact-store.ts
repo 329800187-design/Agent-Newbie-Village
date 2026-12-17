@@ -19,9 +19,14 @@ export interface ArtifactFileManifest {
 export class ArtifactStore {
   constructor(private readonly repository: PrototypeRepository) {}
   collect(runId: string, artifact: LabArtifact) {
+    // Runtime results may contain optional diagnostic properties whose value
+    // is `undefined`. The repository is intentionally JSON-only, so normalize
+    // at this single persistence boundary instead of making every runtime
+    // caller hand-strip diagnostics.
+    const safeArtifact = JSON.parse(JSON.stringify(artifact)) as LabArtifact;
     return this.repository.transaction(tx => {
-      const key = "artifact/" + JSON.stringify([runId, artifact.name]);
-      const record = { ...artifact, runId };
+      const key = "artifact/" + JSON.stringify([runId, safeArtifact.name]);
+      const record = { ...safeArtifact, runId };
       const existing = tx.get(key);
       if (existing === undefined) tx.put(key, record);
       else if (canonicalJson(existing) !== canonicalJson(record)) throw Error("ARTIFACT_CONFLICT");

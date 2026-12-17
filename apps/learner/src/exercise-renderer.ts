@@ -19,7 +19,7 @@ const checkbox = (name: string, field: string, current: Phase32ExerciseInput, fa
 
 function workflowFixture(current: Phase32ExerciseInput): string {
   const order = Array.isArray(current.logicOrder) ? current.logicOrder.map(String).join(",") : "start,input,validate,out";
-  return `<div class="logic-blocks" data-testid="logic-blocks"><p class="small">用逗号调整积木顺序：start → input → validate → out</p><input data-exercise-field="logicOrder" value="${esc(order)}" placeholder="start,input,validate,out"><div class="logic-preview">${order.split(",").map((item, index) => `<button type="button" class="logic-block" data-logic-value="${esc(item.trim())}" data-logic-index="${index}">${esc(item.trim() || "空积木")}</button>`).join(" → ")}</div></div>`;
+  return `<div class="logic-blocks" data-testid="logic-blocks"><p class="small">用逗号调整积木顺序；Boss 场景可选择分支恢复路径。</p><label class="exercise-field"><span>执行路径</span><select data-exercise-field="workflowPath"><option value="linear" ${value(current, "workflowPath") !== "branch" ? "selected" : ""}>线性校验</option><option value="branch" ${value(current, "workflowPath") === "branch" ? "selected" : ""}>条件分支 + 恢复</option></select></label><input data-exercise-field="logicOrder" value="${esc(order)}" placeholder="start,input,validate,out"><div class="logic-preview">${order.split(",").map((item, index) => `<button type="button" class="logic-block" data-logic-value="${esc(item.trim())}" data-logic-index="${index}">${esc(item.trim() || "空积木")}</button>`).join(" → ")}</div></div>`;
 }
 
 function controls(type: Phase32ExerciseType, current: Phase32ExerciseInput): string {
@@ -76,8 +76,10 @@ export function renderExerciseRenderer(
   container: HTMLElement,
   definition: Phase32ExerciseDefinition,
   current: Phase32ExerciseInput = {},
+  exerciseTypeOverride?: Phase32ExerciseType,
 ): void {
-  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer" data-exercise-type="${esc(definition.exerciseType)}"><div class="exercise-renderer__header"><strong>${esc(definition.exerciseType)}</strong><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div>${controls(definition.exerciseType, current)}<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details><p class="small">基础表单只提交学习者输入；执行状态、stdout、Trace、Artifact 和 Receipt 均由运行时产生。</p></section>`;
+  const exerciseType = exerciseTypeOverride ?? definition.exerciseType;
+  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer" data-exercise-type="${esc(exerciseType)}"><div class="exercise-renderer__header"><strong>${esc(exerciseType)}</strong><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div>${controls(exerciseType, current)}<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details><p class="small">基础表单只提交学习者输入；执行状态、stdout、Trace、Artifact 和 Receipt 均由运行时产生。</p></section>`;
   container.querySelectorAll<HTMLButtonElement>("[data-logic-value]").forEach(button => button.addEventListener("click", () => {
     const input = container.querySelector<HTMLInputElement>('[data-exercise-field="logicOrder"]');
     if (!input) return;
@@ -107,7 +109,11 @@ export function collectExerciseInput(container: HTMLElement, type: Phase32Exerci
     case "DATA_CLASSIFIER": return { classifications: { fact: get("classFact"), inference: get("classInference"), unknown: get("classUnknown") }, sources: { fact: get("sourceFact") }, decision: get("decision") };
     case "PRIVACY_CLASSIFIER": return { decisions: { name: get("privacyName"), email: get("privacyEmail"), id_number: get("privacyId") }, redactions: { email: get("redactionEmail") } };
     case "PROMPT_BUILDER": return { goal: get("goal"), sources: lines(get("sourceLines")).map(line => { const separator = line.indexOf("::"); return { path: separator < 0 ? line : line.slice(0, separator), content: separator < 0 ? "" : line.slice(separator + 2) }; }), outputSchema: csv("outputFields"), constraints: csv("constraintFields"), format: get("format") };
-    case "LOGIC_BLOCKS": case "WORKFLOW_EDITOR": return { graph: graphFromOrder(get("logicOrder")), trace: get("logicOrder").split(",").map(item => item.trim()).filter(Boolean) };
+    case "LOGIC_BLOCKS": case "WORKFLOW_EDITOR": {
+      const workflowPath = get("workflowPath");
+      const graph = graphFromOrder(get("logicOrder"), workflowPath === "branch");
+      return { graph, trace: graphTrace(graph) };
+    }
     case "TERMINAL_SIMULATOR": return { commands: lines(get("commandsText")) };
     case "VIRTUAL_FILE_SYSTEM": return { files: { "/workspace/draft.md": get("draftFile"), "/workspace/out.md": get("outFile") }, operations: [isChecked("opMkdir") ? "mkdir" : "", isChecked("opWrite") ? "writeFile" : "", isChecked("opRead") ? "readFile" : "", isChecked("opList") ? "listDir" : ""].filter(Boolean) };
     case "GIT_DIFF_LAB": return { baseline: get("baseline"), current: get("current"), rollbackTarget: get("rollbackTarget") };
@@ -129,10 +135,28 @@ export function collectExerciseInput(container: HTMLElement, type: Phase32Exerci
   }
 }
 
-function graphFromOrder(raw: string): Record<string, unknown> {
+function graphFromOrder(raw: string, branch = false): Record<string, unknown> {
   const order = raw.split(",").map(item => item.trim()).filter(Boolean);
+  if (branch) {
+    return {
+      start: "start",
+      nodes: [
+        { id: "start", type: "start", next: "input" },
+        { id: "input", type: "input", next: "condition" },
+        { id: "condition", type: "condition", equals: "offline-fixture", yes: "validate", no: "recover" },
+        { id: "validate", type: "validator", required: ["value"], next: "out" },
+        { id: "recover", type: "prompt", template: "{{value}}", next: "out" },
+        { id: "out", type: "output" },
+      ],
+    };
+  }
   const nodes = order.map((id, index) => ({ id, type: id === "start" ? "start" : id === "out" ? "output" : id === "validate" ? "validator" : id === "input" ? "input" : "prompt", ...(id === "validate" ? { required: ["value"] } : id === "prompt" ? { template: "{{value}}" } : {}), ...(id === "out" ? {} : { next: order[index + 1] ?? "out" }) }));
   if (!nodes.some(node => node.id === "start")) nodes.unshift({ id: "start", type: "start", next: order[0] ?? "out" });
   if (!nodes.some(node => node.id === "out")) nodes.push({ id: "out", type: "output" });
   return { start: "start", nodes };
+}
+
+function graphTrace(graph: Record<string, unknown>): string[] {
+  const nodes = Array.isArray(graph.nodes) ? graph.nodes : [];
+  return nodes.map(node => node && typeof node === "object" && "id" in node ? String((node as { id: unknown }).id) : "").filter(Boolean);
 }

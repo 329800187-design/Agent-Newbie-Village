@@ -19,21 +19,21 @@ const fixtures: Record<string, Record<string, unknown>> = {
 };
 
 describe("Phase 5 Boss validation", () => {
-  it("accepts only complete independent evidence and produces stable semantic hashes", async () => {
+  it("rejects historical input-only evidence and requires the Phase 5.1 runtime", async () => {
     for (const [worldId, extra] of Object.entries(fixtures)) {
       const first = await validateBossChallenge(worldId, base(worldId, extra), { runId: `fixed-${worldId}`, timestamp: "2026-12-17T00:00:00.000Z" });
       const second = await validateBossChallenge(worldId, base(worldId, extra), { runId: `other-${worldId}`, timestamp: "2027-01-01T00:00:00.000Z" });
-      expect(first.valid).toBe(true);
-      expect(first.artifactHash).toBeTruthy();
+      expect(first.valid).toBe(false);
+      expect(first.errorCode).toBe("RUNTIME_EXECUTION_REQUIRED");
+      expect(first.artifactHash).toBeUndefined();
       expect(first.semanticOutputHash).toBe(second.semanticOutputHash);
-      expect(first.artifactHash).toBe(second.artifactHash);
     }
   });
 
   it("fails closed for training-like or incomplete inputs", async () => {
     const result = await validateBossChallenge("ai-camp", { challengeId: "phase5-boss-ai-camp", scenario: "training-ai-camp", independentInput: false });
     expect(result.valid).toBe(false);
-    expect(result.errorCode).toBe("INDEPENDENT_INPUT");
+    expect(result.errorCode).toBe("RUNTIME_EXECUTION_REQUIRED");
     expect(result.artifactHash).toBeUndefined();
   });
 });

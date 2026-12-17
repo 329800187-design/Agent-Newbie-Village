@@ -168,6 +168,12 @@ export const PYTHON_CLEANING_FIXTURE = [
   "A-003, 5.25",
 ].join("\n") + "\n";
 
+/** Additional system fixtures used by the guided project acceptance run. */
+export const PYTHON_CLEANING_ADDITIONAL_FIXTURES = [
+  "order_id,amount\nB-101, 7.50\nB-102,invalid\nB-101,9.00\nB-103, 2.25\n",
+  "order_id,amount\nC-201, 3.00\nC-202, 4.25\nC-202, 5.00\nC-203,\n",
+] as const;
+
 export interface PythonCleaningExpected {
   cleaned: { order_id: string; amount: number }[];
   summary: { count: number; total: number; warning_count: number };
@@ -237,46 +243,62 @@ function csvFromRows(rows: readonly { order_id: string; amount: number }[]): str
 export interface PythonCleaningProjectOptions {
   source?: string;
   inputCsv?: string;
+  inputCsvs?: readonly string[];
   runId?: string;
 }
 
 export async function runPythonCleaningProject(runtime: PythonRuntime, options: PythonCleaningProjectOptions = {}): Promise<ProjectRun> {
   const source = options.source ?? PYTHON_CLEANING_SOURCE;
   const inputCsv = options.inputCsv ?? PYTHON_CLEANING_FIXTURE;
+  const inputCsvs = options.inputCsvs?.length ? [...options.inputCsvs] : [inputCsv, ...PYTHON_CLEANING_ADDITIONAL_FIXTURES];
   const runId = options.runId ?? "python-cleaning-run-1";
-  const expected = calculatePythonCleaningReference(inputCsv);
-  const inputFixtureHash = await sha256Json({ inputCsv });
+  const inputFixtureHash = await sha256Json({ inputCsvs });
   const projectConfigHash = await sha256Json({ source, inputFixtureHash, projectId: "python-cleaning" });
-  const trace: Record<string, unknown>[] = [{ step: "input_csv", runId, inputFixtureHash, projectConfigHash, rows: inputCsv.trim().split("\n").length - 1 }];
-  const python = await runtime.execute({ code: source, input: { csv: inputCsv }, timeoutMs: 10_000 });
-  trace.push({ step: "python_execute", mode: python.mode, status: python.status, stdout: python.stdout, stderr: python.stderr, workerTrace: python.trace });
-  if (python.status !== "ok") return { ...failureRun("python-cleaning", "PYTHON_EXECUTION_FAILED", python.stderr || "Python 程序执行失败。", trace), python };
-  let parsed: PythonCleaningExpected;
-  try {
-    parsed = JSON.parse(python.stdout.trim()) as PythonCleaningExpected;
-  } catch {
-    return { ...failureRun("python-cleaning", "PYTHON_OUTPUT_INVALID", "程序输出不是可解析的 JSON。", trace), python };
+  const trace: Record<string, unknown>[] = [{ step: "input_csv_set", runId, inputFixtureHash, projectConfigHash, fixtureCount: inputCsvs.length }];
+  const fixtureRuns: Array<{ fixtureIndex: number; inputCsv: string; expected: PythonCleaningExpected; parsed: PythonCleaningExpected; python: PythonExecutionResult; checks: Record<string, boolean> }> = [];
+  for (const [index, fixture] of inputCsvs.entries()) {
+    const expected = calculatePythonCleaningReference(fixture);
+    trace.push({ step: "input_csv", fixtureIndex: index + 1, rows: fixture.trim().split("\n").length - 1 });
+    const python = await runtime.execute({ code: source, input: { csv: fixture }, timeoutMs: 10_000 });
+    trace.push({ step: "python_execute", fixtureIndex: index + 1, mode: python.mode, status: python.status, stdout: python.stdout, stderr: python.stderr, workerTrace: python.trace });
+    if (python.status !== "ok") return { ...failureRun("python-cleaning", "PYTHON_EXECUTION_FAILED", `第 ${index + 1} 份 CSV 执行失败：${python.stderr || "Python 程序执行失败。"}`, trace), python };
+    let parsed: PythonCleaningExpected;
+    try {
+      parsed = JSON.parse(python.stdout.trim()) as PythonCleaningExpected;
+    } catch {
+      return { ...failureRun("python-cleaning", "PYTHON_OUTPUT_INVALID", `第 ${index + 1} 份 CSV 的程序输出不是可解析的 JSON。`, trace), python };
+    }
+    const checks = {
+      cleanedMatchesReference: canonicalJson(parsed.cleaned) === canonicalJson(expected.cleaned),
+      summaryMatchesReference: canonicalJson(parsed.summary) === canonicalJson(expected.summary),
+      warningsMatchReference: canonicalJson(parsed.warnings) === canonicalJson(expected.warnings),
+    };
+    const valid = Object.values(checks).every(Boolean);
+    trace.push({ step: "validate_against_independent_reference", fixtureIndex: index + 1, status: valid ? "ok" : "failed", checks, expected, actual: parsed });
+    fixtureRuns.push({ fixtureIndex: index + 1, inputCsv: fixture, expected, parsed, python, checks });
+    if (!valid) return { ...failureRun("python-cleaning", "PYTHON_REFERENCE_MISMATCH", `第 ${index + 1} 份 CSV 的输出与独立参考计算不一致。`, trace), python, output: parsed };
   }
-  const checks = {
-    cleanedMatchesReference: canonicalJson(parsed.cleaned) === canonicalJson(expected.cleaned),
-    summaryMatchesReference: canonicalJson(parsed.summary) === canonicalJson(expected.summary),
-    warningsMatchReference: canonicalJson(parsed.warnings) === canonicalJson(expected.warnings),
-  };
-  const valid = Object.values(checks).every(Boolean);
-  trace.push({ step: "validate_against_independent_reference", status: valid ? "ok" : "failed", checks, expected, actual: parsed });
-  const evalReport = { projectId: "python-cleaning", inputFixtureHash, checks, score: Object.values(checks).filter(Boolean).length / Object.values(checks).length, independentReference: "calculatePythonCleaningReference" };
-  if (!valid) return { ...failureRun("python-cleaning", "PYTHON_REFERENCE_MISMATCH", "程序输出与独立 CSV 参考计算不一致。", trace), python, output: parsed };
+  const first = fixtureRuns[0];
+  if (!first) return { ...failureRun("python-cleaning", "PYTHON_FIXTURES_MISSING", "至少需要一份 CSV Fixture。", trace) };
+  const checks = fixtureRuns.map(run => run.checks);
+  const evalReport = { projectId: "python-cleaning", inputFixtureHash, fixtureCount: fixtureRuns.length, fixtures: fixtureRuns.map(run => ({ fixtureIndex: run.fixtureIndex, checks: run.checks, stdout: run.python.stdout })), independentReference: "calculatePythonCleaningReference" };
   const files: Record<string, string> = {
     "main.py": source,
-    "input.csv": inputCsv,
-    "cleaned.csv": csvFromRows(parsed.cleaned),
-    "summary.json": JSON.stringify(parsed.summary, null, 2),
+    "input.csv": first.inputCsv,
+    "cleaned.csv": csvFromRows(first.parsed.cleaned),
+    "summary.json": JSON.stringify(first.parsed.summary, null, 2),
+    ...Object.fromEntries(fixtureRuns.flatMap(run => [
+      [`runs/fixture-${run.fixtureIndex}/input.csv`, run.inputCsv],
+      [`runs/fixture-${run.fixtureIndex}/cleaned.csv`, csvFromRows(run.parsed.cleaned)],
+      [`runs/fixture-${run.fixtureIndex}/summary.json`, JSON.stringify(run.parsed.summary, null, 2)],
+      [`runs/fixture-${run.fixtureIndex}/warnings.json`, JSON.stringify(run.parsed.warnings, null, 2)],
+    ])),
     "execution-trace.json": JSON.stringify(trace, null, 2),
     "eval-report.json": JSON.stringify(evalReport, null, 2),
-    "README.md": "# Python 数据处理工具\n\n使用本地 Pyodide 执行 main.py，清理输入 CSV，保留警告并导出统计结果。\n",
+    "README.md": "# Python 数据处理工具\n\n使用本地 Pyodide 执行 main.py，依次清理三份不同 CSV，保留警告并导出统计结果。\n",
   };
   const bundled = await withArtifactManifest("python-cleaning", files);
-  return { projectId: "python-cleaning", status: "COMPLETED", trace, files: bundled.files, output: parsed, python, projectConfigHash, inputFixtureHash, evalRunId: runId + "-eval", artifactHash: bundled.artifactHash };
+  return { projectId: "python-cleaning", status: "COMPLETED", trace, files: bundled.files, output: first.parsed, python: first.python, projectConfigHash, inputFixtureHash, evalRunId: runId + "-eval", artifactHash: bundled.artifactHash };
 }
 
 const LOCAL_AGENT_FIXTURE = { requestId: "REQ-001", topic: "本地资料检索", priority: "normal", desiredOutput: "decision" } satisfies LabValue;

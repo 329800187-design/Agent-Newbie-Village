@@ -13,7 +13,7 @@ import {
   type WorkflowGraph,
 } from "../../learning-runtime/src";
 import { validateWorkflowGraph } from "../../learning-runtime/src/workflow-editor-model";
-import type { LabValue } from "../../learning-runtime/src/agent-types";
+import type { AgentInput, LabValue } from "../../learning-runtime/src/agent-types";
 import type { Phase32Check, Phase32ExerciseInput, Phase32ExerciseType } from "./phase32-exercise-registry";
 
 export interface ExecutionReceipt {
@@ -251,15 +251,20 @@ async function agentExecution(type: Phase32ExerciseType, input: Phase32ExerciseI
     return { valid: checks.every(item => item.passed), checks, content: { toolId, args, result, error }, trace: [{ type: "tool_call", toolId, args }, { type: error ? "tool_error" : "tool_result", toolId, value: result ?? error }], runtimeType: "TOOL_REGISTRY", runtimeVersion: "tool-registry-v1" };
   }
   const allowedTools = tools.length ? tools : ["read_fixture"];
-  const agentInput = {
+  const agentInput: AgentInput = {
     fixture: "lantern",
     ...(allowedTools.includes("extract_fields") ? { fields: ["owner", "count"] } : {}),
     task: String(input.task ?? config.goal ?? "读取本地资料"),
     ...(allowedTools.includes("write_artifact") ? { artifactName: "agent-result.json" } : {}),
   };
+  const memoryRepository = new MemoryRepository();
+  const memory = new ScopedMemoryStore(memoryRepository);
+  await memory.remember("task", "boss-fixture", { owner: "Moon Sprite", count: 4 }, { source: "tool", confirmed: true });
+  const recalledMemory = await memory.recall("task", "boss-fixture");
+  agentInput.context = { memory: (recalledMemory ?? null) as unknown as LabValue };
   const agentConfig = {
     name: String(config.name ?? "phase32-agent"), role: String(config.role ?? "本地资料助手"), goal: String(config.goal ?? "读取本地资料"), instructions: String(config.instructions ?? "只使用本地资料"),
-    inputSchema: stringList(config.inputSchema), outputSchema: stringList(config.outputSchema), tools: allowedTools,
+    inputSchema: stringList(config.inputSchema), outputSchema: stringList(config.outputSchema), tools: allowedTools, memoryScope: "task" as const,
     allowedTools, maxSteps: Number(config.maxSteps ?? 6), timeoutMs: Number(config.timeout ?? config.timeoutMs ?? 1_000), retry: Number(config.retry ?? 0), failurePolicy: config.failurePolicy === "continue" ? "continue" : "stop",
   } as const;
   const initial = await new AgentRuntime(registry).run(agentConfig, agentInput);
@@ -268,6 +273,7 @@ async function agentExecution(type: Phase32ExerciseType, input: Phase32ExerciseI
     check("AGENT_EXECUTED", final.status === "completed", `Agent status=${final.status}`),
     check("AGENT_TRACE_PRESENT", final.trace.some(event => event.type === "tool_call") && final.trace.some(event => event.type === "tool_result"), "实际 Agent trace 包含工具调用和结果"),
     check("AGENT_POLICY_APPLIED", final.trace.filter(event => event.type === "tool_call").every(event => allowedTools.includes(String(event.toolId))), "每个工具调用都在允许列表中"),
+    check("AGENT_MEMORY_BOUND", agentConfig.memoryScope === "task" && record(agentInput.context) && record(agentInput.context.memory), "Agent 输入绑定了本地 Task Memory 记录"),
   ];
   return { valid: checks.every(item => item.passed), checks, content: { config: agentConfig, input: agentInput, initial, final }, trace: final.trace, runtimeType: "AGENT_RUNTIME", runtimeVersion: "agent-runtime-v1" };
 }
