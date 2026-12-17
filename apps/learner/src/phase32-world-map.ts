@@ -13,6 +13,7 @@ import type { UnitProgress } from "../../../packages/learning-runtime/src/progre
 export interface Phase32MapProgress {
   states: Record<string, UnitProgress>;
   achievements: string[];
+  bosses?: Record<string, boolean>;
 }
 
 const esc = (value: string): string => value
@@ -77,7 +78,7 @@ function renderMapPin(
   const terrainId = art.terrainSet[index % art.terrainSet.length];
   const completed = completedCount(world.requiredUnitIds, progress);
   const percent = world.requiredUnitIds.length ? Math.round((completed / world.requiredUnitIds.length) * 100) : 100;
-  return `<button type="button" class="world-map-pin world-map-pin--${state.toLowerCase()}" data-world-map-pin="${esc(world.worldId)}" data-world-id="${esc(world.worldId)}" data-world-state="${state}" data-route-order="${layout.routeOrder}" style="--map-x:${layout.x};--map-y:${layout.y};--mobile-top:${layout.mobileTop}%" aria-label="${esc(`${layout.routeOrder}. ${world.title} · ${labels[state === "OPEN" ? "AVAILABLE" : state === "CLEARED" ? "COMPLETED" : "LOCKED"]}`)}"><span class="world-map-pin__scene"><img src="${phase4WorldMapPath(art)}" alt="" loading="eager" decoding="async" /><img class="world-map-pin__terrain" src="${phase4TerrainPath(art, terrainId)}" alt="" loading="lazy" decoding="async" /><img class="world-map-pin__character" src="${phase4CharacterActionPath(index % 2 === 0 ? "peipei" : "xiaohei", actionId)}" alt="" loading="lazy" decoding="async" /></span><span class="world-map-pin__orb">${layout.routeOrder === 8 ? "★" : layout.routeOrder}</span><span class="world-map-pin__label"><strong>${esc(art.shortTitle)}</strong><small>${esc(state === "CLEARED" ? "世界已通关" : state === "OPEN" ? "探索中" : "待解锁")} · ${percent}%</small></span><span class="world-map-pin__boss">${esc(art.bossName)}</span></button>`;
+  return `<button type="button" class="world-map-pin world-map-pin--${state.toLowerCase()}" data-world-map-pin="${esc(world.worldId)}" data-world-id="${esc(world.worldId)}" data-world-state="${state}" data-route-order="${layout.routeOrder}" style="--map-x:${layout.x};--map-y:${layout.y};--mobile-top:${layout.mobileTop}%" aria-label="${esc(`${layout.routeOrder}. ${world.title} · ${labels[state === "OPEN" ? "AVAILABLE" : state === "CLEARED" ? "COMPLETED" : "LOCKED"]}`)}"><span class="world-map-pin__scene"><img src="${phase4WorldMapPath(art)}" alt="" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" /><img class="world-map-pin__terrain" src="${phase4TerrainPath(art, terrainId)}" alt="" loading="lazy" decoding="async" /><img class="world-map-pin__character" src="${phase4CharacterActionPath(index % 2 === 0 ? "peipei" : "xiaohei", actionId)}" alt="" loading="lazy" decoding="async" /></span><span class="world-map-pin__orb">${layout.routeOrder === 8 ? "★" : layout.routeOrder}</span><span class="world-map-pin__label"><strong>${esc(art.shortTitle)}</strong><small>${esc(state === "CLEARED" ? "世界已通关" : state === "OPEN" ? "探索中" : "待解锁")} · ${percent}%</small></span><span class="world-map-pin__boss">${esc(art.bossName)}</span></button>`;
 }
 
 export function renderPhase32WorldMap(
@@ -86,6 +87,7 @@ export function renderPhase32WorldMap(
   progress: Phase32MapProgress,
   selectedLessonId: string,
   onSelect: (lessonId: string) => void,
+  onBossChallenge?: (worldId: string) => void,
 ): void {
   const byUnit = new Map(lessons.map(lesson => [lesson.unitId, lesson]));
   const overview = WORLD_REGISTRY.map((world, index) => {
@@ -102,6 +104,7 @@ export function renderPhase32WorldMap(
     const percentage = world.requiredUnitIds.length === 0 ? 100 : Math.round((completedRequired / world.requiredUnitIds.length) * 100);
     const optionalPercentage = world.optionalUnitIds.length === 0 ? 100 : Math.round((completedOptional / world.optionalUnitIds.length) * 100);
     const state = worldState(world.worldId, progress);
+    const bossReady = world.requiredUnitIds.length > 0 ? state === "CLEARED" : world.optionalUnitIds.length > 0 && world.optionalUnitIds.every(unitId => ["COMPLETED", "MASTERED"].includes(progress.states[unitId] ?? "LOCKED"));
     const previousState = index === 0 ? "CLEARED" : worldState(WORLD_REGISTRY[index - 1].worldId, progress);
     const optionalSet = new Set(world.optionalUnitIds);
     const routeNodes = world.unitIds.map((unitId, nodeIndex) => {
@@ -115,7 +118,7 @@ export function renderPhase32WorldMap(
     return `<section class="world-card world-card--${esc(world.theme)} world-card--${state.toLowerCase()}" data-world-id="${esc(world.worldId)}" data-world-card-id="${esc(world.worldId)}" data-world-theme="${esc(world.theme)}" data-map-style="${esc(world.mapStyle)}" data-world-progress="${completedRequired}/${world.requiredUnitIds.length}" data-world-required-progress="${completedRequired}/${world.requiredUnitIds.length}" data-world-optional-progress="${completedOptional}/${world.optionalUnitIds.length}" data-world-unlock="${previousState !== "LOCKED" ? "OPEN" : "LOCKED"}">
       <div class="world-card__visual" data-visual-slot="${esc(art?.mainVisualAssetId ?? world.backgroundVisualId)}">
         <div class="world-card__scene-label"><span>区域 ${index + 1}</span><strong>${esc(mainlineLabel)}</strong></div>
-        <img class="world-card__scene-art" src="${art ? phase4WorldMapPath(art) : `/art/worlds/world-${String(index + 1).padStart(2, "0")}-${world.worldId}.webp`}" alt="${esc(`${world.title}地图背景`)}" loading="eager" decoding="async" />
+        <img class="world-card__scene-art" src="${art ? phase4WorldMapPath(art) : `/art/worlds/world-${String(index + 1).padStart(2, "0")}-${world.worldId}.webp`}" alt="${esc(`${world.title}地图背景`)}" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" />
         <img class="world-card__terrain-hero" src="${art ? phase4TerrainPath(art, art.terrainSet[0]) : ""}" alt="" loading="lazy" decoding="async" /><span class="world-card__scene-vignette" aria-hidden="true"></span><span class="world-card__terrain-stamp" aria-hidden="true">${esc(art?.terrainSet[0] ?? "route")}</span>
       </div>
       <div class="world-card__content">
@@ -123,7 +126,7 @@ export function renderPhase32WorldMap(
         <div class="world-progress" aria-label="${esc(`${world.title}主线完成度`)}"><div class="world-progress__meta"><span>主线进度</span><strong>${completedRequired}/${world.requiredUnitIds.length} · ${percentage}%</strong></div><div class="world-progress__track"><span style="width:${percentage}%"></span></div><small>${available ? `${available} 个节点已开放` : "完成前置任务后开放"}</small><div class="world-progress__meta"><span>选修探索</span><strong>${world.optionalUnitIds.length ? `${completedOptional}/${world.optionalUnitIds.length} · ${optionalPercentage}%` : "无选修"}</strong></div><small>${world.optionalUnitIds.length ? "选修挑战不阻塞主线" : "本世界全部为主线"}</small></div>
         <div class="world-route" data-route="${esc(world.worldId)}" data-route-count="${world.unitIds.length}"><div class="world-route__legend"><span>入口</span><span class="world-route__legend-line"></span><span>主线路径</span><span class="world-route__legend-line world-route__legend-line--boss"></span><span>终点 / 选修探索</span></div><div class="world-route__trail" aria-hidden="true"></div><div class="world-levels">${routeNodes}</div></div>
         <div class="world-card__terrain-gallery" data-testid="terrain-gallery-${esc(world.worldId)}">${terrainGallery}</div>
-        <div class="world-boss" data-boss-state="${state}"><div class="world-boss__art"><img src="${art ? phase4BossPath(art) : ""}" alt="${esc(art?.bossName ?? `${world.title} Boss`)}" loading="eager" decoding="async" /><span class="world-boss__badge">${state === "CLEARED" ? "DEFEATED" : "BOSS"}</span></div><div><span>终点挑战 · BOSS</span><strong>${esc(art?.bossName ?? world.bossChallenge)}</strong><small>${esc(art?.bossRole ?? world.bossChallenge)}</small><small>通关条件：${esc(world.completionCondition)}</small><small>探索奖励：${esc(world.reward)}</small></div></div>
+        <div class="world-boss" data-boss-state="${progress.bosses?.[world.worldId] ? "DEFEATED" : state}"><div class="world-boss__art"><img src="${art ? phase4BossPath(art) : ""}" alt="${esc(art?.bossName ?? `${world.title} Boss`)}" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" /><span class="world-boss__badge">${progress.bosses?.[world.worldId] ? "DEFEATED" : "BOSS"}</span></div><div><span>终点挑战 · BOSS</span><strong>${esc(art?.bossName ?? world.bossChallenge)}</strong><small>${esc(art?.bossRole ?? world.bossChallenge)}</small><small>通关条件：${esc(world.completionCondition)}</small><small>探索奖励：${esc(world.reward)}</small><button type="button" class="boss-launch" data-boss-challenge="${esc(world.worldId)}" ${bossReady || progress.bosses?.[world.worldId] ? "" : "disabled"}>${progress.bosses?.[world.worldId] ? "查看通关证据" : bossReady ? "挑战 Boss" : world.requiredUnitIds.length ? "完成主线后解锁" : "完成选修后解锁"}</button></div></div>
       </div>
     </section>`;
   }).join("");
@@ -138,6 +141,7 @@ export function renderPhase32WorldMap(
     image.closest<HTMLElement>(".world-card__visual, .world-card__guide, .world-card__terrain, .world-boss__art, .boss-gallery-card, .world-map-pin__scene")?.classList.add("has-asset-fallback");
   }));
   container.querySelectorAll<HTMLButtonElement>("[data-lesson-id]").forEach(button => button.addEventListener("click", () => onSelect(button.dataset.lessonId ?? selectedLessonId)));
+  container.querySelectorAll<HTMLButtonElement>("[data-boss-challenge]").forEach(button => button.addEventListener("click", () => onBossChallenge?.(button.dataset.bossChallenge ?? "")));
   const scrollToWorld = (worldId: string): void => {
     const viewport = container.querySelector<HTMLElement>("[data-map-viewport]");
     const target = container.querySelector<HTMLElement>(`[data-world-card-id="${worldId}"]`);

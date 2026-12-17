@@ -16,3 +16,6 @@ export * from "./asset-registry";
 export * from "./tech-reference-registry";
 export * from "./phase4-visual-registry";
 export * from "./phase4-asset-metadata";
+export * from "./phase5-curriculum";
+export * from "./phase5-boss-challenges";
+export * from "./phase5-error-teaching";

@@ -4,6 +4,9 @@ import {
   TECH_REFERENCE_REGISTRY,
   PHASE4_WORLD_ART_REGISTRY,
   PHASE4_CHARACTER_REGISTRY,
+  PHASE5_CONTENT_METADATA,
+  phase5ErrorTeaching,
+  phase5BossChallenge,
   phase4BossPath,
   phase4CharacterActionPath,
   phase4WorldPath,
@@ -47,6 +50,7 @@ import {
   runProjectDraft,
   runSkillPlayground,
   sha256Json,
+  validateBossChallenge,
   validateSkill,
   type ProjectDraft,
   type ProjectExportBundle,
@@ -60,6 +64,8 @@ import { renderCharacterGuide } from "./character-guide";
 import { renderLesson } from "./lesson-renderer";
 import { renderPhase32WorldMap } from "./phase32-world-map";
 import { collectExerciseInput, renderExerciseRenderer } from "./exercise-renderer";
+import { createPhase5Onboarding, onboardingNext, readPhase5Onboarding, renderPhase5Onboarding, type Phase5OnboardingState } from "./phase5-onboarding";
+import type { Phase5BossWorldId } from "../../../packages/course-schema/src/phase5-boss-challenges";
 
 type Phase = "LOADING" | "READY" | "ERROR" | "RUNNING";
 type LabId = "course" | "python" | "agent" | "workflow" | "skill" | "mcp" | "context" | "memory" | "harness" | "evals";
@@ -150,6 +156,13 @@ class Phase32Shell {
   private backupMessage = "";
   private backupRaw = "";
   private harnessCheckpoint?: Awaited<ReturnType<HarnessRuntime["run"]>>["checkpoint"];
+  private onboarding: Phase5OnboardingState = createPhase5Onboarding();
+  private completedBosses: Record<string, boolean> = {};
+  private activeBossWorldId?: Phase5BossWorldId;
+  private bossJson = "";
+  private bossMessage = "";
+  private profileDisplayName = "新手学习者";
+  private learningRecordCounts = { attempts: 0, evidence: 0, artifacts: 0 };
   private error?: string;
 
   constructor(private readonly root: HTMLElement) {}
@@ -165,6 +178,12 @@ class Phase32Shell {
       // record here makes the product-level save boundary explicit before any
       // lesson, lab, or project writes occur.
       const save = await this.save.get();
+      this.onboarding = readPhase5Onboarding(save.settings);
+      this.profileDisplayName = save.profile.displayName;
+      this.completedBosses = Object.fromEntries(save.achievements
+        .filter(item => typeof item === "string" && item.startsWith("boss:defeated:"))
+        .map(item => [String(item).slice("boss:defeated:".length), true]));
+      this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
       await this.save.put(save);
       const savedPage = typeof save.settings.currentPage === "string" ? save.settings.currentPage : undefined;
       this.nav = this.readNavFromLocation() ?? (this.isNav(savedPage) ? savedPage : "map");
@@ -279,13 +298,14 @@ class Phase32Shell {
     const next = this.nextAvailableLesson();
     const nextState = this.progressSnapshot.states[next.unitId] ?? "LOCKED";
     const recent = this.progressSnapshot.achievements.slice(-3);
+    const bosses = Object.values(this.completedBosses).filter(Boolean).length;
     const entrance = PHASE4_WORLD_ART_REGISTRY[0];
     return `<section class="home-dashboard scene-hero" data-testid="home-dashboard">
       <div class="scene-hero__art"><img src="${phase4WorldPath(entrance)}" alt="AI 启蒙营的日出营地" loading="eager" decoding="async" /><div class="scene-hero__veil"></div><span class="scene-hero__coordinates">WORLD 01 / ENTRY CAMP</span></div>
-      <div class="scene-hero__content"><div class="home-dashboard__intro"><div><span class="eyebrow">AGENT NEWBIE VILLAGE · OFFLINE ADVENTURE</span><h2>把一个想法，带过八个世界</h2><p>从目标、资料和验证开始，沿着一条真实路线做出可以解释、可以修复、可以导出的 AI 工作流。</p></div><div class="offline-badge" data-testid="offline-status"><span></span>本地 MockProvider · 不需要 API Key</div></div>
+      <div class="scene-hero__content"><div class="home-dashboard__intro"><div><span class="eyebrow">AGENT NEWBIE VILLAGE · PHASE 5.0 · OFFLINE ADVENTURE</span><h2>把一个想法，带过八个世界</h2><p>从目标、资料和验证开始，沿着一条真实路线做出可以解释、可以修复、可以导出的 AI 工作流。</p></div><div class="offline-badge" data-testid="offline-status"><span></span>本地 MockProvider · 不需要 API Key</div></div>
         <div class="scene-hero__actions"><button type="button" data-action="continue-learning">继续冒险 · ${esc(next.title)}</button><button type="button" class="ghost" data-action="open-route">查看世界地图</button></div>
         <div class="home-dashboard__grid"><section class="route-card route-card--progress"><div class="route-card__label">主线航线</div><strong data-testid="home-progress">${completed}/${total}</strong><span class="route-card__unit">主线 Unit</span><div class="overall-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><small>${percentage}% · 选修 ${optionalCompleted}/${optionalTotal}</small></section><section class="route-card route-card--today"><div class="route-card__label">今日任务</div><strong>留下第一条证据</strong><p>失败不是终点，证据会告诉你下一步。</p></section><section class="route-card route-card--current"><div class="route-card__label">当前位置 · ${esc(this.selectedUnitId)}</div><strong>${esc(this.lesson?.title ?? "选择一个 Unit")}</strong><p>${esc(nextState === "FAILED" ? "有一条失败证据等待你处理。" : nextState === "COMPLETED" || nextState === "MASTERED" ? "可以继续下一关或发起独立迁移挑战。" : "从地图上的第一个开放节点开始。")}</p></section></div>
-        <div class="home-dashboard__footer"><span>最近成就：${esc(recent.length ? recent.join(" · ") : "第一条证据等你留下")}</span><span>8 个世界 · 39 个 Unit · 36 主线 · 3 选修</span></div>
+        <div class="home-dashboard__footer"><span>最近成就：${esc(recent.length ? recent.join(" · ") : "第一条证据等你留下")}</span><span>Boss ${bosses}/8 · 运行记录 ${this.learningRecordCounts.evidence} · ${PHASE5_CONTENT_METADATA.CONTENT_VERSION}</span></div>
       </div>
     </section>`;
   }
@@ -304,9 +324,10 @@ class Phase32Shell {
     const state = failed ? "REPAIR" : completed ? (unitState === "MASTERED" ? "MASTERY" : "SUCCESS") : "READY";
     const characterId = failed ? "xiaohei" : "peipei";
     const actionId = failed ? "xiaohei_warning" : completed ? "peipei_celebrate" : "peipei_encourage";
+    const errorTeaching = phase5ErrorTeaching(this.selectedUnitId);
     const title = failed ? "先修复，再前进" : completed ? (unitState === "MASTERED" ? "独立迁移已验证" : "这一关完成了") : "把证据带进下一步";
-    const body = failed ? "小黑已经标出失败证据；修复输入后重新运行，才能让这位守卫退场。" : completed ? "完成状态来自 Unit validator 和本地学习状态，不是点击动画。" : "每一次输入都会留下可观察的运行结果，必要时可以回到地图。";
-    return `<section class="learning-feedback learning-feedback--${state.toLowerCase()}" data-testid="learning-feedback" data-feedback-state="${state}"><div class="learning-feedback__copy"><span class="eyebrow">${failed ? "REPAIR LOOP" : completed ? "VISUAL STATE" : "EVIDENCE FIRST"}</span><h3>${title}</h3><p>${body}</p><small>${esc(world?.title ?? "当前路线")} · ${esc(this.selectedUnitId)} · ${failed ? "失败诊断" : completed ? "实际完成状态" : "等待运行"}</small></div><div class="learning-feedback__characters"><img src="${phase4CharacterActionPath(characterId, actionId)}" alt="${characterId === "peipei" ? "培培" : "小黑"}" loading="eager" decoding="async" /><span class="learning-feedback__spark" aria-hidden="true">${failed ? "!" : completed ? "✦" : "→"}</span></div>${art ? `<div class="learning-feedback__boss"><img src="${phase4BossPath(art)}" alt="${esc(art.bossName)}" loading="lazy" decoding="async" /><span>${completed ? "BOSS DEFEATED" : "终点守卫"}</span></div>` : ""}</section>`;
+    const body = failed ? `小黑：${errorTeaching.observation} 修复后必须再次验证。` : completed ? "完成状态来自 Unit validator 和本地学习状态，不是点击动画。" : "每一次输入都会留下可观察的运行结果，必要时可以回到地图。";
+    return `<section class="learning-feedback learning-feedback--${state.toLowerCase()}" data-testid="learning-feedback" data-feedback-state="${state}"><div class="learning-feedback__copy"><span class="eyebrow">${failed ? "REPAIR LOOP" : completed ? "VISUAL STATE" : "EVIDENCE FIRST"}</span><h3>${title}</h3><p>${body}</p><small>${esc(world?.title ?? "当前路线")} · ${esc(this.selectedUnitId)} · ${failed ? `现象：${errorTeaching.symptom} · 诊断：${errorTeaching.debugging}` : completed ? "实际完成状态" : "等待运行"}</small></div><div class="learning-feedback__characters"><img src="${phase4CharacterActionPath(characterId, actionId)}" alt="${characterId === "peipei" ? "培培" : "小黑"}" loading="eager" decoding="async" /><span class="learning-feedback__spark" aria-hidden="true">${failed ? "!" : completed ? "✦" : "→"}</span></div>${art ? `<div class="learning-feedback__boss"><img src="${phase4BossPath(art)}" alt="${esc(art.bossName)}" loading="lazy" decoding="async" /><span>${completed ? "BOSS DEFEATED" : "终点守卫"}</span></div>` : ""}</section>`;
   }
 
   private renderCharacterActionShowcase(): string {
@@ -316,17 +337,18 @@ class Phase32Shell {
   private render(): void {
     const lesson = this.lesson;
     const status = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
-    this.root.innerHTML = `<style>${styles()}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}</style><main class="app-shell" data-app="agent-village-phase32" data-testid="primary-view">
-      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 2.0 · Phase 4.0.1</div><h1>在游戏世界里构建真实 AI 应用</h1><p>一条有地图、有伙伴、有证据的 AI 冒险路线。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="course-hash">CONTENT ${this.loader.contentHash}</span></div></header>
+    this.root.innerHTML = `<style>${styles()}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}</style><main class="app-shell" data-app="agent-village-phase32" data-testid="primary-view">
+      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 2.0 · Phase 5.0</div><h1>在游戏世界里构建真实 AI 应用</h1><p>一条有地图、有伙伴、有证据的 AI 冒险路线。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="course-hash">CONTENT ${this.loader.contentHash}</span></div></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "当前任务"], ["dictionary", "词典/知识库"], ["labs", "实验室"], ["projects", "作品"], ["achievements", "成就"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
+      ${renderPhase5Onboarding(this.onboarding)}
       <section class="guide-row" data-testid="guide-panel"></section>
       <section class="map-section primary-view" data-view="map">${this.renderHomeDashboard()}<div class="section-heading world-map-heading"><div><span class="eyebrow">八个学习区域 · 39 个 Unit · 36 主线 + 3 选修</span><h2>世界地图</h2></div><span class="small">沿着主线路径探索；选修节点独立记录，不会阻塞主线通关。</span></div><div class="world-map" data-testid="world-map"></div></section>
-      <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务 · ${esc(this.selectedUnitId)}</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div>${this.renderFeedbackScene()}<div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div></section>
+      <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务 · ${esc(this.selectedUnitId)}</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div>${this.activeBossWorldId ? this.renderBossChallenge() : `${this.renderFeedbackScene()}<div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div>`}</section>
       <section class="workbench-section primary-view" data-view="task"><div data-testid="exercise-workbench"></div></section>
       <section class="lab-section primary-view" data-view="labs"><div class="section-heading"><div><span class="eyebrow">统一实验室</span><h2>把课程连接到运行时</h2></div><span class="small">Agent、Workflow、Skill、MCP、Memory、Harness、Evals 均为本地实验。</span></div><nav class="lab-nav" data-testid="lab-nav">${(["course", "python", "agent", "workflow", "skill", "mcp", "context", "memory", "harness", "evals"] as LabId[]).map(id => `<button type="button" class="${id === this.lab ? "active" : "ghost"}" data-lab="${id}">${id.toUpperCase()}</button>`).join("")}</nav><div data-testid="lab-panel"></div></section>
       <section class="projects-section primary-view" data-view="projects"><div class="section-heading"><div><span class="eyebrow">Guided Project Workspace</span><h2>三个可以从 DRAFT 开始的作品</h2></div><span class="small">编辑 → 失败 → 修复 → 验证 → 导出 → 重新导入</span></div><div class="project-grid" data-testid="project-list">${this.projects()}</div><pre data-testid="project-output">${esc(this.projectOutput || "选择一个作品开始编辑")}</pre></section>
-      <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握提示契约、状态、证据、权限和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div><details><summary>Phase 3.3 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
-      <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.progressSnapshot.achievements.length ? "SAVED · 成就已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${this.completedUnitCount()}/36 主线 Unit 已完成或掌握 · 选修 ${this.completedOptionalUnitCount()}/3</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要 36 个主线 Unit 和完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p>${this.renderCharacterActionShowcase()}</section>
+      <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握提示契约、状态、证据、权限和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><p class="content-version" data-testid="content-version">CURRICULUM_VERSION=${PHASE5_CONTENT_METADATA.CURRICULUM_VERSION} · CONTENT_VERSION=${PHASE5_CONTENT_METADATA.CONTENT_VERSION} · LAST_REVIEWED_AT=${PHASE5_CONTENT_METADATA.LAST_REVIEWED_AT} · COMPATIBILITY_STATUS=${PHASE5_CONTENT_METADATA.COMPATIBILITY_STATUS}</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div><details><summary>Phase 3.3 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
+      <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录 · ${esc(this.profileDisplayName)}</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.learningRecordCounts.evidence ? "SAVED · 运行证据已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${this.completedUnitCount()}/36 主线 Unit 已完成或掌握 · 选修 ${this.completedOptionalUnitCount()}/3 · Boss ${Object.values(this.completedBosses).filter(Boolean).length}/8</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="learning-record-counts">学习记录：${this.learningRecordCounts.attempts} 次尝试 · ${this.learningRecordCounts.evidence} 条证据 · ${this.learningRecordCounts.artifacts} 个产物</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要 36 个主线 Unit 和完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p>${this.renderCharacterActionShowcase()}</section>
       <section class="settings-section primary-view" data-view="settings"><h2>设置</h2><p>本原型只使用本地 IndexedDB，不发送真实用户数据，不连接真实 Provider。</p>${this.settings()}</section>
     </main>`;
     const labHeading = this.root.querySelector<HTMLElement>('[data-view="labs"] .section-heading');
@@ -338,11 +360,13 @@ class Phase32Shell {
       backToUnit.textContent = "返回当前 Unit";
       labHeading.append(backToUnit);
     }
-    renderPhase32WorldMap(this.root.querySelector<HTMLElement>('[data-testid="world-map"]')!, this.lessons, this.progressSnapshot, this.selectedLessonId, id => this.selectLesson(id));
+    renderPhase32WorldMap(this.root.querySelector<HTMLElement>('[data-testid="world-map"]')!, this.lessons, { ...this.progressSnapshot, bosses: this.completedBosses }, this.selectedLessonId, id => this.selectLesson(id), id => this.openBossChallenge(id));
     const guidePhase = this.exercise?.state.status === "FAILED" ? "ERROR" : this.exercise?.state.status === "COMPLETED" ? "SUCCESS" : this.phase === "ERROR" ? "ERROR" : this.phase === "RUNNING" ? "LOADING" : "READY";
     renderCharacterGuide(this.root.querySelector<HTMLElement>('[data-testid="guide-panel"]')!, { phase: guidePhase, message: this.exercise?.state.status === "FAILED" ? "失败证据已经留下，先定位原因再修复。" : "培培负责目标，小黑负责证据；每次成长都来自一次可观察验证。" });
-    renderLesson(this.root.querySelector<HTMLElement>('[data-testid="lesson-renderer-container"]')!, lesson, { failureCount: this.exercise?.evidence.filter(item => !item.valid).length ?? 0, showTechnicalDetails: this.showTechnicalDetails, showAha: this.exercise?.state.status === "COMPLETED" });
-    this.renderExercise(this.root.querySelector<HTMLElement>('[data-testid="exercise-workbench"]')!);
+    const lessonContainer = this.root.querySelector<HTMLElement>('[data-testid="lesson-renderer-container"]');
+    if (lessonContainer && !this.activeBossWorldId) renderLesson(lessonContainer, lesson, { failureCount: this.exercise?.evidence.filter(item => !item.valid).length ?? 0, showTechnicalDetails: this.showTechnicalDetails, showAha: this.exercise?.state.status === "COMPLETED" });
+    const exerciseContainer = this.root.querySelector<HTMLElement>('[data-testid="exercise-workbench"]');
+    if (exerciseContainer && !this.activeBossWorldId) this.renderExercise(exerciseContainer);
     this.renderLab(this.root.querySelector<HTMLElement>('[data-testid="lab-panel"]')!);
     this.bindEvents();
     this.applyNavigation();
@@ -350,6 +374,12 @@ class Phase32Shell {
 
   private bindEvents(): void {
     this.root.querySelectorAll<HTMLButtonElement>("[data-nav]").forEach(button => button.addEventListener("click", () => { const next = button.dataset.nav; if (this.isNav(next)) this.navigate(next); }));
+    this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-next"]')?.addEventListener("click", () => void this.advanceOnboarding());
+    this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-goal"]')?.addEventListener("click", () => void this.saveOnboardingGoal());
+    this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-open-task"]')?.addEventListener("click", () => void this.openOnboardingTask());
+    this.root.querySelector<HTMLButtonElement>('[data-action="onboarding-open-exercise"]')?.addEventListener("click", () => void this.advanceOnboarding("EXERCISE_OPENED"));
+    this.root.querySelector<HTMLButtonElement>('[data-action="submit-boss"]')?.addEventListener("click", () => void this.submitBossChallenge());
+    this.root.querySelector<HTMLButtonElement>('[data-action="close-boss"]')?.addEventListener("click", () => { this.activeBossWorldId = undefined; this.bossMessage = ""; this.bossJson = ""; this.render(); });
     this.root.querySelectorAll<HTMLButtonElement>("[data-lab]").forEach(button => button.addEventListener("click", () => { this.lab = (button.dataset.lab ?? "course") as LabId; this.navigate("labs"); this.renderLab(this.root.querySelector<HTMLElement>('[data-testid="lab-panel"]')!); this.applyLabNavigation(); }));
     this.root.querySelector<HTMLButtonElement>('[data-action="continue-learning"]')?.addEventListener("click", () => this.navigate("task"));
     this.root.querySelector<HTMLButtonElement>('[data-action="open-route"]')?.addEventListener("click", () => {
@@ -380,6 +410,91 @@ class Phase32Shell {
     this.root.querySelector<HTMLButtonElement>('[data-action="restore-backup"]')?.addEventListener("click", () => void this.importProductBackup());
     this.root.querySelector<HTMLTextAreaElement>('[data-field="backup-text"]')?.addEventListener("input", event => { this.backupRaw = (event.target as HTMLTextAreaElement).value; });
     this.applyLabNavigation();
+  }
+
+  private async persistOnboarding(): Promise<void> {
+    const save = await this.save.get();
+    save.settings.phase5Onboarding = this.onboarding as unknown as LabValue;
+    await this.save.put(save);
+    this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
+  }
+
+  private async advanceOnboarding(action?: "START" | "PATH_SEEN" | "EXERCISE_OPENED" | "SAVE_COMMITTED"): Promise<void> {
+    const chosen = action ?? (this.onboarding.step === "FIRST_LAUNCH_GUIDE" ? "START" : this.onboarding.step === "LEARNING_PATH_INTRODUCTION" ? "PATH_SEEN" : this.onboarding.step === "FIRST_REWARD" || this.onboarding.step === "FIRST_SAVE" ? "SAVE_COMMITTED" : "START");
+    this.onboarding = onboardingNext(this.onboarding, chosen);
+    await this.persistOnboarding();
+    this.render();
+  }
+
+  private async saveOnboardingGoal(): Promise<void> {
+    const goal = this.root.querySelector<HTMLSelectElement>('[data-field="onboarding-goal"]')?.value || "work-brief";
+    this.onboarding = onboardingNext(this.onboarding, "GOAL_SAVED", { learnerGoal: goal });
+    await this.persistOnboarding();
+    this.render();
+  }
+
+  private async openOnboardingTask(): Promise<void> {
+    this.onboarding = onboardingNext(this.onboarding, "LESSON_OPENED");
+    await this.persistOnboarding();
+    this.navigate("task");
+    this.render();
+  }
+
+  private openBossChallenge(worldId: string): void {
+    const spec = phase5BossChallenge(worldId);
+    if (!spec) return;
+    this.activeBossWorldId = spec.worldId;
+    this.bossMessage = "";
+    this.bossJson = "";
+    this.navigate("task");
+    this.render();
+  }
+
+  private renderBossChallenge(): string {
+    const worldId = this.activeBossWorldId;
+    if (!worldId) return "";
+    const spec = phase5BossChallenge(worldId);
+    if (!spec) return "";
+    const ready = spec.prerequisiteUnitIds.every(unitId => ["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED"));
+    const defeated = this.completedBosses[worldId] === true;
+    return `<section class="boss-challenge" data-testid="boss-challenge" data-boss-world="${esc(worldId)}"><div class="section-heading"><div><span class="eyebrow">INDEPENDENT BOSS VALIDATION · ${esc(worldId)}</span><h2>${esc(spec.title)}</h2><p>${esc(spec.objective)}</p></div><button type="button" class="ghost" data-action="close-boss">返回学习任务</button></div><div class="boss-challenge__status"><span class="status-pill">${defeated ? "DEFEATED" : ready ? "READY" : "LOCKED"}</span><span>${ready ? "前置 Unit 已完成，可以提交独立输入。" : `还需完成 ${spec.prerequisiteUnitIds.filter(unitId => !["COMPLETED", "MASTERED"].includes(this.progressSnapshot.states[unitId] ?? "LOCKED")).length} 个前置 Unit。`}</span></div><p class="boss-challenge__ability">能力边界：${esc(spec.ability)}</p><p class="small">输入必须是不同于训练例题的新场景，并包含：${esc(spec.inputFields.join("、"))}</p><p class="small">验收标准：${esc(spec.acceptanceCriteria.join("；"))}</p><textarea data-field="boss-json" placeholder='请输入独立挑战 JSON，例如 {"challengeId":"phase5-boss-...","scenario":"一份新的业务资料","independentInput":true}'>${esc(this.bossJson)}</textarea><div class="actions"><button type="button" data-action="submit-boss" ${ready && !defeated ? "" : "disabled"}>运行 Boss 验证</button></div><p data-testid="boss-status" class="status-line">${esc(this.bossMessage || (defeated ? "BOSS_DEFEATED · 独立证据和 Artifact 已保存" : "等待独立挑战输入"))}</p></section>`;
+  }
+
+  private async submitBossChallenge(): Promise<void> {
+    const worldId = this.activeBossWorldId;
+    if (!worldId) return;
+    const raw = this.root.querySelector<HTMLTextAreaElement>('[data-field="boss-json"]')?.value.trim() ?? this.bossJson.trim();
+    this.bossJson = raw;
+    let input: Record<string, unknown> = {};
+    try {
+      const parsed = JSON.parse(raw) as unknown;
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) input = parsed as Record<string, unknown>;
+    } catch {
+      this.bossMessage = "BOSS_INPUT_INVALID · 请输入合法 JSON，再运行验证";
+      this.render();
+      return;
+    }
+    const result = await validateBossChallenge(worldId, input, { runId: `phase5-boss:${worldId}:${Date.now()}` });
+    if (!result.valid || !result.artifact || !result.artifactHash) {
+      this.bossMessage = `BOSS_FAILED · ${result.errorCode ?? "BOSS_VALIDATION_FAILED"} · 请按失败检查逐项修复`;
+      const save = await this.save.get();
+      save.attempts.push({ attemptId: result.runId, unitId: `boss:${worldId}`, runId: result.runId, kind: "boss-failure", state: result.errorCode ?? "FAILED" });
+      save.evidence.push({ unitId: `boss:${worldId}`, runId: result.runId, kind: "boss", valid: false, independent: true, challengeId: `phase5-boss-${worldId}` });
+      await this.save.put(save);
+      this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
+      this.render();
+      return;
+    }
+    await this.artifacts.collect(result.runId, { name: result.artifact.type, value: result.artifact.content });
+    const save = await this.save.get();
+    save.attempts.push({ attemptId: result.runId, unitId: `boss:${worldId}`, runId: result.runId, kind: "boss-completion", state: "COMPLETED" });
+    save.evidence.push({ unitId: `boss:${worldId}`, runId: result.runId, kind: "boss", valid: true, independent: true, challengeId: `phase5-boss-${worldId}`, candidateHash: result.semanticOutputHash, artifactRunId: result.runId });
+    save.achievements = [...new Set([...save.achievements, `boss:defeated:${worldId}`])];
+    await this.save.put(save);
+    this.completedBosses[worldId] = true;
+    this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
+    this.bossMessage = `BOSS_DEFEATED · ${result.artifactHash} · 证据已写入本地存档`;
+    this.render();
   }
 
   private selectLesson(lessonId: string): void {
@@ -468,6 +583,10 @@ class Phase32Shell {
     }
     this.progressSnapshot = await this.progress.snapshot();
     await this.persistProductSave(runId, last?.valid ? "completion" : "failure");
+    if (last?.valid && this.onboarding.step === "FIRST_EXECUTION") {
+      this.onboarding = onboardingNext(this.onboarding, "REWARD_EARNED", { firstRunId: runId, rewardId: "first-evidence" });
+      await this.persistOnboarding();
+    }
     this.phase = "READY";
     this.render();
   }
@@ -527,8 +646,10 @@ class Phase32Shell {
     const attemptId = `${this.selectedUnitId}:${runId}:${kind}`;
     if (!save.attempts.some(item => item && typeof item === "object" && (item as Record<string, unknown>).attemptId === attemptId)) save.attempts.push({ attemptId, unitId: this.selectedUnitId, runId, kind, state });
     save.evidence.push({ unitId: this.selectedUnitId, runId, kind, valid: kind !== "failure", independent: kind === "mastery" });
-    save.achievements = this.progressSnapshot.achievements;
+    save.achievements = [...new Set([...save.achievements, ...this.progressSnapshot.achievements])];
+    save.settings.phase5Onboarding = this.onboarding as unknown as LabValue;
     await this.save.put(save);
+    this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
   }
 
   private schemaHint(type: string): string {
@@ -982,7 +1103,8 @@ class Phase32Shell {
       const draft = this.projectDrafts[id];
       const run = this.projectRuns[id];
       const files = run ? Object.keys(run.result.files) : [];
-      return `<article class="project-card" data-project-id="${id}"><div class="section-heading"><h3>${title}</h3><span class="status-pill" data-project-status="${id}">${draft.status}</span></div><p>${description}</p>${id === "work-brief" ? `<label>目标<input data-project-field="goal" value="${esc(String(draft.config.goal ?? ""))}"></label><label>资料（表单 JSON，可增删改路径和内容）<textarea data-project-field="sources">${esc(JSON.stringify(draft.inputs.sources ?? [], null, 2))}</textarea></label><label>输出字段<input data-project-field="outputSchema" value="${esc(Array.isArray(draft.config.outputSchema) ? draft.config.outputSchema.join(",") : "")}"></label><label>约束<input data-project-field="constraints" value="${esc(Array.isArray(draft.config.constraints) ? draft.config.constraints.join(",") : "")}"></label><label>格式<select data-project-field="format"><option value="brief" ${draft.config.format === "brief" ? "selected" : ""}>brief</option><option value="table" ${draft.config.format === "table" ? "selected" : ""}>table</option></select></label>` : id === "python-cleaning" ? `<label>CSV 输入<textarea data-project-field="inputCsv">${esc(String(draft.inputs.inputCsv ?? ""))}</textarea></label><label>Python 源码<textarea data-project-field="source">${esc(String(draft.config.source ?? ""))}</textarea></label>` : `<label>主题<input data-project-field="topic" value="${esc(String(draft.config.topic ?? ""))}"></label><label>任务<input data-project-field="task" value="${esc(String(draft.inputs.task ?? ""))}"></label><label>允许工具<input data-project-field="allowedTools" value="${esc(Array.isArray(draft.config.allowedTools) ? draft.config.allowedTools.join(",") : "")}"></label>`}<div class="actions"><button type="button" data-action="run-project" data-project-id="${id}">执行草稿</button><button type="button" class="secondary" data-action="export-project" data-project-id="${id}">导出 Bundle</button><label class="file-button">选择 Bundle 导入<input type="file" accept="application/json,.json" data-action="import-project-file" data-project-id="${id}"></label></div>${files.length ? `<label>文件预览<select data-project-field="previewFile" data-project-file="${id}">${files.map(file => `<option value="${esc(file)}">${esc(file)}</option>`).join("")}</select></label><button type="button" class="ghost" data-action="download-project-file" data-project-id="${id}">下载选中文件</button>` : ""}<p class="small">${this.projectImported.has(id) ? "IMPORT_VERIFIED · 文件 Hash 与 Bundle Hash 已验证" : `已保存 ${draft.updatedAt ?? "尚未保存"}`}</p></article>`;
+      const acceptance = !run ? "尚未执行 · 需要真实输入" : run.result.status === "COMPLETED" ? `ACCEPTED · 独立验收通过 · Artifact ${run.result.artifactHash ?? "待生成"}${run.result.provider ? " · LOCAL_DETERMINISTIC_SIMULATION" : ""}` : `REPAIR_REQUIRED · ${run.result.failureCode ?? "运行未通过"}`;
+      return `<article class="project-card" data-project-id="${id}"><div class="section-heading"><h3>${title}</h3><span class="status-pill" data-project-status="${id}">${draft.status}</span></div><p>${description}</p>${id === "work-brief" ? `<label>目标<input data-project-field="goal" value="${esc(String(draft.config.goal ?? ""))}"></label><label>资料（表单 JSON，可增删改路径和内容）<textarea data-project-field="sources">${esc(JSON.stringify(draft.inputs.sources ?? [], null, 2))}</textarea></label><label>输出字段<input data-project-field="outputSchema" value="${esc(Array.isArray(draft.config.outputSchema) ? draft.config.outputSchema.join(",") : "")}"></label><label>约束<input data-project-field="constraints" value="${esc(Array.isArray(draft.config.constraints) ? draft.config.constraints.join(",") : "")}"></label><label>格式<select data-project-field="format"><option value="brief" ${draft.config.format === "brief" ? "selected" : ""}>brief</option><option value="table" ${draft.config.format === "table" ? "selected" : ""}>table</option></select></label>` : id === "python-cleaning" ? `<label>CSV 输入<textarea data-project-field="inputCsv">${esc(String(draft.inputs.inputCsv ?? ""))}</textarea></label><label>Python 源码<textarea data-project-field="source">${esc(String(draft.config.source ?? ""))}</textarea></label>` : `<label>主题<input data-project-field="topic" value="${esc(String(draft.config.topic ?? ""))}"></label><label>任务<input data-project-field="task" value="${esc(String(draft.inputs.task ?? ""))}"></label><label>允许工具<input data-project-field="allowedTools" value="${esc(Array.isArray(draft.config.allowedTools) ? draft.config.allowedTools.join(",") : "")}"></label>`}<div class="actions"><button type="button" data-action="run-project" data-project-id="${id}">执行草稿</button><button type="button" class="secondary" data-action="export-project" data-project-id="${id}">导出 Bundle</button><label class="file-button">选择 Bundle 导入<input type="file" accept="application/json,.json" data-action="import-project-file" data-project-id="${id}"></label></div><p class="project-acceptance" data-testid="project-acceptance-${id}">${esc(acceptance)}</p>${files.length ? `<label>文件预览<select data-project-field="previewFile" data-project-file="${id}">${files.map(file => `<option value="${esc(file)}">${esc(file)}</option>`).join("")}</select></label><button type="button" class="ghost" data-action="download-project-file" data-project-id="${id}">下载选中文件</button>` : ""}<p class="small">${this.projectImported.has(id) ? "IMPORT_VERIFIED · 文件 Hash 与 Bundle Hash 已验证" : `已保存 ${draft.updatedAt ?? "尚未保存"}`}</p></article>`;
     }).join("");
   }
 
@@ -1015,6 +1137,18 @@ class Phase32Shell {
     }
   }
 
+  private async recordProjectResult(projectId: ProjectId, run: ProjectWorkspaceRun): Promise<void> {
+    const resultId = `project:${projectId}:${run.result.artifactHash ?? run.draft.updatedAt}`;
+    const save = await this.save.get();
+    if (!save.attempts.some(item => isRecord(item) && item.attemptId === resultId)) {
+      save.attempts.push({ attemptId: resultId, unitId: `project:${projectId}`, runId: resultId, kind: "project-run", state: run.result.status });
+      save.evidence.push({ unitId: `project:${projectId}`, runId: resultId, kind: "project", valid: run.result.status === "COMPLETED", independent: true, artifactRunId: resultId });
+      if (run.result.artifactHash) save.artifacts.push({ projectId, artifactHash: run.result.artifactHash, acceptance: run.result.status === "COMPLETED" });
+      await this.save.put(save);
+    }
+    this.learningRecordCounts = { attempts: save.attempts.length, evidence: save.evidence.length, artifacts: save.artifacts.length };
+  }
+
   private async runProject(projectId: ProjectId): Promise<void> {
     if (this.projectRunning) return;
     this.projectRunning = true;
@@ -1032,6 +1166,7 @@ class Phase32Shell {
         ? await this.artifacts.collectFiles(`project/${projectId}/${run.result.artifactHash}`, { ...run.result.files })
         : undefined;
       await saveProjectWorkspace(this.repository, { projectId, draft: run.draft, run });
+      await this.recordProjectResult(projectId, run);
       this.projectDrafts[projectId] = run.draft;
       this.projectRuns[projectId] = run;
       this.projectOutput = JSON.stringify({ projectId, status: run.draft.status, failureCode: run.result.failureCode, diagnosis: run.result.diagnosis, projectRevision: run.result.projectRevision, projectConfigHash: run.result.projectConfigHash, inputFixtureHash: run.result.inputFixtureHash, workflowRunId: run.result.workflowRunId, evalRunId: run.result.evalRunId, approvalReceiptId: run.result.approvalReceiptId, python: run.result.python ? { status: run.result.python.status, stdout: run.result.python.stdout, stderr: run.result.python.stderr, trace: run.result.python.trace } : undefined, artifactHash: run.result.artifactHash, files: Object.keys(run.result.files), storedBundleHash: storedFiles?.bundleHash, provider: run.result.provider ? "LOCAL_DETERMINISTIC_SIMULATION" : undefined }, null, 2);
@@ -1268,6 +1403,11 @@ const phase401StyleRules = `
 .character-art,.character-action-tile img,.learning-feedback__characters img,.world-card__guide img,.world-map-pin__scene .world-map-pin__character{filter:none!important}
 @media(max-width:820px){.world-card__visual{height:240px!important;min-height:240px!important}}
 @media(max-width:520px){.world-card__visual{height:185px!important;min-height:185px!important}}
+`;
+
+const phase5StyleRules = `
+.phase5-onboarding{margin:0 0 1rem;padding:1rem 1.15rem;border:1px solid rgba(127,208,192,.5);border-radius:16px 4px 16px 4px;background:linear-gradient(110deg,rgba(23,65,70,.92),rgba(17,37,51,.94));box-shadow:0 12px 30px rgba(2,9,17,.22)}
+.phase5-onboarding__meta{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#f2e3c5}.phase5-onboarding__meta strong{font:700 .8rem ui-monospace,monospace;color:#7fd0c0}.phase5-onboarding__progress{height:.3rem;margin:.65rem 0 .9rem;background:#0a1722}.phase5-onboarding__progress span{display:block;height:100%;background:linear-gradient(90deg,#7fd0c0,#d58a4a)}.phase5-onboarding__body{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}.phase5-onboarding h2{margin:.1rem 0 .4rem;font-family:Georgia,serif;color:#f2e3c5}.phase5-onboarding p{max-width:70ch;margin:.25rem 0;color:#d5dfdc;line-height:1.55}.phase5-onboarding small{color:#9eb3b1}.phase5-onboarding__actions{display:flex;align-items:flex-end;gap:.55rem;min-width:14rem}.onboarding-goal{min-width:15rem;color:#d9e2df;font-size:.8rem}.onboarding-goal select{margin-top:.3rem}.boss-launch{margin-top:.45rem;background:#d58a4a;color:#172436;font-size:.72rem;padding:.5rem .7rem}.boss-challenge{border:1px solid rgba(213,138,74,.55);border-radius:16px 4px 16px 4px;padding:1.15rem;background:linear-gradient(130deg,rgba(75,51,36,.7),rgba(14,28,41,.94));box-shadow:0 16px 36px rgba(2,9,17,.22)}.boss-challenge h2{margin:.25rem 0;font-family:Georgia,serif;color:#f2e3c5}.boss-challenge__status{display:flex;align-items:center;gap:.7rem;margin:.8rem 0;color:#d5dfdc}.boss-challenge__ability{color:#7fd0c0;font-weight:700}.boss-challenge textarea{min-height:260px;margin:.65rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.boss-challenge .status-line{overflow-wrap:anywhere}@media(max-width:680px){.phase5-onboarding__body{display:grid}.phase5-onboarding__actions{min-width:0}.onboarding-goal{min-width:0;width:100%}.boss-challenge__status{align-items:flex-start;flex-direction:column}}
 `;
 
 function styles(): string { return `:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f5f7ff;background:#101827}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#284574,#101827 42%,#0d1422)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:999px;background:#ffd078;color:#111827;font-weight:800;padding:.7rem 1rem}button.ghost{background:transparent;color:#dbe5f8;border:1px solid #4b6595}button.active{background:#9ff0c4}button:disabled{cursor:not-allowed;opacity:.45}textarea,input,select{width:100%;color:#f5f7ff;background:#0b1220;border:1px solid #405b8d;border-radius:10px;padding:.7rem}textarea{min-height:120px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101d;border-radius:10px;padding:.8rem;max-height:330px;overflow:auto}.app-shell,.loading-shell,.error-shell{width:min(1440px,100%);margin:0 auto;padding:clamp(1rem,3vw,2.5rem)}.hero,.map-section,.current-section,.workbench-section,.lab-section,.projects-section,.progress-section,.knowledge-section,.settings-section{background:rgba(20,32,55,.92);border:1px solid #344d7d;border-radius:20px;padding:1.2rem;margin-bottom:1rem}.hero{display:flex;justify-content:space-between;gap:1rem}.hero-state{display:flex;flex-direction:column;gap:.4rem;color:#9ff0c4;font-size:.78rem}.product-nav,.actions,.lab-nav,.lesson-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}.guide-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1rem}.primary-view[hidden]{display:none!important}.world-map{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.world-card{border:1px solid #3c5687;border-radius:16px;padding:.9rem;background:#14233d}.world-card__header{display:flex;justify-content:space-between;gap:1rem}.world-card__header p{color:#aabbd8}.world-levels{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}.map-node{display:flex;gap:.5rem;align-items:center;text-align:left;border-radius:12px;padding:.7rem;background:#172744;color:#f5f7ff;border:1px solid #3d5889}.map-node:disabled{opacity:.5}.map-node[data-status=COMPLETED],.map-node[data-status=MASTERED]{border-color:#68d7a2}.map-node.is-selected{outline:2px solid #ffd078}.map-node__number{color:#ffd078;font-weight:900}.map-node__body{display:flex;flex-direction:column}.map-node__body small{color:#aabbd8}.section-heading,.workbench-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.workbench-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem}.workbench-main,.project-card,.panel,.mastery-panel,.lesson-renderer>section,.lesson-renderer>details,.exercise-renderer{border:1px solid #3c5687;border-radius:12px;padding:.8rem;background:#172744;margin-bottom:.7rem}.exercise-renderer__header{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.exercise-field small{display:block;color:#91a8ca;margin-top:.25rem}.logic-preview{margin-top:.6rem;color:#ffd078}.logic-block{background:#284574;color:#f5f7ff}.advanced-input{margin:.7rem 0}.file-button{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1rem;border:1px solid #4b6595;border-radius:999px;color:#dbe5f8;cursor:pointer}.file-button input{display:none}.mastery-panel{border-color:#68d7a2;background:rgba(104,215,162,.08)}.workflow-canvas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0 1rem;padding:.8rem;border:1px dashed #6686b9;border-radius:12px;background:#0e1a2d}.workflow-node{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;padding:.55rem .7rem;border:1px solid #5f83b8;border-radius:10px;background:#1b3153;min-width:260px}.workflow-node__type{color:#ffd078;font-size:.72rem;font-weight:900}.workflow-connect{display:grid;grid-template-columns:1fr 120px 1fr auto;gap:.5rem;align-items:end}.field-label,label{display:block;margin:.7rem 0 .3rem}.status-pill,.xp-badge{border-radius:999px;padding:.35rem .65rem;background:#ffd078;color:#132036;font-size:.78rem;font-weight:800}.status-line{color:#9ff0c4;font-weight:800}.hint-box{color:#dbe5f8;border-left:3px solid #ffd078;padding:.6rem;background:rgba(255,208,120,.08)}.eyebrow{color:#9bbdff;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}.small{color:#aabbd8;font-size:.85rem}.empty-state{color:#aabbd8}.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}.loading-shell,.error-shell{min-height:100vh;display:grid;align-content:center}@media(max-width:980px){.world-map,.project-grid{grid-template-columns:1fr 1fr}.hero,.workbench-layout,.workflow-connect{display:grid;grid-template-columns:1fr}}@media(max-width:620px){.world-map,.world-levels,.project-grid,.guide-row,.form-grid{grid-template-columns:1fr}.world-card__header{display:block}}`; }

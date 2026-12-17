@@ -30,3 +30,4 @@ export * from "./mcp-lab";
 export * from "./workflow-editor-model";
 export * from "./save-system";
 export * from "./gamification";
+export * from "./boss-challenge-runtime";

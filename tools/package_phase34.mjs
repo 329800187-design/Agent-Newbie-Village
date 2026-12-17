@@ -36,7 +36,19 @@ function gitValue(args) {
 const sourceBranch = gitValue(["rev-parse", "--abbrev-ref", "HEAD"]);
 const sourceCommit = gitValue(["rev-parse", "HEAD"]);
 const pyodidePackage = JSON.parse(readFileSync(join(root, "node_modules/pyodide/package.json"), "utf8"));
-const assetManifestHash = sha256(join(root, "assets/asset_manifest.json"));
+const phase4AssetManifestPath = join(root, "apps/learner/public/art/phase4-asset-manifest.json");
+const MANIFEST_FILE_SHA256 = sha256(phase4AssetManifestPath);
+function assetContentSetHash() {
+  const manifest = JSON.parse(readFileSync(phase4AssetManifestPath, "utf8"));
+  const entries = Object.values(manifest.records ?? {}).map(record => {
+    const relativePath = String(record.path).replace(/^\//u, "");
+    const file = join(root, "apps/learner/public", relativePath);
+    requiredPath(file, `asset ${record.path}`);
+    return { path: String(record.path), sha256: sha256(file) };
+  }).sort((left, right) => left.path.localeCompare(right.path));
+  return createHash("sha256").update(JSON.stringify(entries)).digest("hex");
+}
+const ASSET_CONTENT_SET_HASH = assetContentSetHash();
 
 function crlf(content) {
   return content.replace(/\r?\n/gu, "\r\n");
@@ -84,7 +96,12 @@ function writeProvenance(folder, platform, runtimeSha256) {
     nodeBinarySha256: runtimeSha256,
     pyodideVersion: pyodidePackage.version,
     pyodideRuntimeHashes: pyodideRuntimeHashes(),
-    assetManifestHash,
+    // MANIFEST_FILE_SHA256 identifies the manifest bytes. It does not identify
+    // the referenced image contents. Keep the old name only as a compatibility
+    // alias; new consumers must use the two explicit fields below.
+    assetManifestHash: MANIFEST_FILE_SHA256,
+    MANIFEST_FILE_SHA256,
+    ASSET_CONTENT_SET_HASH,
     buildToolchain: {
       builderNode: process.version,
       viteVersion: JSON.parse(readFileSync(join(root, "node_modules/vite/package.json"), "utf8")).version,
