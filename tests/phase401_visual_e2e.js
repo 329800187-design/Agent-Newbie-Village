@@ -77,8 +77,16 @@ async function main() {
     })));
     await check("eight Boss gallery images", await page.locator('[data-testid="world-boss-gallery"] .boss-gallery-card').count() === 8);
     await check("24 terrain images integrated", await page.locator('[data-testid="world-territories"] [data-terrain-asset]').count() === 24);
-    for (const locator of [page.locator('.world-card__scene-art'), page.locator('.world-boss__art img')]) await locator.evaluateAll(images => images.forEach(image => image.scrollIntoView({ block: "center", behavior: "instant" })));
-    await page.waitForTimeout(300);
+    const loadLazyImages = async locator => {
+      for (let index = 0; index < await locator.count(); index += 1) {
+        const image = locator.nth(index);
+        await image.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+        const handle = await image.elementHandle();
+        if (handle) await page.waitForFunction(element => element.complete && element.naturalWidth > 0, handle, { timeout: 15_000 });
+      }
+    };
+    await loadLazyImages(page.locator('.world-card__scene-art'));
+    await loadLazyImages(page.locator('.world-boss__art img'));
     await check("world map and main art are loaded", await page.locator('.world-card__scene-art').evaluateAll(images => images.length === 8 && images.every(image => image.complete && image.naturalWidth > 0)));
     await check("Boss art is loaded", await page.locator('.world-boss__art img').evaluateAll(images => images.length === 8 && images.every(image => image.complete && image.naturalWidth > 0)));
     await screenshot("desktop-home-map", { fullPage: true });
