@@ -19,8 +19,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck:phase2
       - run: npm run test:teaching:quality:303
-      - run: npm run test:desktop
       - run: npm run build:desktop:win
+      - run: npm run test:desktop
       - run: npm run test:windows:ci:smoke
       - name: Upload Windows artifacts
         if: always()
