@@ -15,21 +15,22 @@ export type ProgressEvent = { id: string; unitId: string } & (
 );
 type Unit = Pick<CourseUnit, "unitId" | "prerequisites">;
 function completed(state?: UnitProgress) { return state === "COMPLETED" || state === "MASTERED"; }
-function identifier(value: unknown) { return typeof value === "string" && value.trim().length > 0; }
+function identifier(value: unknown): value is string { return typeof value === "string" && value.trim().length > 0; }
 
 class Projection {
   readonly states: Record<string, UnitProgress> = Object.create(null);
   readonly achievements = new Set<string>();
   private readonly passes = new Map<string, ProgressEvidence[]>();
   xp = 0;
-  constructor(private readonly course: readonly Unit[]) {
+  constructor(private readonly course: readonly Unit[], private readonly historicalEventIds = new Set<string>()) {
     for (const unit of course) this.states[unit.unitId] = unit.prerequisites.length ? "LOCKED" : "AVAILABLE";
   }
 
   apply(event: ProgressEvent) {
     const { id, unitId, kind } = event;
     const state = this.states[unitId];
-    if (!identifier(id) || !identifier(unitId) || !state || state === "LOCKED") throw Error("UNIT_UNAVAILABLE");
+    const isHistorical = this.historicalEventIds.has(id);
+    if (!identifier(id) || !identifier(unitId) || !state || (state === "LOCKED" && !isHistorical)) throw Error("UNIT_UNAVAILABLE");
     if (kind === "start") {
       if (!completed(state)) this.states[unitId] = "IN_PROGRESS";
       return;
@@ -87,7 +88,9 @@ export class ProgressStore {
   constructor(private readonly repository: PrototypeRepository, private readonly course: readonly Unit[] = COURSE_UNITS) {}
 
   private project(tx: PrototypeTransaction) {
-    const projection = new Projection(this.course);
+    const migration = tx.get("course-migration/agent-village-3.0.1");
+    const historicalEventIds = new Set(isRecord(migration) && Array.isArray(migration.historicalEventIds) ? migration.historicalEventIds.filter(identifier) : []);
+    const projection = new Projection(this.course, historicalEventIds);
     for (const [key, value] of tx.entries("event/")) {
       const event = value as ProgressEvent;
       if (key !== "event/" + event.id) throw Error("INVALID_EVENT_ID");
@@ -122,4 +125,8 @@ export class ProgressStore {
       return true;
     });
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
 }

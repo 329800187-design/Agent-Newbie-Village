@@ -1,6 +1,9 @@
 {
   "name": "agent-village-skeleton-tests",
+  "version": "3.0.1",
+  "description": "Agent 新手村 · 本地优先 AI 应用构建与实践训练系统",
   "private": true,
+  "main": "apps/desktop/main.mjs",
   "engines": {
     "node": ">=22.12.0 <23 || >=24.0.0 <25 || >=26.0.0 <27"
   },
@@ -12,14 +15,23 @@
     "test:onboarding": "node tests/test_onboarding.js",
     "test:browser": "npm run test:runtime && npm run test:onboarding",
     "test:phase2": "vitest run --config vitest.config.ts",
+    "test:desktop": "node tests/test_desktop_contract.js",
+    "test:desktop:native": "node tests/test_desktop_native_ui.cjs",
+    "test:desktop:native:uat": "node tests/test_desktop_native_uat.cjs",
     "typecheck:phase2": "tsc -p tsconfig.phase2.json --noEmit",
     "build:learner": "vite build --config apps/learner/vite.config.ts",
     "dev:learner": "vite --config apps/learner/vite.config.ts",
+    "desktop:dev": "electron apps/desktop/main.mjs",
+    "build:desktop:mac": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --mac dmg",
+    "build:desktop:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --x64 --win nsis zip",
+    "build:desktop:dir": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --dir",
     "package:phase5": "node tools/package_phase50.mjs",
     "assets:phase4.0.1": "node tools/generate_phase401_asset_manifest.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0",
     "playwright-core": "1.61.1",
     "pyodide": "314.0.8",
     "typescript": "5.9.3",

@@ -1,7 +1,7 @@
 import { LEGACY_MAPPINGS } from "./mapping";
-import { COURSE_UNITS } from "./registry";
 import type { CourseManifest, LevelManifest, UnitManifest, WorldManifest } from "./content-loader";
 import { PHASE32_LESSON_REGISTRY } from "./phase32-lessons";
+import { PHASE301_COURSE_UNITS, PHASE301_CURRICULUM_VERSION } from "./phase301-curriculum";
 import { WORLD_REGISTRY } from "./world-registry";
 import type { LegacyCompletionPolicy } from "./types";
 import { createContentLoader, type ContentLoader } from "./content-loader";
@@ -61,7 +61,7 @@ function makeWorlds(): { worlds: WorldManifest[]; levels: LevelManifest[] } {
 
 const { worlds, levels } = makeWorlds();
 
-const unitManifest: UnitManifest[] = COURSE_UNITS.map(unit => ({
+const unitManifest: UnitManifest[] = PHASE301_COURSE_UNITS.map(unit => ({
   unitId: unit.unitId,
   title: levelTitles[unit.unitId] ?? unit.unitId,
   lessonIds: [`phase32-${unit.unitId}`],
@@ -69,15 +69,15 @@ const unitManifest: UnitManifest[] = COURSE_UNITS.map(unit => ({
 }));
 
 export const PHASE32_COURSE_MANIFEST: CourseManifest = {
-  courseId: "agent-newbie-village-2.0",
-  contentVersion: "phase3.2-product-integration-v1",
+  courseId: "agent-newbie-village-3.0.1",
+  contentVersion: PHASE301_CURRICULUM_VERSION,
   worlds,
   levels,
   units: unitManifest,
   lessons: [...PHASE32_LESSON_REGISTRY],
 };
 
-export const PHASE32_STATUS_MATRIX: readonly Phase32StatusRow[] = COURSE_UNITS.map(unit => {
+export const PHASE32_STATUS_MATRIX: readonly Phase32StatusRow[] = PHASE301_COURSE_UNITS.map(unit => {
   const lesson = PHASE32_LESSON_REGISTRY.find(item => item.unitId === unit.unitId);
   if (!lesson) throw new Error(`PHASE32_LESSON_MISSING:${unit.unitId}`);
   const isOptional = optional.has(unit.unitId);
@@ -92,7 +92,7 @@ export const PHASE32_STATUS_MATRIX: readonly Phase32StatusRow[] = COURSE_UNITS.m
 });
 
 export function createPhase32ContentLoader(): ContentLoader {
-  return createContentLoader(PHASE32_COURSE_MANIFEST, { unitRegistry: COURSE_UNITS, legacyMappings: LEGACY_MAPPINGS });
+  return createContentLoader(PHASE32_COURSE_MANIFEST, { unitRegistry: PHASE301_COURSE_UNITS, legacyMappings: LEGACY_MAPPINGS });
 }
 
 export const PHASE32_LEGACY_COMPLETION_POLICIES: readonly LegacyCompletionPolicy[] = [

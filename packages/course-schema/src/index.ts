@@ -19,3 +19,6 @@ export * from "./phase4-asset-metadata";
 export * from "./phase5-curriculum";
 export * from "./phase5-boss-challenges";
 export * from "./phase5-error-teaching";
+export * from "./phase30-curriculum";
+export * from "./phase30-content";
+export * from "./phase301-curriculum";
