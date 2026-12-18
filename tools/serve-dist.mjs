@@ -1,12 +1,13 @@
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
-import { extname, join, resolve } from "node:path";
+import { extname, join, posix, resolve, win32 } from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
 import { PRODUCT_MARKER, PRODUCT_SERVER_IDENTITY } from "./local-runtime.mjs";
 import { resolveStaticPath } from "./path-boundary.mjs";
 
 const root = resolve(fileURLToPath(new URL("../dist/learner/", import.meta.url)));
+const pathApi = process.platform === "win32" ? win32 : posix;
 const args = new Map();
 for (let index = 2; index < process.argv.length; index += 2) args.set(process.argv[index], process.argv[index + 1]);
 const host = args.get("--host") ?? "127.0.0.1";
@@ -52,7 +53,7 @@ const server = createServer((request, response) => {
     response.end("BAD_REQUEST");
     return;
   }
-  const { candidate, safe } = resolveStaticPath(root, requestPath);
+  const { candidate, safe } = resolveStaticPath(root, requestPath, pathApi);
   let isFile = false;
   try { isFile = safe && existsSync(candidate) && statSync(candidate).isFile(); } catch { isFile = false; }
   if (!isFile) {
