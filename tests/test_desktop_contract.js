@@ -13,11 +13,13 @@ const mainPath = path.join(ROOT, "apps/desktop/main.mjs");
 const preloadPath = path.join(ROOT, "apps/desktop/preload.cjs");
 const builderPath = path.join(ROOT, "apps/desktop/electron-builder.json");
 const shellPath = path.join(ROOT, "apps/learner/src/phase32-shell.ts");
+const learnerIndexPath = path.join(ROOT, "apps/learner/index.html");
 const packageJson = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
 const builder = JSON.parse(fs.readFileSync(builderPath, "utf8"));
 const main = fs.readFileSync(mainPath, "utf8");
 const preload = fs.readFileSync(preloadPath, "utf8");
 const shell = fs.readFileSync(shellPath, "utf8");
+const learnerIndex = fs.readFileSync(learnerIndexPath, "utf8");
 
 let passed = 0;
 let failed = 0;
@@ -94,6 +96,7 @@ async function stop(child) {
   check(shell.includes('"api"') && shell.includes('"retrieval"') && shell.includes("runLocalRetrievalLab"), "API and retrieval labs are wired to the unified workbench");
   check(shell.includes("INDEPENDENT_INPUT_REQUIRED") && shell.includes("independentContext"), "independent mode requires new runtime evidence");
   check(packageJson.version === "3.0.3", "package version is 3.0.3");
+  check(learnerIndex.includes("Agent 新手村 3.0.3 · 桌面学习版") && learnerIndex.includes('content="agent-village-3.0.3"'), "learner document identity is 3.0.3");
   check(packageJson.scripts["desktop:dev"] === "electron apps/desktop/main.mjs", "desktop development entry is declared");
   check(packageJson.scripts["build:desktop:win"].includes("--x64"), "Windows build command pins x64 architecture");
   check(packageJson.scripts["test:desktop:native"] === "node tests/test_desktop_native_ui.cjs", "native desktop smoke test is runnable");
