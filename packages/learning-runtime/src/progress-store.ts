@@ -88,8 +88,15 @@ export class ProgressStore {
   constructor(private readonly repository: PrototypeRepository, private readonly course: readonly Unit[] = COURSE_UNITS) {}
 
   private project(tx: PrototypeTransaction) {
-    const migration = tx.get("course-migration/agent-village-3.0.1");
-    const historicalEventIds = new Set(isRecord(migration) && Array.isArray(migration.historicalEventIds) ? migration.historicalEventIds.filter(identifier) : []);
+    const migrations = [
+      tx.get("course-migration/agent-village-3.0.1"),
+      tx.get("course-migration/agent-village-3.0.2"),
+    ];
+    const historicalEventIds = new Set(
+      migrations.flatMap(migration => isRecord(migration) && Array.isArray(migration.historicalEventIds)
+        ? migration.historicalEventIds.filter(identifier)
+        : []),
+    );
     const projection = new Projection(this.course, historicalEventIds);
     for (const [key, value] of tx.entries("event/")) {
       const event = value as ProgressEvent;

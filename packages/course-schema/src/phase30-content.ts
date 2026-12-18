@@ -13,7 +13,7 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "agent-architecture-boundaries",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.1-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.2-curriculum-v1",
     lastReviewedAt: "2026-12-18",
     sourceReference: "local-course-contract",
     compatibilityStatus: "STABLE",
@@ -23,7 +23,7 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "runtime-evidence-and-safety",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.1-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.2-curriculum-v1",
     lastReviewedAt: "2026-12-18",
     sourceReference: "local-runtime-contract",
     compatibilityStatus: "STABLE",
@@ -33,7 +33,7 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "model-and-api-reference",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.1-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.2-curriculum-v1",
     lastReviewedAt: "2026-12-18",
     sourceReference: "offline-technology-reference",
     compatibilityStatus: "DYNAMIC_REVIEW_REQUIRED",

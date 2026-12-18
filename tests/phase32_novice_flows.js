@@ -25,19 +25,24 @@ function waitForServer(url, timeoutMs = 15_000) {
 async function ready(page) {
   await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle" });
   await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
+  await page.click('[data-nav="task"]');
+  await page.waitForSelector('[data-testid="lesson-scaffold"]');
 }
 
 async function noviceA(page) {
   await ready(page);
   const visibleGoal = await page.locator('[data-testid="lesson-goal"]').textContent();
   const visibleTask = await page.locator('[data-testid="lesson-operation"]').textContent();
-  await page.locator('[data-field="exercise-json"]').fill("{}");
   await page.click('[data-action="run-phase32-exercise"]');
   await page.waitForFunction(() => document.querySelector('[data-testid="exercise-status"]')?.textContent?.includes("FAILED"));
   await page.click('[data-action="phase32-hint"]');
   const hint = await page.locator('[data-testid="exercise-hint"]').textContent();
   await page.click('[data-action="retry-phase32-exercise"]');
-  await page.locator('[data-field="exercise-json"]').fill(JSON.stringify({ classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "visible-fixture" } }));
+  await page.selectOption('[data-exercise-field="classFact"]', "FACT");
+  await page.selectOption('[data-exercise-field="classInference"]', "INFERENCE");
+  await page.selectOption('[data-exercise-field="classUnknown"]', "UNKNOWN");
+  await page.fill('[data-exercise-field="sourceFact"]', "visible-fixture");
+  await page.fill('[data-exercise-field="decision"]', "保留未知项并回查来源");
   await page.click('[data-action="run-phase32-exercise"]');
   await page.waitForFunction(() => document.querySelector('[data-testid="exercise-status"]')?.textContent?.includes("COMPLETED"));
   return { profile: "NOVICE_A", visibleGoal, visibleTask: Boolean(visibleTask), hintVisible: Boolean(hint) };
@@ -48,7 +53,11 @@ async function noviceB(page) {
   const schema = await page.locator('[data-testid="exercise-schema"]').textContent();
   await page.click('[data-action="phase32-hint"]');
   const firstHint = await page.locator('[data-testid="exercise-hint"]').textContent();
-  await page.locator('[data-field="exercise-json"]').fill(JSON.stringify({ classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "notes.md" } }));
+  await page.selectOption('[data-exercise-field="classFact"]', "FACT");
+  await page.selectOption('[data-exercise-field="classInference"]', "INFERENCE");
+  await page.selectOption('[data-exercise-field="classUnknown"]', "UNKNOWN");
+  await page.fill('[data-exercise-field="sourceFact"]', "notes.md");
+  await page.fill('[data-exercise-field="decision"]', "保留未知项并回查来源");
   await page.click('[data-action="run-phase32-exercise"]');
   await page.waitForFunction(() => document.querySelector('[data-testid="exercise-status"]')?.textContent?.includes("COMPLETED"));
   return { profile: "NOVICE_B", schemaVisible: Boolean(schema), hintVisible: Boolean(firstHint), completed: true };
@@ -56,7 +65,9 @@ async function noviceB(page) {
 
 async function noviceC(page) {
   await ready(page);
+  await page.click('[data-nav="labs"]');
   await page.click('[data-lab="python"]');
+  await page.waitForSelector('[data-testid="python-practice-flow"]');
   await page.locator('[data-field="python-code"]').fill('print(input["value"] + 1)');
   await page.locator('[data-field="python-input"]').fill('{"value":4}');
   await page.locator('[data-field="python-files"]').fill("{}");

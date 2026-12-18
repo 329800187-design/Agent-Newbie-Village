@@ -22,3 +22,4 @@ export * from "./phase5-error-teaching";
 export * from "./phase30-curriculum";
 export * from "./phase30-content";
 export * from "./phase301-curriculum";
+export * from "./phase302-teaching-quality";

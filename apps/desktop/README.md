@@ -1,4 +1,4 @@
-# Agent 新手村 3.0.1 桌面壳
+# Agent 新手村 3.0.2 桌面学习版
 
 桌面壳复用现有 `dist/learner`、课程 Runtime 和本地静态服务，不创建第二套学习引擎。
 
@@ -31,4 +31,6 @@ CSC_IDENTITY_AUTO_DISCOVERY=false npm run build:desktop:win
 
 构建脚本明确固定 macOS `arm64` 和 Windows `x64`。没有证书时，构建仍会生成可测试包，但不会伪造 Apple 公证或 Windows 代码签名。
 
-3.0.1 保留 Phase 5.1 的世界地图、角色和动效，并把课程页面改为“为什么 → 日常例子 → 最小示例 → 跟着做 → 观察 → 渐进提示 → 独立挑战”的教学循环。桌面版把 `SaveRepository` 和 IndexedDB 作为唯一学习状态来源；每次 canonical save 成功后，Preload 通过受控 IPC 将带 Hash 的完整产品备份原子写入 `userData/backups/latest.json`。设置页可以打开备份目录，手动导出/验证/恢复仍然走原有的 Hash 校验和补偿回滚流程。
+3.0.2 继承 Phase 5.1 的世界地图、角色和动效，并把课程页面落实为“为什么 → 日常例子 → 最小示例 → 一次动作 → 真实运行 → 失败解释 → 修复 → 独立迁移”的教学闭环。每个 Unit 都有完全跟随、引导练习和独立挑战三种模式；独立挑战要求新的输入场景、运行收据、Trace 和 Artifact，不能用完成勾选代替运行。桌面版把 `SaveRepository` 和 IndexedDB 作为唯一学习状态来源；每次 canonical save 成功后，Preload 通过受控 IPC 将带 Hash 的完整产品备份原子写入 `userData/backups/latest.json`。设置页可以打开备份目录，手动导出/验证/恢复仍然走原有的 Hash 校验和补偿回滚流程。
+
+首次学习建议：先看“第一次学习”卡片，点击“下一步”推进一个动作；进入当前任务后使用基础表单，不需要安装 Python、Node.js、Git 或 VS Code。出现 FAILED 时先读“发生在哪里 / 为什么 / 检查什么 / 最小修改”，再点击“重新尝试”。

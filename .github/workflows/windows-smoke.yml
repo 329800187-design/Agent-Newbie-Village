@@ -1,0 +1,32 @@
+name: Agent 新手村 Windows x64 smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "restart-2026/agent-newbie-village-3.0-desktop"
+
+jobs:
+  windows-x64:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.12.0
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck:phase2
+      - run: npm run test:desktop
+      - run: npm run build:desktop:win
+      - run: npm run test:windows:ci:smoke
+      - name: Upload Windows artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-village-windows-x64
+          path: |
+            release/phase3.0-desktop/*win-x64.exe
+            release/phase3.0-desktop/*win-x64.zip
+            release/phase3.0-desktop/win-unpacked

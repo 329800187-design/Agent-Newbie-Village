@@ -1,5 +1,6 @@
 import type { Phase32LessonContent } from "../../../packages/course-schema/src/phase32-lessons";
 import { getPhase301TeachingFlow } from "../../../packages/course-schema/src/phase301-curriculum";
+import { phase302UnitQuality } from "../../../packages/course-schema/src/phase302-teaching-quality";
 
 export interface LessonRenderState {
   failureCount: number;
@@ -18,6 +19,7 @@ const esc = (value: string): string => value
 
 export function renderLessonMarkup(lesson: Phase32LessonContent, state: LessonRenderState): string {
   const flow = getPhase301TeachingFlow(lesson.unitId);
+  const quality = phase302UnitQuality(lesson.unitId);
   const hintCount = Math.min(lesson.hints.length, Math.max(state.failureCount, state.hintLevel ?? 0));
   const hints = hintCount === 0 ? "<p class=\"small\">第一次错误后显示方向提示，不会直接给答案。</p>" : lesson.hints.slice(0, hintCount).map((hint, index) => `<li data-hint-level=\"${index + 1}\">${esc(hint)}</li>`).join("");
   const mode = state.teachingMode ?? "GUIDED";
@@ -27,8 +29,8 @@ export function renderLessonMarkup(lesson: Phase32LessonContent, state: LessonRe
   const independent = state.exerciseStatus === "COMPLETED" || state.exerciseStatus === "MASTERED" ? `<section class=\"lesson-independent\" data-testid=\"lesson-independent\"><span class=\"eyebrow\">独立挑战 · 不下发标准答案</span><p>${esc(flow.independentChallenge)}</p><p class=\"small\">换一份输入，保留新的 runId、Trace 和 Artifact，再解释你的选择。</p></section>` : `<section class=\"lesson-independent lesson-independent--locked\" data-testid=\"lesson-independent\"><span class=\"eyebrow\">独立挑战</span><p>先完成一次跟着做练习，观察真实结果后解锁新的输入。</p></section>`;
   return `<article class="lesson-renderer" data-testid="lesson-renderer" data-unit-id="${esc(lesson.unitId)}">
     <section class="lesson-goal-card" data-testid="lesson-goal-card"><span class="eyebrow">第一步 · 为什么学 · 目标卡</span><h3>${esc(lesson.title)}</h3><p data-testid="lesson-why">${esc(flow.why)}</p><p data-testid="lesson-goal">${esc(lesson.learningGoals.join("；"))}</p><p class="lesson-everyday-example"><strong>日常例子：</strong>${esc(flow.everydayExample)}</p><p class="small">学会后：${esc(lesson.outcome)}</p></section>
-    <section class="lesson-minimum-example" data-testid="lesson-minimum-example"><span class="eyebrow">第二步 · 最小可运行示例</span><p>${esc(flow.minimumRunnableExample)}</p><p class="small">先运行一个足够小的例子，再增加复杂度；结果由本地 Runtime 生成。</p></section>
-    <section class="lesson-scaffold" data-testid="lesson-scaffold"><div class="section-heading"><div><span class="eyebrow">第三步 · 逐级减少提示 · 动手任务</span><p class="small">当前模式：${esc(activeStep.label)}</p></div><div class="lesson-mode-buttons">${modeButtons}</div></div><p>${esc(activeStep.instruction)}</p><ol>${flow.guidedOperation.map(step => `<li>${esc(step)}</li>`).join("")}</ol><p class="small">观察：${esc(flow.observableResult)}</p></section>
+    <section class="lesson-minimum-example" data-testid="lesson-minimum-example"><span class="eyebrow">第二步 · 最小可运行示例</span><p>${esc(flow.minimumRunnableExample)}</p><p class="small">先运行一个足够小的例子，再增加复杂度；结果由本地 Runtime 生成。</p><div class="lesson-term" data-testid="lesson-term"><strong>${esc(quality.firstTerm.term)}</strong><span>${esc(quality.firstTerm.plainLanguage)}</span><small>第一次遇到它：${esc(quality.firstTerm.firstUse)} · 在 Agent 中：${esc(quality.firstTerm.practicalUse)}</small></div></section>
+    <section class="lesson-scaffold" data-testid="lesson-scaffold"><div class="section-heading"><div><span class="eyebrow">第三步 · 逐级减少提示 · 动手任务</span><p class="small">当前模式：${esc(activeStep.label)}</p></div><div class="lesson-mode-buttons">${modeButtons}</div></div><p>${esc(activeStep.instruction)}</p><ol data-testid="lesson-operation">${flow.guidedOperation.map(step => `<li>${esc(step)}</li>`).join("")}</ol><p class="small">观察：${esc(flow.observableResult)}</p><p class="small">本关实际动作：${esc(quality.learnerAction)}</p></section>
     <section data-testid="lesson-hints"><span class="eyebrow">第四步 · 提示与分步骤解析 · 渐进提示</span><div class="lesson-help-actions"><button type="button" class="ghost" data-action="lesson-hint">提示一下</button><button type="button" class="ghost" data-action="lesson-breakdown">分步骤解析</button><button type="button" class="ghost" data-action="lesson-principle">查看原理</button><button type="button" class="ghost" data-action="lesson-retry">重新尝试</button></div><ol>${hints}</ol><p class="small">失败证据：${esc(lesson.failureEvidence.join("；"))}</p><p class="small">诊断：${esc(lesson.diagnostics.join("；"))}</p></section>
     ${failureTeaching}
     ${independent}

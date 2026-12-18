@@ -17,6 +17,13 @@ const area = (name: string, field: string, current: Phase32ExerciseInput, placeh
 const select = (name: string, field: string, current: Phase32ExerciseInput, options: string[]): string => label(name, `<select data-exercise-field="${field}"><option value="">请选择</option>${options.map(option => `<option value="${esc(option)}" ${value(current, field) === option ? "selected" : ""}>${esc(option)}</option>`).join("")}</select>`);
 const checkbox = (name: string, field: string, current: Phase32ExerciseInput, fallback = false): string => label(name, `<input type="checkbox" data-exercise-field="${field}" ${checked(current, field, fallback)}>`, "需要用户明确勾选");
 
+export interface ExerciseRendererOptions {
+  teachingMode?: "GUIDED" | "ASSISTED" | "INDEPENDENT";
+  learnerAction?: string;
+  observableResult?: string;
+  allowAdvancedInput?: boolean;
+}
+
 function workflowFixture(current: Phase32ExerciseInput): string {
   const order = Array.isArray(current.logicOrder) ? current.logicOrder.map(String).join(",") : "start,input,validate,out";
   return `<div class="logic-blocks" data-testid="logic-blocks"><p class="small">用逗号调整积木顺序；Boss 场景可选择分支恢复路径。</p><label class="exercise-field"><span>执行路径</span><select data-exercise-field="workflowPath"><option value="linear" ${value(current, "workflowPath") !== "branch" ? "selected" : ""}>线性校验</option><option value="branch" ${value(current, "workflowPath") === "branch" ? "selected" : ""}>条件分支 + 恢复</option></select></label><input data-exercise-field="logicOrder" value="${esc(order)}" placeholder="start,input,validate,out"><div class="logic-preview">${order.split(",").map((item, index) => `<button type="button" class="logic-block" data-logic-value="${esc(item.trim())}" data-logic-index="${index}">${esc(item.trim() || "空积木")}</button>`).join(" → ")}</div></div>`;
@@ -77,9 +84,24 @@ export function renderExerciseRenderer(
   definition: Phase32ExerciseDefinition,
   current: Phase32ExerciseInput = {},
   exerciseTypeOverride?: Phase32ExerciseType,
+  options: ExerciseRendererOptions = {},
 ): void {
   const exerciseType = exerciseTypeOverride ?? definition.exerciseType;
-  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer" data-exercise-type="${esc(exerciseType)}"><div class="exercise-renderer__header"><strong>${esc(exerciseType)}</strong><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div>${controls(exerciseType, current)}<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details><p class="small">基础表单只提交学习者输入；执行状态、stdout、Trace、Artifact 和 Receipt 均由运行时产生。</p></section>`;
+  const mode = options.teachingMode ?? "GUIDED";
+  const modeLabel = mode === "GUIDED" ? "完全跟随" : mode === "ASSISTED" ? "引导练习" : "独立挑战";
+  const modeHelp = mode === "GUIDED"
+    ? "先完成一个动作；不要急着填写其他东西，运行结果会告诉你下一步。"
+    : mode === "ASSISTED"
+      ? "系统只给方向和检查点，输入、运行和修复由你完成。"
+      : "系统不下发答案；请换一个输入场景，并说明你为什么这样做。";
+  const independentFields = mode === "INDEPENDENT"
+    ? `<section class="independent-proof" data-testid="independent-proof"><span class="eyebrow">独立证据</span><label class="exercise-field"><span>新的输入场景</span><textarea data-exercise-field="independentContext" placeholder="例如：把这套方法用在一份新的项目周报上"></textarea><small>至少说明你换了什么资料或目标。</small></label><label class="exercise-field"><span><input type="checkbox" data-exercise-field="independentInput"> 我确认这次没有复制训练输入</span></label></section>`
+    : "";
+  const advanced = options.allowAdvancedInput === true && mode !== "GUIDED" && mode !== "INDEPENDENT"
+    ? `<details class="advanced-input"><summary>高级 JSON（可选）</summary><textarea data-field="exercise-json-advanced" placeholder="高级用户可以直接提交结构化 JSON"></textarea></details>`
+    : "";
+  const action = options.learnerAction ? `<section class="guided-action" data-testid="guided-action"><span class="eyebrow">这一轮只做</span><strong>${esc(options.learnerAction)}</strong>${options.observableResult ? `<small>运行后观察：${esc(options.observableResult)}</small>` : ""}</section>` : "";
+  container.innerHTML = `<section class="exercise-renderer" data-testid="exercise-renderer" data-exercise-type="${esc(exerciseType)}" data-teaching-mode="${mode}"><div class="exercise-renderer__header"><div><strong>${esc(exerciseType)}</strong><span class="small"> · ${modeLabel}</span></div><span class="small">${esc(definition.validatorSpec.inputContract)}</span></div><p class="mode-help" data-testid="mode-help">${esc(modeHelp)}</p>${action}${controls(exerciseType, current)}${independentFields}${advanced}<p class="small">基础表单只提交学习者输入；执行状态、stdout、Trace、Artifact 和 Receipt 均由运行时产生。</p></section>`;
   container.querySelectorAll<HTMLButtonElement>("[data-logic-value]").forEach(button => button.addEventListener("click", () => {
     const input = container.querySelector<HTMLInputElement>('[data-exercise-field="logicOrder"]');
     if (!input) return;

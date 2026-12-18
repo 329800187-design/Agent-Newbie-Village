@@ -8,6 +8,7 @@ import {
   phase4WorldMapPath,
 } from "../../../packages/course-schema/src/phase4-visual-registry";
 import { WORLD_REGISTRY } from "../../../packages/course-schema/src/world-registry";
+import { phase302WorldContract } from "../../../packages/course-schema/src/phase302-teaching-quality";
 import type { UnitProgress } from "../../../packages/learning-runtime/src/progress-store";
 
 export interface Phase32MapProgress {
@@ -98,6 +99,7 @@ export function renderPhase32WorldMap(
   const pins = WORLD_REGISTRY.map((world, index) => renderMapPin(world, index, progress)).join("");
   const territories = WORLD_REGISTRY.map((world, index) => {
     const art = PHASE4_WORLD_ART_REGISTRY.find(item => item.worldId === world.worldId);
+    const contract = phase302WorldContract(world.worldId);
     const completedRequired = completedCount(world.requiredUnitIds, progress);
     const completedOptional = completedCount(world.optionalUnitIds, progress);
     const available = world.unitIds.filter(unitId => progress.states[unitId] && progress.states[unitId] !== "LOCKED").length;
@@ -124,6 +126,7 @@ export function renderPhase32WorldMap(
       <div class="world-card__content">
         <div class="world-card__header"><div><span class="eyebrow">${esc(mainlineLabel)}</span><h3>${esc(world.title)}</h3><p>${esc(world.objective)}</p><p class="world-card__narrative">${esc(art?.narrative ?? "沿路线前进，保留每一步证据。")}</p></div><div class="world-card__guide" aria-hidden="true"><img src="${phase4CharacterActionPath(characterId, characterAction)}" alt="" loading="lazy" decoding="async" /></div><span class="small">${esc(world.characterFocus)}</span></div>
         <div class="world-progress" aria-label="${esc(`${world.title}主线完成度`)}"><div class="world-progress__meta"><span>主线进度</span><strong>${completedRequired}/${world.requiredUnitIds.length} · ${percentage}%</strong></div><div class="world-progress__track"><span style="width:${percentage}%"></span></div><small>${available ? `${available} 个节点已开放` : "完成前置任务后开放"}</small><div class="world-progress__meta"><span>选修探索</span><strong>${world.optionalUnitIds.length ? `${completedOptional}/${world.optionalUnitIds.length} · ${optionalPercentage}%` : "无选修"}</strong></div><small>${world.optionalUnitIds.length ? "选修挑战不阻塞主线" : "本世界全部为主线"}</small></div>
+        <details class="world-learning-contract" data-testid="world-learning-contract" data-world-contract="${esc(world.worldId)}"><summary>本世界学习目标与 Boss 边界</summary><p><strong>学习目标：</strong>${esc(contract.learningGoal)}</p><p><strong>核心实践：</strong>${esc(contract.corePractice)}</p><p><strong>阶段作品：</strong>${esc(contract.artifact)}</p><p><strong>能力：</strong>${esc(contract.capabilities.join("、"))}</p><p><strong>Boss 只考察：</strong>${esc(contract.bossScope)}</p><p><strong>通关后：</strong>${esc(contract.completionSummary)} · 下一世界：${esc(contract.nextWorldBridge)}</p></details>
         <div class="world-route" data-route="${esc(world.worldId)}" data-route-count="${world.unitIds.length}"><div class="world-route__legend"><span>入口</span><span class="world-route__legend-line"></span><span>主线路径</span><span class="world-route__legend-line world-route__legend-line--boss"></span><span>终点 / 选修探索</span></div><div class="world-route__trail" aria-hidden="true"></div><div class="world-levels">${routeNodes}</div></div>
         <div class="world-card__terrain-gallery" data-testid="terrain-gallery-${esc(world.worldId)}">${terrainGallery}</div>
         <div class="world-boss" data-boss-state="${progress.bosses?.[world.worldId] ? "DEFEATED" : state}"><div class="world-boss__art"><img src="${art ? phase4BossPath(art) : ""}" alt="${esc(art?.bossName ?? `${world.title} Boss`)}" loading="${index === 0 ? "eager" : "lazy"}" decoding="async" /><span class="world-boss__badge">${progress.bosses?.[world.worldId] ? "DEFEATED" : "BOSS"}</span></div><div><span>终点挑战 · BOSS</span><strong>${esc(art?.bossName ?? world.bossChallenge)}</strong><small>${esc(art?.bossRole ?? world.bossChallenge)}</small><small>通关条件：${esc(world.completionCondition)}</small><small>探索奖励：${esc(world.reward)}</small><button type="button" class="boss-launch" data-boss-challenge="${esc(world.worldId)}" ${bossReady || progress.bosses?.[world.worldId] ? "" : "disabled"}>${progress.bosses?.[world.worldId] ? "查看通关证据" : bossReady ? "挑战 Boss" : world.requiredUnitIds.length ? "完成主线后解锁" : "完成选修后解锁"}</button></div></div>
