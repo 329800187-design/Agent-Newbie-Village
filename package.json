@@ -27,8 +27,8 @@
     "build:learner": "vite build --config apps/learner/vite.config.ts",
     "dev:learner": "vite --config apps/learner/vite.config.ts",
     "desktop:dev": "electron apps/desktop/main.mjs",
-    "build:desktop:mac": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --mac dmg",
-    "build:desktop:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --x64 --win nsis zip",
+    "build:desktop:mac": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --publish never --mac dmg",
+    "build:desktop:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --publish never --x64 --win nsis zip",
     "build:desktop:dir": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --dir",
     "package:phase5": "node tools/package_phase50.mjs",
     "assets:phase4.0.1": "node tools/generate_phase401_asset_manifest.mjs"
