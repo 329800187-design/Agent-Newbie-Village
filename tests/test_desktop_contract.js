@@ -106,6 +106,7 @@ async function stop(child) {
   check(packageJson.scripts["test:teaching:quality"] === "vitest run tests/phase302_teaching_quality.test.ts", "teaching quality contract test is runnable");
   check(packageJson.scripts["test:teaching:quality:303"] === "vitest run tests/phase303_curriculum_depth.test.ts", "3.0.3 AI curriculum depth test is runnable");
   check(packageJson.scripts["test:teaching:quality:304"] === "vitest run tests/phase304_final_experience.test.ts", "3.0.4 final experience contract test is runnable");
+  check(packageJson.scripts["test:studio:ui:304"] === "node tests/phase304_studio_ui.js", "3.0.4 Agent and Workflow Studio UI test is runnable");
   check(packageJson.scripts["test:zero-base:ui"] === "node tests/phase303_zero_base_ui.js", "3.0.3 zero-base UI path test is runnable");
   check(packageJson.scripts["test:zero-base:ui:304"] === "node tests/phase303_zero_base_ui.js", "3.0.4 zero-base UI path test is runnable");
   check(packageJson.scripts["test:virtual-learners"] === "node tests/phase302_virtual_learners.js", "virtual learner regression test is runnable");

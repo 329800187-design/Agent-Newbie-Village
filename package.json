@@ -21,6 +21,7 @@
     "test:teaching:quality": "vitest run tests/phase302_teaching_quality.test.ts",
     "test:teaching:quality:303": "vitest run tests/phase303_curriculum_depth.test.ts",
     "test:teaching:quality:304": "vitest run tests/phase304_final_experience.test.ts",
+    "test:studio:ui:304": "node tests/phase304_studio_ui.js",
     "test:virtual-learners": "node tests/phase302_virtual_learners.js",
     "test:zero-base:ui": "node tests/phase303_zero_base_ui.js",
     "test:zero-base:ui:304": "node tests/phase303_zero_base_ui.js",
