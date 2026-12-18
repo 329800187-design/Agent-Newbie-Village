@@ -30,7 +30,7 @@ async function ready(page) {
   await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY", null, { timeout: 20_000 });
   await page.waitForSelector('[data-testid="first-stage-plain-language"]');
   await page.click('[data-action="prologue-next"]');
-  await page.waitForFunction(() => document.querySelector('[data-testid="prologue-route"]')?.dataset.firstStageStep === "choose-goal", null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.querySelector('[data-testid="prologue-route"]')?.dataset.firstStageStep === "ai-boundary", null, { timeout: 5_000 });
   if (await page.locator('[data-testid="world-learning-contract"]').count() !== 8) throw new Error("WORLD_CONTRACT_UI_COUNT_MISMATCH");
   await page.click('[data-nav="task"]');
   await page.waitForSelector('[data-testid="lesson-scaffold"]');
@@ -131,7 +131,7 @@ async function learnerPythonBeginner(page) {
 }
 
 async function main() {
-  const report = new TestReport("Phase 3.0.2 virtual learner regression");
+  const report = new TestReport("Phase 3.0.3 virtual learner regression");
   const vite = spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   const results = {};

@@ -24,6 +24,7 @@ export * from "./memory-store";
 export * from "./artifact-store";
 export * from "./events";
 export * from "./context-builder";
+export * from "./retrieval-lab";
 export * from "./harness";
 export * from "./skill-lab";
 export * from "./mcp-lab";

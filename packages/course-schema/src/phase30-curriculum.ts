@@ -1,6 +1,6 @@
 import { PHASE32_LESSON_REGISTRY } from "./phase32-lessons";
 import { getPhase301TeachingFlow, type Phase301ScaffoldStep, type Phase301StageId } from "./phase301-curriculum";
-import { PHASE302_CURRICULUM_VERSION } from "./phase302-teaching-quality";
+import { PHASE303_CURRICULUM_VERSION } from "./phase303-ai-curriculum";
 
 export type Phase30LearningMode = "GUIDED" | "ASSISTED" | "INDEPENDENT";
 
@@ -55,7 +55,7 @@ export interface Phase30PrologueLesson {
   nextStep: string;
 }
 
-export const PHASE30_CURRICULUM_VERSION = PHASE302_CURRICULUM_VERSION;
+export const PHASE30_CURRICULUM_VERSION = PHASE303_CURRICULUM_VERSION;
 
 export const PHASE30_PROLOGUE: readonly Phase30PrologueLesson[] = [
   {

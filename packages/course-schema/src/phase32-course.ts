@@ -2,7 +2,7 @@ import { LEGACY_MAPPINGS } from "./mapping";
 import type { CourseManifest, LevelManifest, UnitManifest, WorldManifest } from "./content-loader";
 import { PHASE32_LESSON_REGISTRY } from "./phase32-lessons";
 import { PHASE301_COURSE_UNITS } from "./phase301-curriculum";
-import { PHASE302_CURRICULUM_VERSION } from "./phase302-teaching-quality";
+import { PHASE303_CURRICULUM_VERSION } from "./phase303-ai-curriculum";
 import { WORLD_REGISTRY } from "./world-registry";
 import type { LegacyCompletionPolicy } from "./types";
 import { createContentLoader, type ContentLoader } from "./content-loader";
@@ -70,8 +70,8 @@ const unitManifest: UnitManifest[] = PHASE301_COURSE_UNITS.map(unit => ({
 }));
 
 export const PHASE32_COURSE_MANIFEST: CourseManifest = {
-  courseId: "agent-newbie-village-3.0.2",
-  contentVersion: PHASE302_CURRICULUM_VERSION,
+  courseId: "agent-newbie-village-3.0.3",
+  contentVersion: PHASE303_CURRICULUM_VERSION,
   worlds,
   levels,
   units: unitManifest,

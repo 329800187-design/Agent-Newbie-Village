@@ -91,6 +91,7 @@ export class ProgressStore {
     const migrations = [
       tx.get("course-migration/agent-village-3.0.1"),
       tx.get("course-migration/agent-village-3.0.2"),
+      tx.get("course-migration/agent-village-3.0.3"),
     ];
     const historicalEventIds = new Set(
       migrations.flatMap(migration => isRecord(migration) && Array.isArray(migration.historicalEventIds)
