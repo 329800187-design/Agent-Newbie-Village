@@ -1,0 +1,4 @@
+BRANCH=restart-2026/agent-newbie-village-3.0-desktop
+BASELINE_HEAD=e335ad3b225af84d1b235f991ca441493a76e940
+SOURCE_COMMIT=3471eb7
+CURRICULUM_VERSION=agent-village-3.0.1-curriculum-v1

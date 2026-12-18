@@ -1,0 +1,31 @@
+TOOL_TRANSACTION=PHASE301_BEGINNER_CURRICULUM
+CHANGED_BRANCH=phase301_beginner_curriculum
+CHANGED_FIELD=CONTINUATION_VERIFICATION_MARKER=PHASE301_BEGINNER_CURRICULUM
+BASELINE_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs
+MODIFIED_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.modified.mjs
+DIFF_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.diff
+VERIFICATION_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/VERIFICATION.txt
+ROLLBACK_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/ROLLBACK.sh
+ROLLBACK_TEST_COPY=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/rollback-copy.mjs
+
+BASELINE_COMMAND=node --check /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs
+BASELINE_LITERAL_OUTPUT=""
+BASELINE_EXIT_STATUS=0
+BASELINE_SHA256=268c024087cfab12396c23920448a85b6d1c30a1fcf548cc5d1f12b0c618693a
+
+MODIFIED_COMMAND=node --check /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.modified.mjs
+MODIFIED_LITERAL_OUTPUT=""
+MODIFIED_EXIT_STATUS=0
+MODIFIED_SHA256=9566c5e9c4453a982372474f2936dec8ca13a44d9d67ae16b63a80b7e3bd8ca3
+
+ROLLBACK_COMMAND=sh /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/ROLLBACK.sh /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/rollback-copy.mjs /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs
+ROLLBACK_LITERAL_OUTPUT=ROLLBACK_RESTORED target=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/rollback-copy.mjs from=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs
+ROLLBACK_EXIT_STATUS=0
+ROLLBACK_RESTORED_SHA256=268c024087cfab12396c23920448a85b6d1c30a1fcf548cc5d1f12b0c618693a
+ROLLBACK_RESTORED_BEHAVIOR_COMMAND=node --check /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/rollback-copy.mjs
+ROLLBACK_RESTORED_BEHAVIOR_LITERAL_OUTPUT=""
+ROLLBACK_RESTORED_BEHAVIOR_EXIT_STATUS=0
+
+DIFF_COMMAND=diff -u /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.modified.mjs
+DIFF_SHA256=7cd3d015b4914ec6758a088b85a8655921d3d518b6f555cde7500cff4ddcc5f3
+OBSERVED_RESULT=MODIFIED_FILE_REMAINS_CHANGED; ROLLBACK_TEST_COPY_MATCHES_BASELINE=true

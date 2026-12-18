@@ -1,0 +1,84 @@
+{
+  "product": "Agent新手村 3.0.1 桌面学习版",
+  "curriculumVersion": "agent-village-3.0.1-curriculum-v1",
+  "sourceBranch": "restart-2026/agent-newbie-village-3.0-desktop",
+  "sourceCommit": "3471eb7",
+  "baselineHead": "e335ad3b225af84d1b235f991ca441493a76e940",
+  "deliveryRoot": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版",
+  "artifacts": {
+    "macOS.dmg": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/macOS/Agent新手村-Mac-ARM64.dmg",
+      "relativePath": "macOS/Agent新手村-Mac-ARM64.dmg",
+      "exists": true,
+      "bytes": 193366647,
+      "sha256": "83308c892692a59efca5bdf57763347e59032678d2c33df2b30c30377a87e1b2",
+      "mime": "application/x-apple-diskimage"
+    },
+    "macOS.appExecutable": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/macOS/Agent新手村.app/Contents/MacOS/Agent新手村",
+      "relativePath": "macOS/Agent新手村.app/Contents/MacOS/Agent新手村",
+      "exists": true,
+      "bytes": 33968,
+      "sha256": "16bca260dec520168429f1cc0081eeec1c95aa77dc342addfb8445c3996490d2",
+      "mime": null
+    },
+    "windows.setup": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Windows/Agent新手村-Windows-x64-Setup.exe",
+      "relativePath": "Windows/Agent新手村-Windows-x64-Setup.exe",
+      "exists": true,
+      "bytes": 191321280,
+      "sha256": "6c925fda454aea286ae18ff338524db3d9c52963e945dbd84e2b1135eb61659e",
+      "mime": "application/x-msdownload"
+    },
+    "windows.portableZip": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Windows/Agent新手村-Windows-x64.zip",
+      "relativePath": "Windows/Agent新手村-Windows-x64.zip",
+      "exists": true,
+      "bytes": 224717462,
+      "sha256": "2561fb681ae72fccb3dca5a09c335cc4da21254106ab5f391fea450dd02488b5",
+      "mime": "application/zip"
+    },
+    "docs.quickStart": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Documentation/快速开始.md",
+      "relativePath": "Documentation/快速开始.md",
+      "exists": true,
+      "bytes": 1198,
+      "sha256": "79d8d266c838159e020370a1dd8cac15e589861c2e96971cf38c649ab25d85de",
+      "mime": "text/markdown"
+    },
+    "docs.usage": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Documentation/软件使用说明.md",
+      "relativePath": "Documentation/软件使用说明.md",
+      "exists": true,
+      "bytes": 1335,
+      "sha256": "57e19cec489f2f93b1ab5b9a3f58af332de98003e99e17a4557e7e0f15314f0a",
+      "mime": "text/markdown"
+    },
+    "docs.curriculum": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Documentation/完整课程路线图.md",
+      "relativePath": "Documentation/完整课程路线图.md",
+      "exists": true,
+      "bytes": 1348,
+      "sha256": "9ff3ac296e1ffcecc880b6f07f86028625b3d120e61d9dd18d3b48fb7ed0cffc",
+      "mime": "text/markdown"
+    },
+    "docs.acceptance": {
+      "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/release/Agent新手村-3.0.1-桌面学习版/Documentation/实际验收结果.md",
+      "relativePath": "Documentation/实际验收结果.md",
+      "exists": true,
+      "bytes": 1422,
+      "sha256": "3848cfd63810c2d2ddce19567cd8aea7d35ef0ddbbf0bb99c51a2c251e414192",
+      "mime": "text/markdown"
+    }
+  },
+  "acceptance": {
+    "macOSPackagedUAT": "PASS",
+    "macOSDMGVerify": "PASS",
+    "macOSDMGInstallAndUAT": "PASS",
+    "windowsBuild": "PASS",
+    "windowsNativeUAT": "NOT_VERIFIED",
+    "realBeginnerUAT": "NOT_RUN",
+    "finderManualUAT": "NOT_RUN",
+    "signingAndNotarization": "NOT_RUN"
+  }
+}

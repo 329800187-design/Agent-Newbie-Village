@@ -1,0 +1,8 @@
+--- /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.baseline.mjs	2026-12-18 20:31:53
++++ /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/reports/restart-2026-phase3.0.1/verification/desktop-main.modified.mjs	2026-12-18 20:31:53
+@@ -328,3 +328,5 @@
+     void shutdown().finally(() => app.quit());
+   });
+ }
++
++// CONTINUATION_VERIFICATION_MARKER=PHASE301_BEGINNER_CURRICULUM
