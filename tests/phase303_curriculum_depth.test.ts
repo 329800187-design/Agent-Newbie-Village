@@ -2,17 +2,17 @@ import { describe, expect, it } from "vitest";
 import {
   PHASE301_COURSE_UNITS,
   PHASE303_AI_COMPETENCIES,
-  PHASE303_CURRICULUM_VERSION,
+  PHASE304_CURRICULUM_VERSION,
   PHASE303_FIRST_STAGE_FLOW,
   PHASE303_UNIT_DEPTH,
   validatePhase303Curriculum,
 } from "../packages/course-schema/src";
 import { runLocalRetrievalLab } from "../packages/learning-runtime/src";
 
-describe("Agent 新手村 3.0.3 AI curriculum depth", () => {
+describe("Agent 新手村 3.0.4 AI curriculum depth", () => {
   it("covers all 39 Units with six observable quality dimensions", () => {
     expect(validatePhase303Curriculum()).toEqual({ valid: true, errors: [] });
-    expect(PHASE303_CURRICULUM_VERSION).toBe("agent-village-3.0.3-curriculum-v1");
+    expect(PHASE304_CURRICULUM_VERSION).toBe("agent-village-3.0.4-curriculum-v1");
     expect(PHASE303_UNIT_DEPTH).toHaveLength(39);
     expect(new Set(PHASE303_UNIT_DEPTH.map(item => item.unitId))).toEqual(new Set(PHASE301_COURSE_UNITS.map(item => item.unitId)));
     for (const contract of PHASE303_UNIT_DEPTH) {

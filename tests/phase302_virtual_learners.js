@@ -131,7 +131,7 @@ async function learnerPythonBeginner(page) {
 }
 
 async function main() {
-  const report = new TestReport("Phase 3.0.3 virtual learner regression");
+  const report = new TestReport("Phase 3.0.4 virtual learner regression");
   const vite = spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   const results = {};

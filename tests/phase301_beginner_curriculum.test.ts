@@ -1,6 +1,6 @@
 import {
   PHASE301_COURSE_UNITS,
-  PHASE303_CURRICULUM_VERSION,
+  PHASE304_CURRICULUM_VERSION,
   PHASE301_STAGES,
   PHASE301_TEACHING_FLOW,
   PHASE301_UNIT_ORDER,
@@ -9,14 +9,14 @@ import {
   validatePhase301Curriculum,
 } from "../packages/course-schema/src";
 
-describe("Agent 新手村 3.0.3 beginner-first curriculum", () => {
+describe("Agent 新手村 3.0.4 beginner-first curriculum", () => {
   it("publishes ten capability stages and keeps every existing Unit addressable", () => {
-    expect(PHASE303_CURRICULUM_VERSION).toBe("agent-village-3.0.3-curriculum-v1");
+    expect(PHASE304_CURRICULUM_VERSION).toBe("agent-village-3.0.4-curriculum-v1");
     expect(PHASE301_STAGES).toHaveLength(10);
     expect(PHASE301_UNIT_ORDER).toHaveLength(39);
     expect(new Set(PHASE301_UNIT_ORDER).size).toBe(39);
     expect(PHASE301_COURSE_UNITS.map(unit => unit.unitId)).toEqual([...PHASE301_UNIT_ORDER]);
-    expect(PHASE32_COURSE_MANIFEST.contentVersion).toBe(PHASE303_CURRICULUM_VERSION);
+    expect(PHASE32_COURSE_MANIFEST.contentVersion).toBe(PHASE304_CURRICULUM_VERSION);
   });
 
   it("orders the dependency boundary before JSON, Prompt, Agent and graduation work", () => {

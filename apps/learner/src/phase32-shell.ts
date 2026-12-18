@@ -6,8 +6,9 @@ import {
   PHASE4_CHARACTER_REGISTRY,
   PHASE5_CONTENT_METADATA,
   phase302UnitQuality,
-  PHASE303_CURRICULUM_VERSION,
-  PHASE303_PROGRESS_MIGRATION_KEY,
+  PHASE304_CURRICULUM_VERSION,
+  PHASE304_PROGRESS_MIGRATION_KEY,
+  PHASE304_EXPERIENCE_SURFACES,
   PHASE303_FIRST_STAGE_FLOW,
   PHASE303_AI_COMPETENCIES,
   phase303UnitDepth,
@@ -90,6 +91,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> => value !==
 const phase301StyleRules = `.lesson-everyday-example{padding:.65rem .8rem;border-left:3px solid #9ff0c4;background:rgba(159,240,196,.07);color:#d9e8e2}.lesson-minimum-example,.lesson-scaffold,.lesson-error-teaching,.lesson-independent{border:1px solid #3c5687;border-radius:12px;padding:.8rem;background:#172744;margin-bottom:.7rem}.lesson-scaffold{border-color:#68d7a2}.lesson-mode-buttons,.lesson-help-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin:.45rem 0}.lesson-mode-buttons button,.lesson-help-actions button{font-size:.75rem;padding:.45rem .7rem}.lesson-error-teaching{border-color:#e17d62;background:rgba(225,125,98,.09)}.error-teaching-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.error-teaching-grid p{margin:.15rem 0;color:#dbe5f8}.lesson-independent{border-color:#ffd078}.lesson-independent--locked{opacity:.78;border-style:dashed}.practice-environment{margin-top:.8rem;border:1px solid #3c5687;border-radius:12px;padding:.8rem;background:#101e34}.environment-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}.environment-grid section{border:1px solid rgba(159,240,196,.2);border-radius:10px;padding:.55rem;background:#0d192b}.environment-grid strong{color:#9ff0c4;font-size:.8rem}.environment-grid pre{margin:.4rem 0 0;max-height:180px;font-size:.72rem}.setting-toggle{display:flex;align-items:center;gap:.55rem;color:#dbe5f8}.setting-toggle input{width:auto}@media(max-width:680px){.error-teaching-grid,.environment-grid{grid-template-columns:1fr}}[data-reduced-motion="true"] *{animation:none!important;transition:none!important;scroll-behavior:auto!important}`;
 const phase302StyleRules = `.beginner-action-card{border:1px solid #68d7a2;border-radius:12px;padding:.8rem;background:linear-gradient(135deg,rgba(104,215,162,.12),rgba(35,55,94,.35));margin:.7rem 0}.beginner-action-card strong{color:#9ff0c4}.teaching-contract{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.7rem 0}.teaching-contract>section,.mode-contract,.guided-action,.independent-proof,.workbench-link,.python-practice-flow{border:1px solid #3c5687;border-radius:10px;padding:.65rem;background:#14243d}.teaching-contract strong,.mode-contract strong,.workbench-link strong{color:#9ff0c4}.teaching-contract p,.mode-contract p,.guided-action p,.independent-proof p,.workbench-link p{margin:.25rem 0;color:#dbe5f8}.mode-contract{border-color:#ffd078}.mode-message{border:1px solid #ffd078;border-radius:10px;padding:.55rem;background:rgba(255,208,120,.1);color:#ffe9b0}.guided-action{border-color:#68d7a2}.independent-proof{border-color:#d99cff}.workbench-link{border-color:#77b7ff}.workbench-link code{color:#b8d7ff}.python-practice-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.45rem;margin:.7rem 0}.python-practice-flow span{padding:.45rem;border-radius:8px;background:rgba(104,215,162,.08);color:#dbe5f8;font-size:.78rem;text-align:center}@media(max-width:680px){.teaching-contract,.python-practice-flow{grid-template-columns:1fr}.teaching-contract>section{min-width:0}}`;
 const phase303StyleRules = `.ai-competency-grid,.unit-quality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.8rem 0}.ai-competency-card,.unit-quality-card,.lab-boundary,.api-trace,.retrieval-result{border:1px solid #3c5687;border-radius:12px;padding:.7rem;background:#14243d}.ai-competency-card{border-color:#77b7ff}.ai-competency-card__header,.unit-quality-card__header{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start}.ai-competency-card p,.unit-quality-card p,.lab-boundary p{margin:.3rem 0;color:#dbe5f8}.ai-competency-card small,.unit-quality-card small{color:#aabbd8}.quality-score{color:#9ff0c4;font-weight:700}.quality-dimension-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.5rem 0}.quality-dimension-grid span{padding:.35rem;border-radius:8px;background:rgba(159,240,196,.08);font-size:.75rem;color:#dbe5f8}.api-trace,.retrieval-result{margin-top:.7rem;border-color:#68d7a2}.retrieval-result{border-color:#d99cff}.lab-boundary{border-color:#ffd078;background:rgba(255,208,120,.08)}.lab-boundary strong{color:#ffe9b0}@media(max-width:760px){.ai-competency-grid,.unit-quality-grid{grid-template-columns:1fr}.quality-dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
+const phase304StyleRules = `.experience-status{margin-top:.75rem;border:1px solid rgba(127,208,192,.28);border-radius:10px 3px 10px 3px;background:rgba(6,18,28,.32);overflow:hidden}.experience-status summary{display:flex;justify-content:space-between;gap:.8rem;align-items:center;padding:.65rem .75rem;cursor:pointer;color:#d5dfdc}.experience-status summary span{color:#9eb3b1;font-size:.72rem}.experience-status__current{display:grid;gap:.25rem;padding:.75rem;border-top:1px solid rgba(242,227,197,.12);background:rgba(127,208,192,.05)}.experience-status__current strong{color:#f2e3c5}.experience-status__current p{margin:.15rem 0;color:#c1d2cf;font-size:.82rem}.experience-status__current small{color:#9eb3b1}.experience-status__metrics{display:flex;flex-wrap:wrap;gap:.45rem;padding:.55rem .75rem;border-top:1px solid rgba(242,227,197,.12);color:#a9c2bf;font-size:.72rem}.experience-status__metrics span{padding:.28rem .45rem;border-radius:999px;background:rgba(117,168,217,.1)}.experience-status__metrics b{color:#f2e3c5}@media(max-width:620px){.experience-status summary{display:grid}.experience-status__metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 const REQUIRED_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "PLAYABLE_AND_VALIDATED").map(row => row.unitId);
 const OPTIONAL_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "OPTIONAL").map(row => row.unitId);
 function evaluateSemanticRule(rule: unknown, output: LabValue): boolean {
@@ -196,7 +198,7 @@ class Phase32Shell {
   constructor(private readonly root: HTMLElement) {}
 
   renderLoading(): void {
-    this.root.innerHTML = `<style>${styles()}</style><main class="loading-shell"><div class="eyebrow">Agent 新手村 3.0.3 · 桌面学习版</div><h1>正在加载你的第一条学习路线…</h1><p>先做一个小动作，再逐步理解背后的程序。</p><p data-testid="shell-state">LOADING</p></main>`;
+    this.root.innerHTML = `<style>${styles()}</style><main class="loading-shell"><div class="eyebrow">Agent 新手村 3.0.4 · 桌面学习版</div><h1>正在加载你的第一条学习路线…</h1><p>先做一个小动作，再逐步理解背后的程序。</p><p data-testid="shell-state">LOADING</p></main>`;
   }
 
   async initialize(): Promise<void> {
@@ -213,7 +215,7 @@ class Phase32Shell {
           if (action === "import-backup") { void this.chooseDesktopBackup(); }
         });
       }
-      const courseHistoryMigrated = await this.ensurePhase303CourseHistory();
+      const courseHistoryMigrated = await this.ensurePhase304CourseHistory();
       // All learner state uses the same repository. Touching the canonical save
       // record here makes the product-level save boundary explicit before any
       // lesson, lab, or project writes occur.
@@ -222,11 +224,11 @@ class Phase32Shell {
       const savedPrologueIndex = Number(save.settings.prologueIndex);
       this.prologueIndex = Number.isInteger(savedPrologueIndex) ? Math.min(Math.max(savedPrologueIndex, 0), PHASE303_FIRST_STAGE_FLOW.length - 1) : 0;
       this.onboarding = readPhase5Onboarding(save.settings);
-      if (save.settings.curriculumVersion !== PHASE303_CURRICULUM_VERSION) {
-        save.settings.curriculumVersion = PHASE303_CURRICULUM_VERSION;
-        save.migrationReceipts.push({ source: "agent-village-3.0.2-curriculum", attemptId: `curriculum-${PHASE303_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress", "evidence", "artifacts"] });
+      if (save.settings.curriculumVersion !== PHASE304_CURRICULUM_VERSION) {
+        save.settings.curriculumVersion = PHASE304_CURRICULUM_VERSION;
+        save.migrationReceipts.push({ source: "agent-village-3.0.3-curriculum", attemptId: `curriculum-${PHASE304_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress", "evidence", "artifacts", "projects"] });
       } else if (courseHistoryMigrated) {
-        save.migrationReceipts.push({ source: "agent-village-3.0.2-progress-history", attemptId: `progress-${PHASE303_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress"] });
+        save.migrationReceipts.push({ source: "agent-village-3.0.3-progress-history", attemptId: `progress-${PHASE304_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress", "projects"] });
       }
       this.profileDisplayName = save.profile.displayName;
       this.completedBosses = Object.fromEntries(save.achievements
@@ -253,11 +255,12 @@ class Phase32Shell {
     }
   }
 
-  private async ensurePhase303CourseHistory(): Promise<boolean> {
-    const key = PHASE303_PROGRESS_MIGRATION_KEY;
+  private async ensurePhase304CourseHistory(): Promise<boolean> {
+    const key = PHASE304_PROGRESS_MIGRATION_KEY;
     if (await this.repository.get(key) !== undefined) return false;
-    const previous303 = await this.repository.get("course-migration/agent-village-3.0.2") as unknown as { historicalEventIds?: unknown } | undefined;
-    const previous302 = await this.repository.get("course-migration/agent-village-3.0.1") as unknown as { historicalEventIds?: unknown } | undefined;
+    const previous303 = await this.repository.get("course-migration/agent-village-3.0.3") as unknown as { historicalEventIds?: unknown } | undefined;
+    const previous302 = await this.repository.get("course-migration/agent-village-3.0.2") as unknown as { historicalEventIds?: unknown } | undefined;
+    const previous301 = await this.repository.get("course-migration/agent-village-3.0.1") as unknown as { historicalEventIds?: unknown } | undefined;
     const eventIds = await this.repository.transaction(tx => tx.entries("event/").map(([eventKey, value]) => {
       const event = isRecord(value) && typeof value.id === "string" ? value.id : eventKey.slice("event/".length);
       return event;
@@ -265,9 +268,10 @@ class Phase32Shell {
     const historicalEventIds = [...new Set([
       ...(Array.isArray(previous303?.historicalEventIds) ? previous303.historicalEventIds.filter((item): item is string => typeof item === "string") : []),
       ...(Array.isArray(previous302?.historicalEventIds) ? previous302.historicalEventIds.filter((item): item is string => typeof item === "string") : []),
+      ...(Array.isArray(previous301?.historicalEventIds) ? previous301.historicalEventIds.filter((item): item is string => typeof item === "string") : []),
       ...eventIds,
     ])];
-    await this.repository.put(key, { schemaVersion: PHASE303_CURRICULUM_VERSION, historicalEventIds, migratedFrom: ["agent-village-3.0.2-curriculum-v1", "agent-village-3.0.1-curriculum-v1"] } as unknown as LabValue);
+    await this.repository.put(key, { schemaVersion: PHASE304_CURRICULUM_VERSION, historicalEventIds, migratedFrom: ["agent-village-3.0.3-curriculum-v1", "agent-village-3.0.2-curriculum-v1", "agent-village-3.0.1-curriculum-v1"] } as unknown as LabValue);
     return historicalEventIds.length > 0;
   }
 
@@ -312,6 +316,10 @@ class Phase32Shell {
       button.classList.toggle("active", active);
       button.classList.toggle("ghost", !active);
     });
+  }
+
+  private labLabel(id: LabId): string {
+    return ({ course: "课程练习", api: "API", python: "Python", agent: "Agent Studio", retrieval: "检索", workflow: "Workflow Studio", skill: "Skill", mcp: "MCP", context: "Context", memory: "Memory", harness: "Harness", evals: "Evals" } as Record<LabId, string>)[id];
   }
 
   private async persistCurrentPage(): Promise<void> {
@@ -400,9 +408,18 @@ class Phase32Shell {
       <div class="scene-hero__content"><div class="home-dashboard__intro"><div><span class="eyebrow">AGENT NEWBIE VILLAGE · PHASE 5.0 · OFFLINE ADVENTURE</span><h2>把一个想法，带过八个世界</h2><p>从目标、资料和验证开始，沿着一条真实路线做出可以解释、可以修复、可以导出的 AI 工作流。</p></div><div class="offline-badge" data-testid="offline-status"><span></span>本地 MockProvider · 不需要 API Key</div></div>
         <div class="scene-hero__actions"><button type="button" data-action="continue-learning">继续冒险 · ${esc(next.title)}</button><button type="button" class="ghost" data-action="open-route">查看世界地图</button></div>
         <div class="home-dashboard__grid"><section class="route-card route-card--progress"><div class="route-card__label">主线航线</div><strong data-testid="home-progress">${completed}/${total}</strong><span class="route-card__unit">主线 Unit</span><div class="overall-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percentage}"><span style="width:${percentage}%"></span></div><small>${percentage}% · 选修 ${optionalCompleted}/${optionalTotal}</small></section><section class="route-card route-card--today"><div class="route-card__label">今日任务</div><strong>留下第一条证据</strong><p>失败不是终点，证据会告诉你下一步。</p></section><section class="route-card route-card--current"><div class="route-card__label">当前位置 · ${esc(this.selectedUnitId)}</div><strong>${esc(this.lesson?.title ?? "选择一个 Unit")}</strong><p>${esc(nextState === "FAILED" ? "有一条失败证据等待你处理。" : nextState === "COMPLETED" || nextState === "MASTERED" ? "可以继续下一关或发起独立迁移挑战。" : "从地图上的第一个开放节点开始。")}</p></section></div>
+        ${this.renderExperienceStatus()}
         <div class="home-dashboard__footer"><span>最近成就：${esc(recent.length ? recent.join(" · ") : "第一条证据等你留下")}</span><span>Boss ${bosses}/8 · 运行记录 ${this.learningRecordCounts.evidence} · ${PHASE5_CONTENT_METADATA.CONTENT_VERSION}</span></div>
       </div>
     </section>`;
+  }
+
+  private renderExperienceStatus(): string {
+    const pageLabels: Record<NavId, string> = { map: "世界地图", task: "当前任务", dictionary: "词典", labs: "实验室", projects: "作品", achievements: "成长记录", settings: "设置" };
+    const activeSurface = this.nav === "projects" ? "projects" : this.nav === "settings" ? "save-restore" : this.nav === "labs" ? (this.lab === "agent" ? "agent-studio" : this.lab === "workflow" ? "workflow-studio" : "first-stage") : "first-stage";
+    const surface = PHASE304_EXPERIENCE_SURFACES.find(item => item.id === activeSurface) ?? PHASE304_EXPERIENCE_SURFACES[0];
+    const desktop = this.desktopInfo ? `桌面运行 · ${this.desktopInfo.arch}` : "浏览器兼容模式";
+    return `<details class="experience-status" data-testid="experience-status"><summary><strong>学习工作台状态</strong><span>${esc(pageLabels[this.nav])} · ${esc(desktop)} · ${this.learningRecordCounts.evidence} 条证据</span></summary><div class="experience-status__current"><span class="eyebrow">当前闭环 · ${esc(surface.label)}</span><strong>${esc(surface.learnerAction)}</strong><p>你会看到：${esc(surface.evidence)}</p><small>边界：${esc(surface.boundary)}</small></div><div class="experience-status__metrics"><span>尝试 <b>${this.learningRecordCounts.attempts}</b></span><span>证据 <b>${this.learningRecordCounts.evidence}</b></span><span>作品 <b>${this.learningRecordCounts.artifacts}</b></span><span>自动备份 <b>${this.desktopInfo ? (this.desktopBackupCount ? "已连接" : "准备中") : "本地存档"}</b></span></div></details>`;
   }
 
   private renderTechReferences(): string {
@@ -410,7 +427,7 @@ class Phase32Shell {
   }
 
   private renderAiCompetencyGrid(): string {
-    return `<section class="ai-competency-section" data-testid="ai-competency-grid"><div class="section-heading"><div><span class="eyebrow">3.0.3 AI 应用能力地图</span><h3>从基础调用到可维护 Agent</h3></div><span class="small">每项能力都标出状态、前置、实践产物和边界；动态工具只作为可更新参考。</span></div><div class="ai-competency-grid">${PHASE303_AI_COMPETENCIES.map(item => `<article class="ai-competency-card" data-competency-id="${esc(item.id)}"><div class="ai-competency-card__header"><strong>${esc(item.title)}</strong><span class="status-pill">${esc(item.status)}</span></div><p>${esc(item.plainLanguage)}</p><small>前置：${esc(item.prerequisiteUnitIds.join("、") || "无")}</small><br><small>关联：${esc(item.unitIds.join("、"))} · ${esc(item.freshness)}</small><p><strong>实践：</strong>${esc(item.practice)}</p><p><strong>产物：</strong>${esc(item.artifact)}</p><p class="small"><strong>边界：</strong>${esc(item.boundary)}</p><small>参考：${esc(item.sourceReference)}</small></article>`).join("")}</div></section>`;
+    return `<section class="ai-competency-section" data-testid="ai-competency-grid"><div class="section-heading"><div><span class="eyebrow">3.0.4 AI 应用能力地图</span><h3>从基础调用到可维护 Agent</h3></div><span class="small">每项能力都标出状态、前置、实践产物和边界；动态工具只作为可更新参考。</span></div><div class="ai-competency-grid">${PHASE303_AI_COMPETENCIES.map(item => `<article class="ai-competency-card" data-competency-id="${esc(item.id)}"><div class="ai-competency-card__header"><strong>${esc(item.title)}</strong><span class="status-pill">${esc(item.status)}</span></div><p>${esc(item.plainLanguage)}</p><small>前置：${esc(item.prerequisiteUnitIds.join("、") || "无")}</small><br><small>关联：${esc(item.unitIds.join("、"))} · ${esc(item.freshness)}</small><p><strong>实践：</strong>${esc(item.practice)}</p><p><strong>产物：</strong>${esc(item.artifact)}</p><p class="small"><strong>边界：</strong>${esc(item.boundary)}</p><small>参考：${esc(item.sourceReference)}</small></article>`).join("")}</div></section>`;
   }
 
   private renderFeedbackScene(): string {
@@ -436,8 +453,8 @@ class Phase32Shell {
   private render(): void {
     const lesson = this.lesson;
     const status = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
-    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}</style><main class="app-shell" data-app="agent-village-phase303" data-reduced-motion="${this.reducedMotion}" data-testid="primary-view">
-      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 3.0.3 · 桌面学习工作台</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">CURRICULUM ${PHASE303_CURRICULUM_VERSION}</span></div></header>
+    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}${phase304StyleRules}</style><main class="app-shell" data-app="agent-village-phase304" data-reduced-motion="${this.reducedMotion}" data-testid="primary-view">
+      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 3.0.4 · 桌面学习工作台</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">CURRICULUM ${PHASE304_CURRICULUM_VERSION}</span></div></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "当前任务"], ["dictionary", "词典/知识库"], ["labs", "实验室"], ["projects", "作品"], ["achievements", "成就"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
       ${this.renderPrologue()}
       ${renderPhase5Onboarding(this.onboarding)}
@@ -445,9 +462,9 @@ class Phase32Shell {
       <section class="map-section primary-view" data-view="map">${this.renderHomeDashboard()}<div class="section-heading world-map-heading"><div><span class="eyebrow">八个学习区域 · ${PHASE32_COURSE_MANIFEST.units.length} 个 Unit · 10 个能力阶段</span><h2>世界地图</h2></div><span class="small">每个世界都有目标、核心实践、作品、Boss 范围和下一世界衔接。</span></div><div class="world-map" data-testid="world-map"></div></section>
       <section class="current-section primary-view" data-view="task"><div class="section-heading"><div><span class="eyebrow">当前任务</span><h2 data-testid="current-lesson">${esc(lesson?.title ?? "加载中")}</h2></div><span class="status-pill" data-testid="unit-status">${esc(status)}</span></div>${this.activeBossWorldId ? this.renderBossChallenge() : `${this.renderFeedbackScene()}<div data-testid="lesson-renderer-container"></div><div class="lesson-actions"><button class="ghost" data-action="toggle-technical">技术细节</button><button class="ghost" data-action="show-aha">查看啊哈时刻</button><button class="ghost" data-action="open-related-lab">打开相关实验室</button></div>`}</section>
       <section class="workbench-section primary-view" data-view="task"><div data-testid="exercise-workbench"></div></section>
-      <section class="lab-section primary-view" data-view="labs"><div class="section-heading"><div><span class="eyebrow">统一实验室</span><h2>把课程连接到运行时</h2></div><span class="small">API、Python、Agent、检索、Workflow、Skill、MCP、Memory、Harness、Evals 都在同一条学习记录里。</span></div><nav class="lab-nav" data-testid="lab-nav">${(["course", "api", "python", "agent", "retrieval", "workflow", "skill", "mcp", "context", "memory", "harness", "evals"] as LabId[]).map(id => `<button type="button" class="${id === this.lab ? "active" : "ghost"}" data-lab="${id}">${id.toUpperCase()}</button>`).join("")}</nav><div data-testid="lab-panel"></div></section>
+      <section class="lab-section primary-view" data-view="labs"><div class="section-heading"><div><span class="eyebrow">统一实验室</span><h2>把课程连接到运行时</h2></div><span class="small">API、Python、Agent、检索、Workflow、Skill、MCP、Memory、Harness、Evals 都在同一条学习记录里。</span></div><nav class="lab-nav" data-testid="lab-nav">${(["course", "api", "python", "agent", "retrieval", "workflow", "skill", "mcp", "context", "memory", "harness", "evals"] as LabId[]).map(id => `<button type="button" class="${id === this.lab ? "active" : "ghost"}" data-lab="${id}">${this.labLabel(id)}</button>`).join("")}</nav><div data-testid="lab-panel"></div></section>
       <section class="projects-section primary-view" data-view="projects"><div class="section-heading"><div><span class="eyebrow">作品工作台</span><h2>三个可以从草稿开始的作品</h2></div><span class="small">编辑 → 失败 → 修复 → 验证 → 导出 → 重新导入</span></div><div class="project-grid" data-testid="project-list">${this.projects()}</div><pre data-testid="project-output">${esc(this.projectOutput || "选择一个作品开始编辑")}</pre></section>
-      <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握文件、程序、错误、JSON、Prompt、工具、流程和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><p class="content-version" data-testid="content-version">CURRICULUM_VERSION=${PHASE303_CURRICULUM_VERSION} · CONTENT_VERSION=${PHASE5_CONTENT_METADATA.CONTENT_VERSION} · LAST_REVIEWED_AT=${PHASE5_CONTENT_METADATA.LAST_REVIEWED_AT} · COMPATIBILITY_STATUS=${PHASE5_CONTENT_METADATA.COMPATIBILITY_STATUS}</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div>${this.renderAiCompetencyGrid()}<details><summary>3.0.3 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
+      <section class="knowledge-section primary-view" data-view="dictionary"><div class="section-heading"><div><span class="eyebrow">长期能力 + 2026 参考</span><h2>词典 / 知识库</h2></div><span class="small">概念会长期存在，工具版本会变化；本地产品不依赖在线文档。</span></div><p>先掌握文件、程序、错误、JSON、Prompt、工具、流程和评估这些不容易过时的边界，再把它们迁移到当年的工具。</p><p class="content-version" data-testid="content-version">CURRICULUM_VERSION=${PHASE304_CURRICULUM_VERSION} · CONTENT_VERSION=${PHASE5_CONTENT_METADATA.CONTENT_VERSION} · LAST_REVIEWED_AT=${PHASE5_CONTENT_METADATA.LAST_REVIEWED_AT} · COMPATIBILITY_STATUS=${PHASE5_CONTENT_METADATA.COMPATIBILITY_STATUS}</p><div class="tech-reference-grid" data-testid="tech-reference-grid">${this.renderTechReferences()}</div>${this.renderAiCompetencyGrid()}<details><summary>3.0.4 权威课程状态</summary><pre>${json(PHASE32_STATUS_MATRIX)}</pre></details></section>
       <section class="progress-section primary-view" data-testid="progress-panel" data-view="achievements"><div class="section-heading"><div><span class="eyebrow">成长记录 · ${esc(this.profileDisplayName)}</span><h2>完成 ≠ 掌握</h2></div><span class="xp-badge" data-testid="xp-value">XP ${this.progressSnapshot.xp}</span></div><p data-testid="artifact-status">${this.learningRecordCounts.evidence ? "SAVED · 运行证据已保存" : "EMPTY · 尚无完成作品"}</p><p data-testid="course-progress">${this.completedUnitCount()}/36 主线 Unit 已完成或掌握 · 选修 ${this.completedOptionalUnitCount()}/3 · Boss ${Object.values(this.completedBosses).filter(Boolean).length}/8</p><p data-testid="achievement-list">${this.progressSnapshot.achievements.length ? this.progressSnapshot.achievements.join(" · ") : "暂无成就"}</p><p data-testid="learning-record-counts">学习记录：${this.learningRecordCounts.attempts} 次尝试 · ${this.learningRecordCounts.evidence} 条证据 · ${this.learningRecordCounts.artifacts} 个产物</p><p data-testid="graduation-status">${this.progressSnapshot.achievements.includes("graduation:phase32") ? "GRADUATED · Phase 3.2 毕业路径完成" : "GRADUATION_PATH · 需要 36 个主线 Unit 和完整项目证据后才能毕业"}</p><button type="button" data-action="validate-graduation">验证毕业证据</button><p data-testid="graduation-validation" class="status-line">${esc(this.graduationMessage || "尚未运行毕业验证")}</p>${this.renderCharacterActionShowcase()}</section>
       <section class="settings-section primary-view" data-view="settings"><h2>设置</h2><p>本原型只使用本地 IndexedDB，不发送真实用户数据，不连接真实 Provider。</p>${this.settings()}</section>
     </main>`;
@@ -1495,7 +1512,7 @@ class Phase32Shell {
 
   private settings(): string {
     const desktop = this.desktopInfo ? `<section class="desktop-settings" data-testid="desktop-settings"><strong>桌面应用数据</strong><p class="small">当前数据目录：${esc(this.desktopInfo.userData)}</p><div class="actions"><button type="button" class="secondary" data-action="desktop-choose-project">选择项目文件夹</button><button type="button" class="ghost" data-action="desktop-open-project" ${this.selectedProjectDirectory ? "" : "disabled"}>打开已选择文件夹</button><button type="button" class="ghost" data-action="desktop-open-backups">打开备份目录</button></div><p class="small" data-testid="desktop-project-path">${esc(this.selectedProjectDirectory?.path ?? "尚未选择项目文件夹")}</p><p class="small" data-testid="desktop-backup-status">自动备份：已启用 · ${this.desktopBackupCount} 个本地备份 · ${esc(this.desktopInfo.backupDirectory)}</p></section>` : "";
-    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · curriculum=${PHASE303_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label><div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint 和 Settings")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增 teaching contract，不覆盖已有作品和备份。</p></div>`;
+    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · curriculum=${PHASE304_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label><div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint 和 Settings")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增 teaching contract，不覆盖已有作品和备份。</p></div>`;
   }
 
   private async advancePrologue(delta: number): Promise<void> {

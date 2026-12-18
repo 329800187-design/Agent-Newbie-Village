@@ -1,4 +1,4 @@
-// Real browser regression for the 3.0.3 first-stage route. It deliberately
+// Real browser regression for the 3.0.4 first-stage route. It deliberately
 // uses visible controls and the local runtime; it never writes completion
 // state through IndexedDB or calls an internal validator directly.
 const { spawn } = require("node:child_process");
@@ -53,7 +53,7 @@ async function runAndExport(page, projectId, fields) {
 }
 
 async function main() {
-  const report = new TestReport("Phase 3.0.3 zero-base UI path");
+  const report = new TestReport("Phase 3.0.4 zero-base UI path");
   const vite = spawn("npx", ["vite", "--config", "apps/learner/vite.config.ts", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, env: process.env, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   const friction = [];
@@ -158,7 +158,7 @@ async function main() {
 
     await page.locator('[data-nav="settings"]').click();
     await page.waitForSelector('[data-testid="save-version"]');
-    report.assert((await page.locator('[data-testid="save-version"]').textContent()).includes("3.0.3"), "settings displays the migrated curriculum version");
+    report.assert((await page.locator('[data-testid="save-version"]').textContent()).includes("3.0.4"), "settings displays the migrated curriculum version");
     const backupDownload = page.waitForEvent("download");
     await page.locator('[data-action="export-backup"]').click();
     const backup = await backupDownload;
@@ -166,7 +166,7 @@ async function main() {
     await page.reload({ waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY", null, { timeout: 20_000 });
     await page.locator('[data-nav="settings"]').click();
-    report.assert((await page.locator('[data-testid="save-version"]').textContent()).includes("3.0.3") && await page.locator('[data-testid="primary-view"]').getAttribute("data-primary-view") === "settings", "save state survives restart and settings remains available");
+    report.assert((await page.locator('[data-testid="save-version"]').textContent()).includes("3.0.4") && await page.locator('[data-testid="primary-view"]').getAttribute("data-primary-view") === "settings", "save state survives restart and settings remains available");
     // The learning record is on the achievements view after navigation; verify it
     // through the visible page instead of peeking into IndexedDB.
     await page.locator('[data-nav="achievements"]').click();

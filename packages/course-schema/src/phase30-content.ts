@@ -13,7 +13,7 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "agent-architecture-boundaries",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.3-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.4-curriculum-v1",
     lastReviewedAt: "2026-12-19",
     sourceReference: "local-course-contract",
     compatibilityStatus: "STABLE",
@@ -23,7 +23,7 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "runtime-evidence-and-safety",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.3-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.4-curriculum-v1",
     lastReviewedAt: "2026-12-19",
     sourceReference: "local-runtime-contract",
     compatibilityStatus: "STABLE",
@@ -33,11 +33,11 @@ export const PHASE30_CONTENT_MODULES: readonly Phase30ContentModule[] = [
   {
     contentId: "model-and-api-reference",
     contentVersion: "1.0.1",
-    curriculumVersion: "agent-village-3.0.3-curriculum-v1",
+    curriculumVersion: "agent-village-3.0.4-curriculum-v1",
     lastReviewedAt: "2026-12-19",
     sourceReference: "offline-technology-reference",
     compatibilityStatus: "DYNAMIC_REVIEW_REQUIRED",
     kind: "DYNAMIC",
-    changelog: ["模型版本、API、MCP 和开发工具作为可替换参考；3.0.3 对照官方文档更新 function calling、structured outputs、embeddings 与 MCP 说明，不成为离线启动依赖。"],
+    changelog: ["模型版本、API、MCP 和开发工具作为可替换参考；3.0.4 对照官方文档复核 function calling、structured outputs、embeddings 与 MCP 说明，不成为离线启动依赖。"],
   },
 ];
