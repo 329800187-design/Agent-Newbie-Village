@@ -51,4 +51,3 @@ jobs:
           path: |
             release/phase3.0-desktop/*win-x64.exe
             release/phase3.0-desktop/*win-x64.zip
-            release/phase3.0-desktop/win-unpacked
