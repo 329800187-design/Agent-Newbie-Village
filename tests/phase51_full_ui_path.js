@@ -121,6 +121,16 @@ async function waitText(page, selector, text, timeout = 120000) {
 }
 
 async function exportAndReimportProject(page, projectId) {
+  const card = page.locator('[data-project-id="' + projectId + '"]');
+  const challenge = projectId === "work-brief"
+    ? { goal: "整理独立用户反馈", sources: JSON.stringify([{ path: "independent-user-feedback.md", content: "# 独立反馈\n- 完成一轮测试。\n- 风险：一项反馈待确认。\n" }], null, 2) }
+    : projectId === "python-cleaning"
+      ? { inputCsv: "order_id,amount\nD-301,4.50\nD-302,invalid\nD-301,5.00\n" }
+      : { topic: "独立学习助手", task: "从本地资料提取学习主题和优先级" };
+  for (const [name, value] of Object.entries(challenge)) await card.locator('[data-project-challenge-field="' + name + '"]').fill(String(value));
+  await card.locator('[data-action="independent-project"]').click();
+  await waitText(page, '[data-testid="project-output"]', '"status": "INDEPENDENT_VERIFICATION"');
+  await waitText(page, '[data-testid="project-output"]', '"status": "COMPLETED"');
   const download = page.waitForEvent("download");
   await page.locator('[data-action="export-project"][data-project-id="' + projectId + '"]').click();
   const file = await download;

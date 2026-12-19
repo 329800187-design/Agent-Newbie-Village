@@ -88,6 +88,7 @@ export class GraduationValidator {
     const checked = [
       "CANDIDATE_SCHEMA", "PROJECT_REVISION", "PROJECT_CONFIG", "INPUT_FIXTURE", "AGENT_LINK", "WORKFLOW_LINK",
       "EVAL_LINK", "APPROVAL_LINK", "ARTIFACT_REHASH", "BUNDLE_HASH", "IMPORT_VERIFICATION", "CAPSTONE_ACCEPTANCE",
+      "INDEPENDENT_PROJECT",
     ];
     const failures: string[] = [];
     if (!candidate || !identifier(candidate.graduationCandidateId) || !identifier(candidate.projectId) ||
@@ -109,6 +110,7 @@ export class GraduationValidator {
     if (run.result.workflowRunId !== candidate.workflowRunId) failures.push("WORKFLOW_LINK");
     if (run.result.evalRunId !== candidate.evalRunId) failures.push("EVAL_LINK");
     if (run.result.approvalReceiptId !== candidate.approvalReceiptId) failures.push("APPROVAL_LINK");
+    if (run.draft.independentVerification?.status !== "PASSED" || !identifier(run.draft.independentVerification.challengeId) || !identifier(run.draft.independentVerification.artifactHash)) failures.push("INDEPENDENT_PROJECT");
     const files = run.result.files;
     // Project artifacts intentionally exclude artifact-manifest.json from the
     // content hash to avoid a self-reference. Rehash the payload with the same

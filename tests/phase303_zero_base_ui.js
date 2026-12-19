@@ -43,6 +43,16 @@ async function runAndExport(page, projectId, fields) {
   for (const [name, value] of Object.entries(fields)) await card.locator(`[data-project-field="${name}"]`).fill(String(value));
   await card.locator('[data-action="run-project"]').click();
   await page.waitForFunction(id => (document.querySelector('[data-testid="project-output"]')?.textContent || "").includes(`"projectId": "${id}"`) && (document.querySelector('[data-testid="project-output"]')?.textContent || "").includes('"status": "VALIDATED"'), projectId, { timeout: 120_000 });
+  if (await card.locator('[data-action="export-project"]').isEnabled()) throw new Error(`EXPORT_SHOULD_WAIT_FOR_INDEPENDENT:${projectId}`);
+  const challenge = projectId === "work-brief"
+    ? { goal: "整理独立学习反馈", sources: JSON.stringify([{ path: "independent-feedback.md", content: "# 独立反馈\n- 本周完成三次练习。\n- 风险：还有一条反馈待确认。\n" }], null, 2) }
+    : projectId === "python-cleaning"
+      ? { inputCsv: "order_id,amount\nD-001,8.50\nD-002,invalid\nD-001,9.00\n" }
+      : { topic: "课程反馈", task: "从本地资料提取反馈主题和优先级" };
+  for (const [name, value] of Object.entries(challenge)) await card.locator(`[data-project-challenge-field="${name}"]`).fill(String(value));
+  await card.locator('[data-action="independent-project"]').click();
+  await page.waitForFunction(id => (document.querySelector('[data-testid="project-output"]')?.textContent || "").includes(`"projectId": "${id}"`) && (document.querySelector('[data-testid="project-output"]')?.textContent || "").includes('"status": "INDEPENDENT_VERIFICATION"') && (document.querySelector('[data-testid="project-output"]')?.textContent || "").includes('"status": "COMPLETED"'), projectId, { timeout: 120_000 });
+  if (!(await card.locator(`[data-testid="project-acceptance-${projectId}"]`).textContent()).includes("INDEPENDENT_VERIFIED")) throw new Error(`INDEPENDENT_ACCEPTANCE_NOT_VISIBLE:${projectId}`);
   const download = page.waitForEvent("download");
   await card.locator('[data-action="export-project"]').click();
   const file = await download;

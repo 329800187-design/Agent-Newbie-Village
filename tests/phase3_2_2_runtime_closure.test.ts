@@ -14,6 +14,7 @@ import {
   importProjectBundle,
   runProjectDraft,
   saveProjectWorkspace,
+  verifyProjectDraftIndependently,
 } from "../packages/learning-runtime/src";
 import { createNodePyodideWorker } from "../packages/learning-runtime/src/pyodide-node-adapter";
 import { PYTHON_CLEANING_SOURCE } from "../packages/learning-runtime/src/project-runtime";
@@ -101,7 +102,14 @@ describe("Phase 3.2.2 runtime evidence closure", () => {
     const repository = new MemoryRepository();
     const draft = createProjectDraft("local-agent");
     const run = await runProjectDraft({ ...draft, config: { ...draft.config, topic: "毕业验收" } });
-    const bundle = await exportProjectBundle(run);
+    const challenge = {
+      ...run.draft,
+      config: { ...run.draft.config, topic: "独立毕业验收" },
+      inputs: { ...run.draft.inputs, task: "从独立资料提取会议主题和优先级" },
+    };
+    const verified = await verifyProjectDraftIndependently(run, challenge);
+    expect(verified.verification.status).toBe("PASSED");
+    const bundle = await exportProjectBundle(verified.baseline, verified.independent);
     const imported = await importProjectBundle(JSON.stringify(bundle));
     await saveProjectWorkspace(repository, { projectId: "local-agent", draft: imported.draft, run: imported, bundle });
     const manifest = JSON.parse(imported.result.files["artifact-manifest.json"]!) as { bundleHash: string };

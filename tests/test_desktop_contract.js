@@ -96,6 +96,7 @@ async function stop(child) {
   check(shell.includes('data-testid="experience-status"') && shell.includes("Agent Studio") && shell.includes("Workflow Studio"), "3.0.4 learning workbench surfaces expose closed-loop evidence");
   check(shell.includes('"api"') && shell.includes('"retrieval"') && shell.includes("runLocalRetrievalLab"), "API and retrieval labs are wired to the unified workbench");
   check(shell.includes("INDEPENDENT_INPUT_REQUIRED") && shell.includes("independentContext"), "independent mode requires new runtime evidence");
+  check(shell.includes("data-action=\"independent-project\"") && shell.includes("independentVerification") && shell.includes("INDEPENDENT_VERIFICATION"), "project export requires persisted independent verification evidence");
   check(packageJson.version === "3.0.4", "package version is 3.0.4");
   check(learnerIndex.includes("Agent 新手村 3.0.4 · 最终体验版") && learnerIndex.includes('content="agent-village-3.0.4"'), "learner document identity is 3.0.4");
   check(packageJson.scripts["desktop:dev"] === "electron apps/desktop/main.mjs", "desktop development entry is declared");

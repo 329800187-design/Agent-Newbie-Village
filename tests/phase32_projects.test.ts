@@ -5,6 +5,7 @@ import {
   importProjectBundle,
   repairWorkBriefDraft,
   runProjectDraft,
+  verifyProjectDraftIndependently,
 } from "../packages/learning-runtime/src/project-workspace";
 import { PythonRuntime } from "../packages/learning-runtime/src/python-runtime";
 import { createNodePyodideWorker } from "../packages/learning-runtime/src/pyodide-node-adapter";
@@ -17,9 +18,20 @@ describe("Phase 3.2 guided project workspaces", () => {
     expect(failed.draft.status).toBe("FAILED");
     const repaired = await runProjectDraft(repairWorkBriefDraft(failed.draft));
     expect(repaired.draft.status).toBe("VALIDATED");
-    const bundle = await exportProjectBundle(repaired);
+    await expect(exportProjectBundle(repaired)).rejects.toThrow("PROJECT_INDEPENDENT_VERIFICATION_REQUIRED");
+    const challenge = {
+      ...repaired.draft,
+      config: { ...repaired.draft.config, goal: "整理独立会议资料" },
+      inputs: { ...repaired.draft.inputs, sources: [{ path: "independent-notes.md", content: "# 独立会议\n- 完成一次新的访谈。\n- 风险：还有一项反馈待确认。\n" }] },
+    };
+    const verified = await verifyProjectDraftIndependently(repaired, challenge);
+    expect(verified.verification.status).toBe("PASSED");
+    const bundle = await exportProjectBundle(verified.baseline, verified.independent);
+    expect(bundle.files["independent-verification.json"]).toContain('"status": "PASSED"');
+    expect(Object.keys(bundle.files).some((path) => path.startsWith("independent/"))).toBe(true);
     const imported = await importProjectBundle(JSON.stringify(bundle));
     expect(imported.draft.status).toBe("VALIDATED");
+    expect(imported.draft.independentVerification?.status).toBe("PASSED");
     expect(imported.result.files["artifact-manifest.json"]).toBeTruthy();
   });
 

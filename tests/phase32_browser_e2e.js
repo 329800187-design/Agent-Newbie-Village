@@ -37,6 +37,16 @@ async function waitForText(page, selector, text, timeout = 30_000) {
 }
 
 async function runAndExport(page, projectId) {
+  const card = page.locator(`[data-project-id="${projectId}"]`);
+  const challenge = projectId === "work-brief"
+    ? { goal: "整理独立会议资料", sources: JSON.stringify([{ path: "independent-meeting.md", content: "# 独立会议\n- 完成新的访谈。\n- 风险：一项反馈待确认。\n" }], null, 2) }
+    : projectId === "python-cleaning"
+      ? { inputCsv: "order_id,amount\nD-101,6.50\nD-102,invalid\nD-101,7.00\n" }
+      : { topic: "独立资料验收", task: "从本地资料提取会议主题和优先级" };
+  for (const [name, value] of Object.entries(challenge)) await card.locator(`[data-project-challenge-field="${name}"]`).fill(String(value));
+  await card.locator('[data-action="independent-project"]').click();
+  await waitForText(page, '[data-testid="project-output"]', '"status": "INDEPENDENT_VERIFICATION"', 120_000);
+  await waitForText(page, '[data-testid="project-output"]', '"status": "COMPLETED"', 120_000);
   const download = page.waitForEvent("download");
   await page.click(`[data-action="export-project"][data-project-id="${projectId}"]`);
   const file = await download;
@@ -71,7 +81,7 @@ async function main() {
     await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle" });
     await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
 
-    report.assert(await page.locator('[data-app="agent-village-phase32"]').count() === 1, "根路径默认进入 Phase 3.2 产品");
+    report.assert(await page.locator('[data-app="agent-village-phase304"]').count() === 1, "根路径默认进入 Phase 3.0.4 产品");
     report.assert(await page.locator('[data-testid="world-map"] .world-card').count() === 8, "八个历史世界均可见");
     report.assert(await page.locator('[data-testid="world-map"] .map-node').count() === 39, "39 个 Unit 由 CourseManifest 生成");
     report.assert(await page.locator('[data-testid="map-overview"] .map-overview-stop').count() === 8 && await page.locator('[data-testid="world-map"] [data-node-role="boss"]').count() === 8, "地图总览、八条关卡路径和八个 Boss 终点可见");
@@ -110,8 +120,8 @@ async function main() {
     await page.click('[data-action="run-phase32-exercise"]');
     await waitForText(page, '[data-testid="exercise-status"]', "COMPLETED");
     report.assert((await page.locator('[data-testid="artifact-preview"]').textContent()).includes("accepted"), "修复后生成可观察 Unit artifact");
-    const masteryValues = await page.locator('[data-testid="mastery-renderer-container"] [data-exercise-field]').evaluateAll(elements => elements.map(element => ({ value: element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement ? element.value : "", checked: element instanceof HTMLInputElement ? element.checked : false })));
-    report.assert(masteryValues.every(item => item.value === "" && item.checked === false), "独立挑战表单为空白，没有预填训练答案");
+    const masteryValues = await page.locator('[data-testid="mastery-renderer-container"] [data-exercise-field]').evaluateAll(elements => elements.map(element => ({ type: element instanceof HTMLInputElement ? element.type : "field", value: element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement ? element.value : "", checked: element instanceof HTMLInputElement ? element.checked : false })));
+    report.assert(masteryValues.every(item => item.checked === false && (item.type === "checkbox" || item.value === "")), "独立挑战表单为空白，没有预填训练答案");
     await page.locator('[data-field="mastery-json"]').fill(JSON.stringify({ challengeId: "phase32-mastery-m0_ai_boundary", context: "把事实/推断/未知分类迁移到客户周报", input: { classifications: { fact: "FACT", inference: "INFERENCE", unknown: "UNKNOWN" }, sources: { fact: "customer_weekly.md", inference: "meeting_summary.md", unknown: "follow_up.md" }, decision: "保留未知项并回查来源" } }));
     await page.click('[data-action="submit-mastery"]');
     await waitForText(page, '[data-testid="mastery-status"]', "MASTERED");
