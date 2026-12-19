@@ -1,7 +1,8 @@
 {
   "name": "agent-village-skeleton-tests",
   "version": "3.0.4",
-  "description": "Agent 新手村 · 本地优先 AI 应用构建与实践训练系统",
+  "description": "Agent 新手村 3.1.0 · 本地优先 AI Agent 零基础学习与实践系统",
+  "productVersion": "3.1.0",
   "private": true,
   "main": "apps/desktop/main.mjs",
   "engines": {
@@ -25,6 +26,7 @@
     "test:virtual-learners": "node tests/phase302_virtual_learners.js",
     "test:zero-base:ui": "node tests/phase303_zero_base_ui.js",
     "test:zero-base:ui:304": "node tests/phase303_zero_base_ui.js",
+    "test:workshop:ui:310": "node tests/phase310_workshop_ui.js",
     "test:windows:ci:smoke": "node tests/test_windows_ci_smoke.cjs",
     "typecheck:phase2": "tsc -p tsconfig.phase2.json --noEmit",
     "build:learner": "vite build --config apps/learner/vite.config.ts",

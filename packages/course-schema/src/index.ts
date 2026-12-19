@@ -25,3 +25,4 @@ export * from "./phase301-curriculum";
 export * from "./phase302-teaching-quality";
 export * from "./phase303-ai-curriculum";
 export * from "./phase304-release";
+export * from "./phase310-product";
