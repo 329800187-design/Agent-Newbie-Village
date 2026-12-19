@@ -21,7 +21,27 @@ jobs:
       - run: npm run test:teaching:quality:304
       - run: npm run build:desktop:win
       - run: npm run test:desktop
-      - run: npm run test:windows:ci:smoke
+      - name: Install NSIS package and run packaged smoke
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem -Path "release/phase3.0-desktop" -Filter "*win-x64.exe" | Where-Object { $_.Name -notlike "*uninstaller*" } | Select-Object -First 1
+          if (-not $installer) { throw "WINDOWS_INSTALLER_NOT_FOUND" }
+          $installDir = Join-Path $env:RUNNER_TEMP "agent-village-installed"
+          if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
+          New-Item -ItemType Directory -Force -Path $installDir | Out-Null
+          $install = Start-Process -FilePath $installer.FullName -ArgumentList @("/S", "/D=$installDir") -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "WINDOWS_INSTALLER_EXIT:$($install.ExitCode)" }
+          $app = Join-Path $installDir "Agent新手村.exe"
+          if (-not (Test-Path $app)) { throw "WINDOWS_INSTALLED_APP_MISSING:$app" }
+          "AGENT_VILLAGE_WINDOWS_APP_PATH=$app" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "WINDOWS_CI_INSTALLER=PASS"
+          npm run test:windows:ci:smoke
+          $uninstaller = Get-ChildItem -Path $installDir -Filter "*uninstall*.exe" -Recurse | Select-Object -First 1
+          if (-not $uninstaller) { throw "WINDOWS_UNINSTALLER_NOT_FOUND" }
+          $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList @("/S") -Wait -PassThru
+          if ($uninstall.ExitCode -ne 0) { throw "WINDOWS_UNINSTALLER_EXIT:$($uninstall.ExitCode)" }
+          if (Test-Path $installDir) { throw "WINDOWS_INSTALL_DIR_REMAINS:$installDir" }
+          "WINDOWS_CI_UNINSTALLER=PASS"
       - name: Upload Windows artifacts
         if: always()
         uses: actions/upload-artifact@v4
