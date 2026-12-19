@@ -1,6 +1,10 @@
+import type { Phase320CharacterState } from "../../../packages/course-schema/src/phase320-product";
+
 export interface GuideState {
   phase: "LOADING" | "READY" | "ERROR" | "SAVED" | "SUCCESS";
   message: string;
+  characterState?: Phase320CharacterState;
+  event?: string;
 }
 
 import { PHASE4_CHARACTER_REGISTRY, phase4CharacterActionPath } from "../../../packages/course-schema/src/phase4-visual-registry";
@@ -30,7 +34,16 @@ const esc = (value: string): string => value
   .replaceAll(">", "&gt;")
   .replaceAll('"', "&quot;");
 
-function actionForState(characterId: "peipei" | "xiaohei", phase: GuideState["phase"]): string {
+function actionForState(characterId: "peipei" | "xiaohei", phase: GuideState["phase"], characterState?: Phase320CharacterState): string {
+  if (characterState) {
+    if (characterState === "IDLE" || characterState === "SLEEP") return characterId === "peipei" ? "peipei_idle" : "xiaohei_sleep";
+    if (characterState === "WALK") return characterId === "peipei" ? "peipei_walk" : "xiaohei_walk";
+    if (characterState === "TALK" || characterState === "EXPLAIN") return characterId === "peipei" ? "peipei_explain" : "xiaohei_observe";
+    if (characterState === "THINK") return characterId === "peipei" ? "peipei_think" : "xiaohei_think";
+    if (characterState === "HINT") return characterId === "peipei" ? "peipei_pointing" : "xiaohei_warning";
+    if (characterState === "FAILURE") return characterId === "peipei" ? "peipei_confused" : "xiaohei_warning";
+    if (characterState === "SUCCESS" || characterState === "CELEBRATE") return characterId === "peipei" ? "peipei_celebrate" : "xiaohei_celebrate";
+  }
   if (characterId === "peipei") {
     if (phase === "ERROR") return "peipei_confused";
     if (phase === "SUCCESS" || phase === "SAVED") return "peipei_celebrate";
@@ -46,11 +59,11 @@ function actionForState(characterId: "peipei" | "xiaohei", phase: GuideState["ph
 /** Render a state-bound Phase 4 action asset; legacy PNGs are not runtime fallbacks. */
 export function renderCharacterGuide(container: HTMLElement, state: GuideState): void {
   container.innerHTML = GUIDES.map(guide => {
-    const actionId = actionForState(guide.characterId, state.phase);
+    const actionId = actionForState(guide.characterId, state.phase, state.characterState);
     const character = PHASE4_CHARACTER_REGISTRY.find(item => item.characterId === guide.characterId);
     const action = character?.actions.find(item => item.actionId === actionId);
     return `
-    <article class="guide-card character-card character-card--${guide.characterId}" data-testid="${guide.testId}" data-visual-source="PHASE4_IMAGEGEN_ACTION" data-character-id="${guide.characterId}" data-action-id="${actionId}">
+    <article class="guide-card character-card character-card--${guide.characterId}" data-testid="${guide.testId}" data-visual-source="PHASE4_IMAGEGEN_ACTION" data-character-id="${guide.characterId}" data-action-id="${actionId}" data-character-state="${state.characterState ?? state.phase}" data-character-event="${esc(state.event ?? "render")}">
       <div class="guide-avatar character-stage" data-asset-reference="${action?.assetId ?? actionId}" data-asset-status="FINAL" aria-hidden="true">
         <span class="character-glow"></span><img class="guide-avatar__art character-art ${action?.motionClass ?? "is-idle"}" src="${phase4CharacterActionPath(guide.characterId, actionId)}" alt="${esc(guide.name)}" loading="eager" decoding="async" />
         <span data-testid="${guide.testId}-fallback" class="fallback-symbol" hidden>${guide.testId === "character-peipei" ? "✦" : "●"}</span>
