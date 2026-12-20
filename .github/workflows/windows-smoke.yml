@@ -22,12 +22,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck:phase2
       - run: npm run test:teaching:quality:304
-      - run: npm run build:desktop:win
+      - run: npm run test:phase323:quality
+      - run: npm run test:phase323:scenarios
+      - run: npm run build:desktop:phase323:win
       - run: npm run test:desktop
       - name: Install NSIS package and run packaged smoke
         shell: pwsh
         run: |
-          $installer = Get-ChildItem -Path "release/phase3.0-desktop" -Filter "*win-x64.exe" | Where-Object { $_.Name -notlike "*uninstaller*" } | Select-Object -First 1
+          $installer = Get-ChildItem -Path "release/phase323-desktop" -Filter "*win-x64.exe" | Where-Object { $_.Name -notlike "*uninstaller*" } | Select-Object -First 1
           if (-not $installer) { throw "WINDOWS_INSTALLER_NOT_FOUND" }
           $installDir = Join-Path $env:RUNNER_TEMP "agent-village-installed"
           if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
@@ -51,5 +53,5 @@ jobs:
         with:
           name: agent-village-windows-x64
           path: |
-            release/phase3.0-desktop/*win-x64.exe
-            release/phase3.0-desktop/*win-x64.zip
+            release/phase323-desktop/*win-x64.exe
+            release/phase323-desktop/*win-x64.zip

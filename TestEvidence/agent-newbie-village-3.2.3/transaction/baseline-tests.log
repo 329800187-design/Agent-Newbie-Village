@@ -1,0 +1,19 @@
+BASELINE_COMMAND=npm run typecheck:phase2 && npm run test:phase321:quality
+
+> agent-village-skeleton-tests@3.2.2 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+
+> agent-village-skeleton-tests@3.2.2 test:phase321:quality
+> vitest run tests/phase321_product_quality.test.ts
+
+
+ RUN  v4.1.12 /private/tmp/agent-village-3.2.3-baseline
+
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  18:46:36
+   Duration  373ms (transform 204ms, setup 0ms, import 252ms, tests 7ms, environment 0ms)
+
+BASELINE_TEST_RC=0

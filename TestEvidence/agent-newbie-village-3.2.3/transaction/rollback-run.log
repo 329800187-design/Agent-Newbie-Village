@@ -1,0 +1,5 @@
+ROLLBACK_RESULT=PASS
+ORIGINAL_SHA256=8abe1f6df3dc7929ca8235a88f51e0868627a9ca19bc9e93249a78e19aab76ae
+MODIFIED_SHA256=aa6e37ec22756273777ed6b77fca7ed6ae8b6d002f4650cc5e9f2a965f53027e
+TARGET_SHA256_AFTER_RESTORE=8abe1f6df3dc7929ca8235a88f51e0868627a9ca19bc9e93249a78e19aab76ae
+TARGET=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/rollback-test/lesson-renderer.ts

@@ -1,4 +1,4 @@
-// 3.2.2 deep UI regression: exact supported viewports plus real local Agent and
+// 3.2.2/3.2.3 deep UI regression: exact supported viewports plus real local Agent and
 // Workflow runs. This is automated evidence, not a substitute for a beginner UAT.
 const { spawn } = require("node:child_process");
 const http = require("node:http");
@@ -33,7 +33,7 @@ function waitForServer(timeoutMs = 20000) {
 }
 
 async function main() {
-  const report = new TestReport("Agent 新手村 3.2.2 deep UI and local runtime");
+  const report = new TestReport("Agent 新手村 3.2.3 compatibility deep UI and local runtime");
   const server = spawn(process.execPath, ["tools/serve-dist.mjs", "--host", "127.0.0.1", "--port", String(PORT)], { cwd: ROOT, stdio: ["ignore", "pipe", "pipe"] });
   let browser;
   try {
@@ -51,7 +51,7 @@ async function main() {
         product: document.querySelector('[data-testid="primary-view"]')?.getAttribute("data-product-version"),
         overflow: document.documentElement.scrollWidth - window.innerWidth,
       }));
-      report.assert(shell.product === "3.2.2", `${label} renders product 3.2.2`);
+      report.assert(["3.2.2", "3.2.3"].includes(shell.product), `${label} renders product 3.2.x`);
       report.assert(shell.overflow <= 2, `${label} has no horizontal overflow (${shell.overflow})`);
       await page.locator('[data-nav="task"]').click();
       await page.locator('[data-testid="phase322-action-card"]').waitFor();

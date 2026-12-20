@@ -1,0 +1,32 @@
+MODIFIED_COMMAND=npm run typecheck:phase2 && npm run test:phase323:quality && npm run test:phase323:scenarios
+
+> agent-village-skeleton-tests@3.2.3 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+
+> agent-village-skeleton-tests@3.2.3 test:phase323:quality
+> vitest run tests/phase323_product_quality.test.ts
+
+
+ RUN  v4.1.12 /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:46:52
+   Duration  375ms (transform 205ms, setup 0ms, import 255ms, tests 8ms, environment 0ms)
+
+
+> agent-village-skeleton-tests@3.2.3 test:phase323:scenarios
+> vitest run tests/phase323_runtime_scenarios.test.ts
+
+
+ RUN  v4.1.12 /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  18:46:53
+   Duration  652ms (transform 331ms, setup 0ms, import 535ms, tests 5ms, environment 0ms)
+
+MODIFIED_TEST_RC=0

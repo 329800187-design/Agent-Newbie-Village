@@ -1,8 +1,8 @@
 {
   "name": "agent-village-skeleton-tests",
-  "version": "3.2.2",
-  "description": "Agent 新手村 3.2.2 · 本地优先 AI Agent 零基础学习与实践系统",
-  "productVersion": "3.2.2",
+  "version": "3.2.3",
+  "description": "Agent 新手村 3.2.3 · 本地优先 AI Agent 零基础学习与实践系统",
+  "productVersion": "3.2.3",
   "private": true,
   "main": "apps/desktop/main.mjs",
   "engines": {
@@ -32,6 +32,9 @@
     "test:phase321:quality": "vitest run tests/phase321_product_quality.test.ts",
     "test:phase321:ui": "node tests/phase321_responsive_ui.js",
     "test:phase322:ui": "node tests/phase322_deep_ui.js",
+    "test:phase323:quality": "vitest run tests/phase323_product_quality.test.ts",
+    "test:phase323:ui": "node tests/phase323_deep_ui.js",
+    "test:phase323:scenarios": "vitest run tests/phase323_runtime_scenarios.test.ts",
     "test:windows:ci:smoke": "node tests/test_windows_ci_smoke.cjs",
     "typecheck:phase2": "tsc -p tsconfig.phase2.json --noEmit",
     "build:learner": "vite build --config apps/learner/vite.config.ts",
@@ -41,6 +44,9 @@
     "build:desktop:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --publish never --x64 --win nsis zip",
     "build:desktop:dir": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.json --dir",
     "build:desktop:phase322:dir": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.phase322.json --publish never --dir",
+    "build:desktop:phase323:dir": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.phase323.json --publish never --dir",
+    "build:desktop:phase323:mac": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.phase323.json --publish never --mac dmg",
+    "build:desktop:phase323:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.phase323.json --publish never --x64 --win nsis zip",
     "package:phase5": "node tools/package_phase50.mjs",
     "assets:phase4.0.1": "node tools/generate_phase401_asset_manifest.mjs"
   },
