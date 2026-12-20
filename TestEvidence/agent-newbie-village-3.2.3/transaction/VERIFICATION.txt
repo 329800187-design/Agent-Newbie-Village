@@ -1,0 +1,63 @@
+TASK=AGENT_NEWBIE_VILLAGE_3_2_3
+BRANCH=restart-2026/agent-newbie-village-3.2.1-quality
+BASELINE_HEAD=aa62995e3273abe452753e231ee8acafd06d567e
+FINAL_HEAD=25be292
+CHANGED_FIELD=Agent 新手村 3.2.3 beginner lesson body and local Agent/Workflow scenario contracts
+
+ARTIFACTS
+MODIFIED_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/MODIFIED_FILE
+DIFF_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/DIFF_FILE
+ROLLBACK=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/ROLLBACK.sh
+VERIFICATION=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/VERIFICATION.txt
+PROTECTED_ORIGINAL=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/protected-originals/lesson-renderer.ts
+
+BASELINE
+COMMAND: cd /tmp/agent-village-3.2.3-baseline && npm run typecheck:phase2 && npm run test:phase321:quality
+INPUT: detached worktree at aa62995e3273abe452753e231ee8acafd06d567e; node_modules symlinked from the current workspace
+LITERAL_OUTPUT:
+> agent-village-skeleton-tests@3.2.2 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+> agent-village-skeleton-tests@3.2.2 test:phase321:quality
+> vitest run tests/phase321_product_quality.test.ts
+
+Test Files  1 passed (1)
+Tests  4 passed (4)
+BASELINE_TEST_RC=0
+STATUS=PASS
+
+MODIFIED
+COMMAND: npm run typecheck:phase2 && npm run test:phase323:quality && npm run test:phase323:scenarios
+INPUT: current worktree source with phase323-product.ts, phase323 lesson renderer, Agent Builder scenarios and Workflow scenarios
+LITERAL_OUTPUT:
+> agent-village-skeleton-tests@3.2.3 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+> agent-village-skeleton-tests@3.2.3 test:phase323:quality
+> vitest run tests/phase323_product_quality.test.ts
+
+Test Files 1 passed (1)
+Tests 3 passed (3)
+
+> agent-village-skeleton-tests@3.2.3 test:phase323:scenarios
+> vitest run tests/phase323_runtime_scenarios.test.ts
+
+Test Files 1 passed (1)
+Tests 2 passed (2)
+MODIFIED_TEST_RC=0
+STATUS=PASS
+
+ROLLBACK
+COMMAND: /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/ROLLBACK.sh
+INPUT: copy MODIFIED_FILE to rollback-test/lesson-renderer.ts, then restore from protected-originals/lesson-renderer.ts
+LITERAL_OUTPUT:
+ROLLBACK_RESULT=PASS
+ORIGINAL_SHA256=8abe1f6df3dc7929ca8235a88f51e0868627a9ca19bc9e93249a78e19aab76ae
+MODIFIED_SHA256=aa6e37ec22756273777ed6b77fca7ed6ae8b6d002f4650cc5e9f2a965f53027e
+TARGET_SHA256_AFTER_RESTORE=8abe1f6df3dc7929ca8235a88f51e0868627a9ca19bc9e93249a78e19aab76ae
+TARGET=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.1-core-completion/TestEvidence/agent-newbie-village-3.2.3/transaction/rollback-test/lesson-renderer.ts
+ROLLBACK_RC=0
+STATUS=PASS; MODIFIED_FILE remained changed
+
+RESTORED_BEHAVIOR
+The rollback copy hash equals the protected baseline hash after restore. The working source and MODIFIED_FILE remain on the changed 3.2.3 branch. No user save, artifact or historical release directory was reset or deleted.
