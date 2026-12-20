@@ -89,6 +89,7 @@ export function renderPhase32WorldMap(
   selectedLessonId: string,
   onSelect: (lessonId: string) => void,
   onBossChallenge?: (worldId: string) => void,
+  options: { reducedMotion?: boolean } = {},
 ): void {
   const byUnit = new Map(lessons.map(lesson => [lesson.unitId, lesson]));
   const overview = WORLD_REGISTRY.map((world, index) => {
@@ -135,6 +136,14 @@ export function renderPhase32WorldMap(
   }).join("");
 
   container.innerHTML = `<section class="map-overview" data-testid="map-overview"><div class="map-overview__heading"><div><span class="eyebrow">WORLD ROUTE · 真实学习地图</span><h3>从入口营地走到毕业终点</h3><p>八块领地在一张连续空间地图上展开；路线位置、节点状态和学习进度来自同一份运行时状态。</p></div><div class="map-compass" aria-hidden="true"><span>N</span><i></i><span>E</span></div></div><div class="map-overview__route">${overview}</div></section><section class="map-stage" data-testid="map-stage"><div class="map-stage__toolbar"><div><span class="eyebrow">ATLAS VIEW</span><strong>连续世界地图</strong><span class="map-stage__hint" data-testid="map-zoom-value">100%</span><span class="map-stage__hint" data-testid="map-motion-status" aria-live="polite">路线已载入</span></div><div class="map-stage__actions"><button type="button" class="map-control" data-map-action="zoom-out" aria-label="缩小地图">−</button><button type="button" class="map-control" data-map-action="reset" aria-label="重置地图">重置</button><button type="button" class="map-control" data-map-action="zoom-in" aria-label="放大地图">＋</button><label class="map-world-jump">跳转<select data-map-world-jump>${WORLD_REGISTRY.map(world => `<option value="${esc(world.worldId)}">${esc(world.title)}</option>`).join("")}</select></label></div></div><div class="map-stage__viewport" data-map-viewport><div class="map-stage__canvas" data-map-canvas><section class="continuous-map" data-testid="continuous-world-map" aria-label="八个世界连续空间地图"><div class="continuous-map__legend"><span>入口</span><i></i><span>开放状态由学习进度驱动</span></div><div class="continuous-map__canvas"><svg class="continuous-map__path continuous-map__path--desktop" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${routePath()}" /></svg><svg class="continuous-map__path continuous-map__path--mobile" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M 50 5 L 50 93" /></svg>${pins}<span class="continuous-map__entry">START · 入口</span><span class="continuous-map__finish">GRADUATION · 毕业</span></div></section><div class="world-boss-gallery" data-testid="world-boss-gallery"><div><span class="eyebrow">WORLD GUARDIANS</span><h3>八位终点守卫</h3><p>每位 Boss 对应一个世界能力边界；击败它意味着完成可验证学习，而不是只点亮地图。</p></div><div class="world-boss-gallery__grid">${WORLD_REGISTRY.map(world => { const art = PHASE4_WORLD_ART_REGISTRY.find(item => item.worldId === world.worldId); return art ? `<figure class="boss-gallery-card" data-boss-world="${esc(world.worldId)}"><img src="${phase4BossPath(art)}" alt="${esc(art.bossName)}" loading="eager" decoding="async" /><figcaption><strong>${esc(art.shortTitle)}</strong><small>${esc(art.bossName)}</small></figcaption></figure>` : ""; }).join("")}</div></div><div class="world-territories" data-testid="world-territories">${territories}</div></div></div><p class="map-stage__instruction">拖动画布查看路线 · 滚轮缩放 · 点击世界或节点打开学习任务 · 移动端自动切换为纵向路线</p></section>`;
+
+  const motionDisabled = options.reducedMotion === true;
+  container.querySelectorAll<HTMLElement>(".world-map-pin, .world-card, .map-node").forEach((element, index) => {
+    element.dataset.animationStatus = motionDisabled ? "SKIPPED_REDUCED_MOTION" : "QUEUED";
+    if (motionDisabled || typeof element.animate !== "function") return;
+    const animation = element.animate([{ opacity: .35, transform: "translateY(10px)" }, { opacity: 1, transform: "translateY(0)" }], { duration: 260 + Math.min(index, 8) * 45, delay: Math.min(index, 8) * 35, easing: "cubic-bezier(.2,.8,.2,1)", fill: "both" });
+    animation.onfinish = () => { element.dataset.animationStatus = "COMPLETED"; };
+  });
 
   const territoriesElement = container.querySelector<HTMLElement>('[data-testid="world-territories"]');
   const mapStage = container.querySelector<HTMLElement>('[data-testid="map-stage"]');

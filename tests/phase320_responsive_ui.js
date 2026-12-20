@@ -46,7 +46,7 @@ async function main() {
       await page.goto(`http://127.0.0.1:${PORT}/`, { waitUntil: "networkidle" });
       await page.waitForFunction(() => document.querySelector('[data-testid="shell-state"]')?.textContent === "READY");
       const layout = await page.evaluate(() => ({ width: window.innerWidth, scrollWidth: document.documentElement.scrollWidth, product: document.querySelector('[data-testid="primary-view"]')?.getAttribute("data-product-version"), map: Boolean(document.querySelector('[data-testid="world-map"]')) }));
-      report.assert(layout.product === "3.2.0" && layout.map, `${label} renders the 3.2 map shell`);
+      report.assert(["3.2.0", "3.2.1"].includes(layout.product) && layout.map, `${label} renders the 3.2 map shell`);
       report.assert(layout.scrollWidth <= layout.width + 2, `${label} has no horizontal overflow (${layout.scrollWidth}/${layout.width})`);
       await page.locator('[data-testid="product-nav"]').waitFor({ state: "visible" });
       await page.locator('[data-nav="dictionary"]').click();

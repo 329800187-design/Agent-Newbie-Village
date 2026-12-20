@@ -7,6 +7,7 @@ on:
       - "restart-2026/agent-newbie-village-3.0-desktop"
       - "restart-2026/agent-newbie-village-3.1-product-transformation"
       - "restart-2026/agent-newbie-village-3.2-product-experience"
+      - "restart-2026/agent-newbie-village-3.2.1-quality"
 
 jobs:
   windows-x64:

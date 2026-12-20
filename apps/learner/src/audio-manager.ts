@@ -20,6 +20,8 @@ export interface Phase320PlaybackReceipt {
 export class Phase320AudioManager {
   private settings: Phase320AudioSettings;
   private context?: AudioContext;
+  private ambientTimer?: ReturnType<typeof setInterval>;
+  private ambientRunning = false;
   private lastReceipt: Phase320PlaybackReceipt = { sound: "ui", status: "UNAVAILABLE", at: new Date(0).toISOString() };
 
   constructor(settings: unknown = PHASE320_DEFAULT_AUDIO_SETTINGS) {
@@ -69,10 +71,33 @@ export class Phase320AudioManager {
   }
 
   preview(sound: Phase320SoundId): Phase320PlaybackReceipt {
+    if (sound === "bgm") this.startAmbient();
     return this.play(sound);
   }
 
+  /** Start a low-volume, local ambient pulse after a user gesture. */
+  startAmbient(): Phase320PlaybackReceipt {
+    if (this.settings.muted || this.settings.bgmVolume <= 0) return this.receipt("bgm", "MUTED", new Date().toISOString());
+    const first = this.play("bgm");
+    if (first.status !== "PLAYED") return first;
+    if (!this.ambientRunning) {
+      this.ambientRunning = true;
+      this.ambientTimer = setInterval(() => {
+        if (this.settings.muted || this.settings.bgmVolume <= 0) return;
+        this.play("bgm");
+      }, 1400);
+    }
+    return first;
+  }
+
+  stopAmbient(): void {
+    if (this.ambientTimer) clearInterval(this.ambientTimer);
+    this.ambientTimer = undefined;
+    this.ambientRunning = false;
+  }
+
   dispose(): void {
+    this.stopAmbient();
     void this.context?.close();
     this.context = undefined;
   }

@@ -37,7 +37,7 @@ export default defineConfig({
         stream.pipe(response);
       });
     },
-    async closeBundle() {
+    async writeBundle() {
       await mkdir(pyodideOutput, { recursive: true });
       await Promise.all(pyodideFiles.map(file => cp(`${pyodideSource}${file}`, `${pyodideOutput}${file}`)));
     },
