@@ -97,8 +97,8 @@ async function stop(child) {
   check(shell.includes('"api"') && shell.includes('"retrieval"') && shell.includes("runLocalRetrievalLab"), "API and retrieval labs are wired to the unified workbench");
   check(shell.includes("INDEPENDENT_INPUT_REQUIRED") && shell.includes("independentContext"), "independent mode requires new runtime evidence");
   check(shell.includes("data-action=\"independent-project\"") && shell.includes("independentVerification") && shell.includes("INDEPENDENT_VERIFICATION"), "project export requires persisted independent verification evidence");
-  check(packageJson.version === "3.0.4", "package version is 3.0.4");
-  check(learnerIndex.includes("Agent 新手村 3.0.4 · 最终体验版") && learnerIndex.includes('content="agent-village-3.0.4"'), "learner document identity is 3.0.4");
+  check(packageJson.version === "3.2.2", "package version is 3.2.2");
+  check(learnerIndex.includes("Agent 新手村 3.2.2 · 最终体验版") && learnerIndex.includes('content="agent-village-3.2.2"'), "learner document identity is 3.0.4");
   check(packageJson.scripts["desktop:dev"] === "electron apps/desktop/main.mjs", "desktop development entry is declared");
   check(packageJson.scripts["build:desktop:win"].includes("--x64"), "Windows build command pins x64 architecture");
   check(packageJson.scripts["test:desktop:native"] === "node tests/test_desktop_native_ui.cjs", "native desktop smoke test is runnable");

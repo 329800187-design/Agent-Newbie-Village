@@ -48,13 +48,15 @@ async function main() {
         animation: document.querySelector('[data-testid="character-peipei"] .character-stage')?.getAttribute("data-animation-name"),
         navButtons: document.querySelectorAll('[data-testid="product-nav"] [data-nav]').length,
       }));
-      report.assert(initial.product === "3.2.1", `${label} renders the 3.2.1 product shell`);
+      report.assert(["3.2.1", "3.2.2"].includes(initial.product), `${label} renders the 3.2.1 product shell`);
       report.assert(initial.overflow <= 2, `${label} has no horizontal overflow (${initial.overflow})`);
       report.assert(initial.navButtons === 7, `${label} keeps all product navigation actions available`);
       report.assert(["PLAYING", "COMPLETED", "SKIPPED", "SKIPPED_REDUCED_MOTION"].includes(initial.transition), `${label} has a page transition status`);
       report.assert(["idle", "talk", "think", "walk", "hint"].includes(initial.animation), `${label} has a real character animation hook (${initial.animation})`);
       await page.click('[data-nav="task"]');
       await page.locator('[data-testid="novice-support"]').waitFor();
+      await page.locator('[data-testid="phase322-action-card"]').waitFor();
+      report.assert((await page.locator('[data-testid="phase322-first-action"]').textContent()).length > 20, `${label} exposes a one-action 3.2.2 novice card`);
       report.assert(await page.locator('[data-testid="course-decision"]').count() === 1, `${label} exposes a per-Unit KEEP/REWRITE/MERGE/REMOVE decision`);
       await page.click('[data-action="novice-stuck"]');
       report.assert((await page.locator('[data-testid="novice-support-feedback"]').textContent()).length > 20, `${label} shows progressive stuck rescue guidance`);

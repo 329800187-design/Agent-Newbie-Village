@@ -26,6 +26,9 @@ import {
   PHASE321_RELEASE_VERSION,
   phase321UnitReview,
   type Phase321UnitReview,
+  PHASE322_PRODUCT_VERSION,
+  PHASE322_PROGRESS_MIGRATION_KEY,
+  PHASE322_RELEASE_VERSION,
   PHASE303_FIRST_STAGE_FLOW,
   PHASE303_AI_COMPETENCIES,
   phase303UnitDepth,
@@ -114,6 +117,7 @@ const phase302StyleRules = `.beginner-action-card{border:1px solid #68d7a2;borde
 const phase303StyleRules = `.ai-competency-grid,.unit-quality-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;margin:.8rem 0}.ai-competency-card,.unit-quality-card,.lab-boundary,.api-trace,.retrieval-result{border:1px solid #3c5687;border-radius:12px;padding:.7rem;background:#14243d}.ai-competency-card{border-color:#77b7ff}.ai-competency-card__header,.unit-quality-card__header{display:flex;justify-content:space-between;gap:.5rem;align-items:flex-start}.ai-competency-card p,.unit-quality-card p,.lab-boundary p{margin:.3rem 0;color:#dbe5f8}.ai-competency-card small,.unit-quality-card small{color:#aabbd8}.quality-score{color:#9ff0c4;font-weight:700}.quality-dimension-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;margin:.5rem 0}.quality-dimension-grid span{padding:.35rem;border-radius:8px;background:rgba(159,240,196,.08);font-size:.75rem;color:#dbe5f8}.api-trace,.retrieval-result{margin-top:.7rem;border-color:#68d7a2}.retrieval-result{border-color:#d99cff}.lab-boundary{border-color:#ffd078;background:rgba(255,208,120,.08)}.lab-boundary strong{color:#ffe9b0}@media(max-width:760px){.ai-competency-grid,.unit-quality-grid{grid-template-columns:1fr}.quality-dimension-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 const phase304StyleRules = `.experience-status{margin-top:.75rem;border:1px solid rgba(127,208,192,.28);border-radius:10px 3px 10px 3px;background:rgba(6,18,28,.32);overflow:hidden}.experience-status summary{display:flex;justify-content:space-between;gap:.8rem;align-items:center;padding:.65rem .75rem;cursor:pointer;color:#d5dfdc}.experience-status summary span{color:#9eb3b1;font-size:.72rem}.experience-status__current{display:grid;gap:.25rem;padding:.75rem;border-top:1px solid rgba(242,227,197,.12);background:rgba(127,208,192,.05)}.experience-status__current strong{color:#f2e3c5}.experience-status__current p{margin:.15rem 0;color:#c1d2cf;font-size:.82rem}.experience-status__current small{color:#9eb3b1}.experience-status__metrics{display:flex;flex-wrap:wrap;gap:.45rem;padding:.55rem .75rem;border-top:1px solid rgba(242,227,197,.12);color:#a9c2bf;font-size:.72rem}.experience-status__metrics span{padding:.28rem .45rem;border-radius:999px;background:rgba(117,168,217,.1)}.experience-status__metrics b{color:#f2e3c5}.project-independent{margin:.8rem 0;padding:.75rem;border:1px solid rgba(217,156,255,.42);border-radius:12px;background:rgba(217,156,255,.06)}.project-independent strong{color:#e7c4ff}.project-acceptance{border-left:3px solid #9ff0c4;padding:.55rem .7rem;background:rgba(159,240,196,.06);overflow-wrap:anywhere}@media(max-width:620px){.experience-status summary{display:grid}.experience-status__metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 const phase320StyleRules = `.audio-settings{margin:1rem 0;padding:.85rem;border:1px solid rgba(127,208,192,.34);border-radius:14px 4px 14px 4px;background:linear-gradient(130deg,rgba(18,55,61,.55),rgba(8,22,34,.42))}.audio-settings h3{margin:.25rem 0;color:#f2e3c5}.audio-settings__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.65rem 0}.audio-setting{display:grid;grid-template-columns:7rem 1fr 3rem;align-items:center;gap:.45rem;padding:.42rem .55rem;border:1px solid rgba(242,227,197,.12);border-radius:9px;background:rgba(5,15,24,.35)}.audio-setting span{color:#d5dfdc;font-size:.78rem}.audio-setting input{padding:0;border:0;background:transparent}.audio-setting output{color:#9ff0c4;font:700 .72rem ui-monospace,monospace;text-align:right}.knowledge-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.8rem;align-items:end;margin:.8rem 0}.knowledge-toolbar label{margin:0}.tech-card__actions{display:flex;align-items:center;gap:.35rem}.tech-card__actions button{font-size:.62rem;padding:.35rem .5rem}.tech-card--favorite{border-color:#ffd078;box-shadow:0 0 0 2px rgba(255,208,120,.08)}.learning-review,.artifact-manager{margin:1rem 0;padding:.8rem;border:1px solid rgba(255,208,120,.28);border-radius:12px;background:rgba(255,208,120,.05)}.artifact-manager{border-color:rgba(127,208,192,.3);background:rgba(127,208,192,.04)}.learning-review ul,.artifact-manager ul{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.35rem}.learning-review li,.artifact-manager li{display:flex;justify-content:space-between;gap:.7rem;align-items:center;padding:.35rem .5rem;border-radius:8px;background:rgba(5,15,24,.3)}.learning-review li small,.artifact-manager li small{color:#9eb3b1;overflow-wrap:anywhere;text-align:right}.artifact-manager code{color:#9ff0c4}.novice-support{margin:1rem 0;padding:.85rem;border:1px solid rgba(119,183,255,.38);border-radius:14px 4px 14px 4px;background:linear-gradient(135deg,rgba(24,58,94,.42),rgba(8,22,34,.36))}.novice-support__decision{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center}.novice-support__decision b{color:#9ff0c4}.novice-support__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin:.6rem 0}.novice-support__grid section{padding:.55rem;border:1px solid rgba(242,227,197,.13);border-radius:9px;background:rgba(5,15,24,.26)}.novice-support__grid strong{color:#f2e3c5;font-size:.78rem}.novice-support__grid p{margin:.25rem 0;color:#dbe5f8;font-size:.8rem}.novice-support__feedback{border-left:3px solid #ffd078;padding:.55rem .7rem;background:rgba(255,208,120,.08);color:#ffe9b0}.novice-support__feedback code{color:#9ff0c4}.product-transition{animation:phase321-page-in .35s ease-out both}.page-motion-status{color:#9ff0c4;font-size:.72rem}.learning-event-strip{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.5rem 0;padding:.45rem .6rem;border-radius:8px;background:rgba(127,208,192,.06);color:#b7c8c5;font-size:.75rem}.learning-event-strip strong{color:#f2e3c5}@media(max-width:820px){.product-nav{overflow-x:auto;justify-content:flex-start;flex-wrap:nowrap}.product-nav button{display:block!important;flex:0 0 auto}}@media(max-width:680px){.knowledge-toolbar{grid-template-columns:1fr}.audio-settings__grid{grid-template-columns:1fr}.audio-setting{grid-template-columns:6.5rem 1fr 2.7rem}.novice-support__grid{grid-template-columns:1fr}}@media(max-width:420px){.audio-setting{grid-template-columns:1fr 1fr 2.5rem}.audio-setting span{font-size:.7rem}}.character-card[data-character-state="SUCCESS"] .character-art,.character-card[data-character-state="CELEBRATE"] .character-art{animation:phase320-celebrate .75s ease-in-out 2}.character-card[data-character-state="FAILURE"] .character-art{animation:phase320-shake .34s ease-in-out 2}.character-card[data-character-state="THINK"] .character-art,.character-card[data-character-state="HINT"] .character-art{animation:phase320-pulse 1.7s ease-in-out infinite}.world-map-pin[data-world-state="OPEN"] .world-map-pin__character{animation:phase320-walk 1.8s ease-in-out infinite}.world-map-pin[data-world-state="CLEARED"]{animation:phase320-unlock .7s ease-out}.map-node[data-status="AVAILABLE"]{animation:phase320-node-in .42s ease-out}.phase320-motion-event{animation:phase320-node-in .42s ease-out}@keyframes phase320-celebrate{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-8px) rotate(-4deg)}70%{transform:translateY(-3px) rotate(4deg)}}@keyframes phase320-shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-4px)}70%{transform:translateX(4px)}}@keyframes phase320-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}@keyframes phase320-walk{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}@keyframes phase320-unlock{from{filter:brightness(1.8);transform:scale(.98)}to{filter:brightness(1);transform:scale(1)}}@keyframes phase320-node-in{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@keyframes phase321-page-in{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.character-card .character-art,.world-map-pin[data-world-state="OPEN"] .world-map-pin__character,.map-node[data-status="AVAILABLE"],.product-transition{animation:none!important}}`;
+const phase322StyleRules = `.phase322-action-card{margin:.75rem 0;border:1px solid rgba(104,215,162,.55);border-radius:14px 4px 14px 4px;padding:.85rem;background:linear-gradient(135deg,rgba(104,215,162,.12),rgba(35,55,94,.36));box-shadow:inset 3px 0 0 rgba(255,208,120,.75)}.phase322-action-card__header{display:flex;justify-content:space-between;gap:.8rem;align-items:center}.phase322-action-card__header b{color:#9ff0c4}.phase322-action-card p{margin:.45rem 0;color:#dbe5f8;line-height:1.5}.phase322-action-card__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-top:.65rem}.phase322-action-card__grid p{padding:.55rem;border:1px solid rgba(242,227,197,.13);border-radius:9px;background:rgba(5,15,24,.25);font-size:.82rem}.phase322-action-card__grid strong{color:#f2e3c5}.workflow-live-trace{margin:.75rem 0;border:1px solid rgba(119,183,255,.42);border-radius:12px;padding:.75rem;background:rgba(119,183,255,.06)}.workflow-live-trace ol{display:grid;gap:.4rem;padding-left:1.2rem}.workflow-live-trace li{display:grid;grid-template-columns:8rem 1fr;gap:.35rem;padding:.45rem;border-radius:8px;background:rgba(5,15,24,.3);font-size:.78rem}.workflow-live-trace li b{color:#9ff0c4}.workflow-live-trace li span{color:#f2e3c5}.workflow-live-trace li small{grid-column:1/-1;color:#a9c2bf;overflow-wrap:anywhere}@media(max-width:680px){.phase322-action-card__header,.phase322-action-card__grid{grid-template-columns:1fr;display:grid}.workflow-live-trace li{grid-template-columns:1fr}}`;
 const REQUIRED_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "PLAYABLE_AND_VALIDATED").map(row => row.unitId);
 const OPTIONAL_UNIT_IDS = PHASE32_STATUS_MATRIX.filter(row => row.status === "OPTIONAL").map(row => row.unitId);
 function evaluateSemanticRule(rule: unknown, output: LabValue): boolean {
@@ -192,6 +196,7 @@ class Phase32Shell {
   private projectIndependentRuns: Partial<Record<ProjectId, ProjectWorkspaceRun>> = {};
   private projectImported = new Set<ProjectId>();
   private agentState?: Awaited<ReturnType<AgentRuntime["run"]>>;
+  private agentConfigDraft: Record<string, string> = {};
   private pythonRuntime?: PythonRuntime;
   private pythonRunning = false;
   private pythonCodeDraft = 'print(input["value"] + 2)';
@@ -261,6 +266,7 @@ class Phase32Shell {
       const product31Migrated = await this.ensurePhase310ProductMigration();
       const product32Migrated = await this.ensurePhase320ProductMigration();
       const product321Migrated = await this.ensurePhase321ProductMigration();
+      const product322Migrated = await this.ensurePhase322ProductMigration();
       // All learner state uses the same repository. Touching the canonical save
       // record here makes the product-level save boundary explicit before any
       // lesson, lab, or project writes occur.
@@ -268,9 +274,11 @@ class Phase32Shell {
       this.reducedMotion = save.settings.reducedMotion === true;
       this.audioSettings = normalizePhase320AudioSettings(save.settings.audio);
       this.audioManager.update(this.audioSettings);
-      if (save.settings.productVersion !== PHASE321_PRODUCT_VERSION) {
-        save.settings.productVersion = PHASE321_PRODUCT_VERSION;
-        save.migrationReceipts.push({ source: "agent-village-3.2.1-product", attemptId: `product-${PHASE321_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality"] });
+      if (save.settings.productVersion !== PHASE322_PRODUCT_VERSION) {
+        save.settings.productVersion = PHASE322_PRODUCT_VERSION;
+        save.migrationReceipts.push({ source: "agent-village-3.2.2-product", attemptId: `product-${PHASE322_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality", "phase322-novice-action-cards"] });
+      } else if (product322Migrated) {
+        save.migrationReceipts.push({ source: "agent-village-3.2.2-product-history", attemptId: `progress-${PHASE322_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/", "audio-settings", "course-quality", "phase322-novice-action-cards"] });
       } else if (product321Migrated) {
         save.migrationReceipts.push({ source: "agent-village-3.2.1-product-history", attemptId: `progress-${PHASE321_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/", "audio-settings", "course-quality"] });
       } else if (product32Migrated) {
@@ -280,6 +288,7 @@ class Phase32Shell {
         save.migrationReceipts.push({ source: "agent-village-3.1-product-history", attemptId: `progress-${PHASE310_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/"] });
       }
       save.settings.audio = this.audioSettings as unknown as LabValue;
+      save.settings.courseExperienceVersion = PHASE322_PRODUCT_VERSION;
       const savedPrologueIndex = Number(save.settings.prologueIndex);
       this.prologueIndex = Number.isInteger(savedPrologueIndex) ? Math.min(Math.max(savedPrologueIndex, 0), PHASE303_FIRST_STAGE_FLOW.length - 1) : 0;
       this.onboarding = readPhase5Onboarding(save.settings);
@@ -290,6 +299,12 @@ class Phase32Shell {
         save.migrationReceipts.push({ source: "agent-village-3.0.3-progress-history", attemptId: `progress-${PHASE304_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress", "projects"] });
       }
       this.profileDisplayName = save.profile.displayName;
+      const storedAgentConfig = await this.repository.get("phase322-agent-config/current") as unknown as { draft?: unknown } | undefined;
+      if (isRecord(storedAgentConfig?.draft)) {
+        this.agentConfigDraft = Object.fromEntries(Object.entries(storedAgentConfig.draft).filter(([, value]) => typeof value === "string")) as Record<string, string>;
+      }
+      const storedWorkflowDraft = await this.repository.get("workflow-draft/phase32") as unknown as { graph?: WorkflowGraph } | undefined;
+      if (storedWorkflowDraft?.graph) this.workflowJson = JSON.stringify(storedWorkflowDraft.graph, null, 2);
       const favoriteIds = Array.isArray(save.settings.favoriteReferenceIds) ? save.settings.favoriteReferenceIds.filter((item): item is string => typeof item === "string") : [];
       this.favoriteReferenceIds = new Set(favoriteIds);
       this.wrongAnswerUnits = [...new Set(save.attempts.reduce<string[]>((units, item) => { if (isRecord(item) && item.kind === "failure" && typeof item.unitId === "string") units.push(item.unitId); return units; }, []))];
@@ -380,6 +395,22 @@ class Phase32Shell {
       migratedFrom: [PHASE320_PRODUCT_VERSION],
       historicalEventIds: [...new Set(eventIds)],
       preserve: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality"],
+      courseIdsPreserved: PHASE301_COURSE_UNITS.map(unit => unit.unitId),
+    } as unknown as LabValue);
+    return eventIds.length > 0;
+  }
+
+  private async ensurePhase322ProductMigration(): Promise<boolean> {
+    if (await this.repository.get(PHASE322_PROGRESS_MIGRATION_KEY) !== undefined) return false;
+    const eventIds = await this.repository.transaction(tx => tx.entries("event/").map(([eventKey, value]) => {
+      const event = isRecord(value) && typeof value.id === "string" ? value.id : eventKey.slice("event/".length);
+      return event;
+    }));
+    await this.repository.put(PHASE322_PROGRESS_MIGRATION_KEY, {
+      schemaVersion: PHASE322_PRODUCT_VERSION,
+      migratedFrom: [PHASE321_PRODUCT_VERSION],
+      historicalEventIds: [...new Set(eventIds)],
+      preserve: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality", "phase322-novice-action-cards"],
       courseIdsPreserved: PHASE301_COURSE_UNITS.map(unit => unit.unitId),
     } as unknown as LabValue);
     return eventIds.length > 0;
@@ -724,8 +755,8 @@ class Phase32Shell {
   private render(): void {
     const lesson = this.lesson;
     const status = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
-    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}${phase304StyleRules}${phase310StyleRules}${phase320StyleRules}</style><main class="app-shell product-transition" data-app="agent-village-phase304" data-product-version="${PHASE321_RELEASE_VERSION}" data-product-contract="${PHASE321_PRODUCT_VERSION}" data-legacy-product-version="${PHASE320_RELEASE_VERSION}" data-reduced-motion="${this.reducedMotion}" data-character-state="${this.characterState}" data-motion-event="${esc(this.characterEvent)}" data-testid="primary-view">
-      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 ${PHASE321_RELEASE_VERSION} · 桌面学习工作台 · 兼容 3.0.4 / 3.1.0 / 3.2.0</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">PRODUCT ${PHASE321_RELEASE_VERSION} · COURSE ${PHASE304_CURRICULUM_VERSION}</span><span data-testid="audio-runtime">AUDIO · ${this.audioSettings.muted ? "MUTED" : "OFFLINE_READY"}</span><span class="page-motion-status" data-testid="motion-status">EVENT · ${esc(this.characterEvent)}</span></div><span data-product-version="3.1.0" hidden>3.1.0 compatibility boundary</span><span data-product-version="3.2.0" hidden>3.2.0 compatibility boundary</span></header>
+    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}${phase304StyleRules}${phase310StyleRules}${phase320StyleRules}${phase322StyleRules}</style><main class="app-shell product-transition" data-app="agent-village-phase304" data-product-version="${PHASE322_RELEASE_VERSION}" data-product-contract="${PHASE322_PRODUCT_VERSION}" data-legacy-product-version="${PHASE321_RELEASE_VERSION}" data-reduced-motion="${this.reducedMotion}" data-character-state="${this.characterState}" data-motion-event="${esc(this.characterEvent)}" data-testid="primary-view">
+      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 ${PHASE322_RELEASE_VERSION} · 桌面学习工作台 · 兼容 3.0.4 / 3.1.0 / 3.2.0 / 3.2.1</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">PRODUCT ${PHASE322_RELEASE_VERSION} · COURSE ${PHASE304_CURRICULUM_VERSION}</span><span data-testid="audio-runtime">AUDIO · ${this.audioSettings.muted ? "MUTED" : "OFFLINE_READY"}</span><span class="page-motion-status" data-testid="motion-status">EVENT · ${esc(this.characterEvent)}</span></div><span data-product-version="3.1.0" hidden>3.1.0 compatibility boundary</span><span data-product-version="3.2.0" hidden>3.2.0 compatibility boundary</span><span data-product-version="3.2.1" hidden>3.2.1 compatibility boundary</span></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "今日学习 · 当前任务"], ["dictionary", "词典/知识库"], ["labs", "实践工坊"], ["projects", "我的项目"], ["achievements", "成长档案"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
       ${this.renderPrologue()}
       ${renderPhase5Onboarding(this.onboarding)}
@@ -1263,14 +1294,15 @@ class Phase32Shell {
       return;
     }
     if (this.lab === "agent") {
-      container.innerHTML = `<section class="agent-builder" data-testid="agent-builder"><h3>Agent 建造工坊 · LOCAL_DETERMINISTIC_SIMULATION</h3><p class="small">基础模式先填写目标、角色、资料、工具和结果；进阶设置再观察权限、Memory、Context、输出 Schema、停止条件和失败策略。模型只提出下一步；Runtime 负责参数验证、权限、执行和 Trace。</p><div class="form-grid"><label>模型档案<select data-field="agent-model"><option value="local-deterministic">本地确定性模型（离线）</option><option value="small-fast">小型快速模型（教学档案）</option><option value="reasoning-deep">深度推理模型（教学档案）</option></select></label><label>上下文窗口预算<input data-field="agent-context-window" type="number" value="4096"></label><label>名称<input data-field="agent-name" value="brief-agent"></label><label>角色<input data-field="agent-role" value="资料整理助手"></label><label>目标<input data-field="agent-goal" value="读取本地资料并提取字段"></label><label>任务<input data-field="agent-task" value="整理 lantern 资料"></label><label>任务输入 JSON<input data-field="agent-input" value='{"fixture":"lantern","fields":["count"]}'></label><label>Instructions<input data-field="agent-instructions" value="只使用提供资料并保留证据"></label><label>输入结构<input data-field="agent-input-schema" value="fixture,fields"></label><label>输出结构<input data-field="agent-output-schema" value="summary,sources"></label><label>结构化输出 Schema<textarea data-field="agent-structured-schema">{"type":"object","required":["summary"],"additionalProperties":false}</textarea></label><label>允许工具<input data-field="agent-tools" value="read_fixture,extract_fields,write_artifact"></label><label>Memory<input data-field="agent-memory" value="session"></label><label>最大步数<input data-field="agent-max-steps" type="number" value="4"></label><label>超时(ms)<input data-field="agent-timeout" type="number" value="1000"></label><label>Retry<input data-field="agent-retry" type="number" value="1"></label><label>失败策略<select data-field="agent-failure-policy"><option>stop</option><option>continue</option></select></label></div><p class="small agent-builder-contract" data-testid="agent-builder-contract">配置不是展示：点击运行后，字段会进入 AgentRuntime；工具调用、参数、审批和停止原因都会进入公开 Trace。</p><section class="lab-boundary" data-testid="agent-config-boundary"><strong>配置边界</strong><p>上下文预算只是本地教学参数，不承诺真实服务商窗口；结构化输出 Schema 还要经过业务检查，合法 JSON 不等于事实正确。</p></section><div class="actions"><button type="button" data-action="run-agent">创建并运行</button><button type="button" class="secondary" data-action="approve-agent">APPROVE 并恢复</button><button type="button" class="ghost" data-action="reject-agent">REJECT 并停止</button></div><pre data-testid="lab-output">${esc(this.labOutput || "Builder 配置不会预置完成结果")}</pre></section>`;
+      const agentValue = (name: string, fallback: string): string => esc(this.agentConfigDraft[name] ?? fallback);
+      container.innerHTML = `<section class="agent-builder" data-testid="agent-builder"><h3>Agent 建造工坊 · LOCAL_DETERMINISTIC_SIMULATION</h3><p class="small">基础模式先填写目标、角色、资料、工具和结果；进阶设置再观察权限、Memory、Context、输出 Schema、停止条件和失败策略。模型只提出下一步；Runtime 负责参数验证、权限、执行和 Trace。</p><div class="form-grid"><label>模型档案<select data-field="agent-model"><option value="local-deterministic" ${this.agentConfigDraft.model === "local-deterministic" || !this.agentConfigDraft.model ? "selected" : ""}>本地确定性模型（离线）</option><option value="small-fast" ${this.agentConfigDraft.model === "small-fast" ? "selected" : ""}>小型快速模型（教学档案）</option><option value="reasoning-deep" ${this.agentConfigDraft.model === "reasoning-deep" ? "selected" : ""}>深度推理模型（教学档案）</option></select></label><label>上下文窗口预算<input data-field="agent-context-window" type="number" value="${agentValue("contextWindow", "4096")}"></label><label>名称<input data-field="agent-name" value="${agentValue("name", "brief-agent")}"></label><label>角色<input data-field="agent-role" value="${agentValue("role", "资料整理助手")}"></label><label>目标<input data-field="agent-goal" value="${agentValue("goal", "读取本地资料并提取字段")}"></label><label>任务<input data-field="agent-task" value="${agentValue("task", "整理 lantern 资料")}"></label><label>任务输入 JSON<input data-field="agent-input" value='${agentValue("input", '{"fixture":"lantern","fields":["count"]}')}'></label><label>Instructions<input data-field="agent-instructions" value="${agentValue("instructions", "只使用提供资料并保留证据")}"></label><label>输入结构<input data-field="agent-input-schema" value="${agentValue("inputSchema", "fixture,fields")}"></label><label>输出结构<input data-field="agent-output-schema" value="${agentValue("outputSchema", "summary,sources")}"></label><label>结构化输出 Schema<textarea data-field="agent-structured-schema">${agentValue("structuredSchema", '{"type":"object","required":["summary"],"additionalProperties":false}')}</textarea></label><label>允许工具<input data-field="agent-tools" value="${agentValue("tools", "read_fixture,extract_fields,write_artifact")}"></label><label>Memory<input data-field="agent-memory" value="${agentValue("memory", "session")}"></label><label>最大步数<input data-field="agent-max-steps" type="number" value="${agentValue("maxSteps", "4")}"></label><label>超时(ms)<input data-field="agent-timeout" type="number" value="${agentValue("timeout", "1000")}"></label><label>Retry<input data-field="agent-retry" type="number" value="${agentValue("retry", "1")}"></label><label>失败策略<select data-field="agent-failure-policy"><option ${this.agentConfigDraft.failurePolicy !== "continue" ? "selected" : ""}>stop</option><option ${this.agentConfigDraft.failurePolicy === "continue" ? "selected" : ""}>continue</option></select></label></div><p class="small agent-builder-contract" data-testid="agent-builder-contract">配置不是展示：点击运行后，字段会进入 AgentRuntime；工具调用、参数、审批和停止原因都会进入公开 Trace。配置会在运行前保存，重启后可继续修改。</p><section class="lab-boundary" data-testid="agent-config-boundary"><strong>配置边界</strong><p>上下文预算只是本地教学参数，不承诺真实服务商窗口；结构化输出 Schema 还要经过业务检查，合法 JSON 不等于事实正确。</p></section><div class="actions"><button type="button" data-action="run-agent">创建并运行</button><button type="button" class="secondary" data-action="approve-agent">APPROVE 并恢复</button><button type="button" class="ghost" data-action="reject-agent">REJECT 并停止</button></div><pre data-testid="lab-output">${esc(this.labOutput || "Builder 配置不会预置完成结果")}</pre></section>`;
       container.querySelector('[data-action="run-agent"]')?.addEventListener("click", () => void this.runAgent(container));
       container.querySelector('[data-action="approve-agent"]')?.addEventListener("click", () => void this.approveAgent());
       container.querySelector('[data-action="reject-agent"]')?.addEventListener("click", () => void this.rejectAgent());
       return;
     }
     if (this.lab === "workflow") {
-      container.innerHTML = `<section class="workflow-builder" data-testid="workflow-builder"><h3>Workflow 编辑器 · 6 templates · 可执行图</h3><p class="small" data-testid="workflow-builder-contract">画布只是编辑器；保存前必须校验节点输入、连接、条件、审批、Checkpoint 和最终输出，运行时会记录每一步数据传递。</p><div class="actions"><select data-field="workflow-template"><option value="WF01">WF01 文档整理</option><option value="WF02" selected>WF02 数据计算</option><option value="WF03">WF03 资料检索</option><option value="WF04">WF04 多工具串联</option><option value="WF05">WF05 人工审批</option><option value="WF06">WF06 失败重试和恢复</option></select><button type="button" class="ghost" data-action="load-workflow-template">加载模板</button><button type="button" class="ghost" data-action="add-workflow-node">新增节点</button><button type="button" class="ghost" data-action="auto-layout-workflow">自动布局</button><button type="button" class="ghost" data-action="export-workflow">导出图</button></div><div data-testid="workflow-canvas" class="workflow-canvas">${this.workflowCanvas()}</div><div class="workflow-connect"><select data-field="connect-from">${this.workflowNodeOptions()}</select><select data-field="connect-port"><option>next</option><option>yes</option><option>no</option><option>body</option></select><select data-field="connect-to">${this.workflowNodeOptions()}</select><button type="button" data-action="connect-workflow">连接端口</button></div><details class="advanced-input"><summary>高级 Graph JSON</summary><textarea data-field="workflow-json">${esc(this.workflowJson)}</textarea><input type="file" accept="application/json" data-field="workflow-file"></details><div class="actions"><button type="button" data-action="validate-workflow">校验图</button><button type="button" class="secondary" data-action="run-workflow">执行并持久化</button><button type="button" class="secondary" data-action="resume-workflow">读取 Checkpoint 恢复</button><button type="button" class="ghost" data-action="save-workflow">保存当前图</button><button type="button" class="ghost" data-action="load-workflow">读取已保存图</button></div><pre data-testid="lab-output">${esc(this.labOutput || "修改 graph 后再执行")}</pre></section>`;
+      container.innerHTML = `<section class="workflow-builder" data-testid="workflow-builder"><h3>Workflow 编辑器 · 6 templates · 可执行图</h3><p class="small" data-testid="workflow-builder-contract">画布只是编辑器；保存前必须校验节点输入、连接、条件、审批、Checkpoint 和最终输出，运行时会记录每一步数据传递。</p><div class="actions"><select data-field="workflow-template"><option value="WF01">WF01 文档整理</option><option value="WF02" selected>WF02 数据计算</option><option value="WF03">WF03 资料检索</option><option value="WF04">WF04 多工具串联</option><option value="WF05">WF05 人工审批</option><option value="WF06">WF06 失败重试和恢复</option></select><button type="button" class="ghost" data-action="load-workflow-template">加载模板</button><button type="button" class="ghost" data-action="add-workflow-node">新增节点</button><button type="button" class="ghost" data-action="auto-layout-workflow">自动布局</button><button type="button" class="ghost" data-action="export-workflow">导出图</button></div><div data-testid="workflow-canvas" class="workflow-canvas">${this.workflowCanvas()}</div>${this.renderWorkflowExecutionEvidence()}<div class="workflow-connect"><select data-field="connect-from">${this.workflowNodeOptions()}</select><select data-field="connect-port"><option>next</option><option>yes</option><option>no</option><option>body</option></select><select data-field="connect-to">${this.workflowNodeOptions()}</select><button type="button" data-action="connect-workflow">连接端口</button></div><details class="advanced-input"><summary>高级 Graph JSON</summary><textarea data-field="workflow-json">${esc(this.workflowJson)}</textarea><input type="file" accept="application/json" data-field="workflow-file"></details><div class="actions"><button type="button" data-action="validate-workflow">校验图</button><button type="button" class="secondary" data-action="run-workflow">执行并持久化</button><button type="button" class="secondary" data-action="resume-workflow">读取 Checkpoint 恢复</button><button type="button" class="ghost" data-action="save-workflow">保存当前图</button><button type="button" class="ghost" data-action="load-workflow">读取已保存图</button></div><pre data-testid="lab-output">${esc(this.labOutput || "修改 graph 后再执行")}</pre></section>`;
       container.querySelector<HTMLTextAreaElement>('[data-field="workflow-json"]')?.addEventListener("input", event => { this.workflowJson = (event.target as HTMLTextAreaElement).value; });
       container.querySelector('[data-action="load-workflow-template"]')?.addEventListener("click", () => { const id = container.querySelector<HTMLSelectElement>('[data-field="workflow-template"]')!.value; this.workflowJson = JSON.stringify(createWorkflowTemplate(id), null, 2); this.labOutput = `TEMPLATE_LOADED · ${id}`; this.render(); });
       container.querySelector('[data-action="add-workflow-node"]')?.addEventListener("click", () => this.addWorkflowNode());
@@ -1328,6 +1360,7 @@ class Phase32Shell {
   }
 
   private runApiLab(container: HTMLElement): void {
+    this.playSound("run", "THINK", "API_RUN");
     const method = container.querySelector<HTMLSelectElement>('[data-field="api-method"]')?.value ?? "POST";
     const path = container.querySelector<HTMLInputElement>('[data-field="api-path"]')?.value ?? "/local/brief";
     const raw = container.querySelector<HTMLTextAreaElement>('[data-field="api-input"]')?.value ?? "{}";
@@ -1338,7 +1371,9 @@ class Phase32Shell {
       }
       const response = { status: "ok", id: "local-brief-001", title: body.title, itemCount: Array.isArray(body.items) ? body.items.length : 0 };
       this.labOutput = JSON.stringify({ status: "COMPLETED", request: { method, path, body }, response: { statusCode: 200, body: response }, trace: [{ step: "request_validated", required: ["title"] }, { step: "response_received", statusCode: 200 }], boundary: "LOCAL_HTTP_SIMULATION · 不连接外部网络" }, null, 2);
+      this.playSound("success", "SUCCESS", "API_SUCCESS");
     } catch (error) {
+      this.playSound("failure", "FAILURE", "API_FAILURE");
       const message = error instanceof Error ? error.message : String(error);
       this.labOutput = JSON.stringify({ status: "ERROR", request: { method, path, rawBody: raw }, error: { where: "request.body", why: message === "REQUIRED_FIELD_MISSING:title" ? "响应契约要求 title 字段，当前 JSON 没有提供有效值。" : "请求 JSON 无法解析。", check: "检查 JSON 括号、引号和 title 字段。", minimalFix: "只补上 title 字段后重新发送，不要重写整个请求。", code: message }, trace: [{ step: "request_received" }, { step: "request_rejected", statusCode: 400 }], boundary: "LOCAL_HTTP_SIMULATION · 错误结果来自真实输入验证" }, null, 2);
     }
@@ -1346,6 +1381,7 @@ class Phase32Shell {
   }
 
   private async runRetrievalLab(container: HTMLElement): Promise<void> {
+    this.playSound("run", "THINK", "RETRIEVAL_RUN");
     const query = container.querySelector<HTMLInputElement>('[data-field="retrieval-query"]')?.value ?? "";
     const documents = [
       { id: "python-repair", title: "Python 错误修复记录", text: "先看 stderr 和 Trace，定位语法错误，再做最小修改并重新运行。", source: "lesson:m3_debug", confirmed: true },
@@ -1355,8 +1391,10 @@ class Phase32Shell {
     try {
       this.labOutput = JSON.stringify(await runLocalRetrievalLab(query, documents), null, 2);
     } catch (error) {
+      this.playSound("failure", "FAILURE", "RETRIEVAL_FAILURE");
       this.labOutput = `RETRIEVAL_ERROR: ${error instanceof Error ? error.message : String(error)}`;
     }
+    if (!this.labOutput.startsWith("RETRIEVAL_ERROR")) this.playSound("success", "SUCCESS", "RETRIEVAL_SUCCESS");
     this.render();
   }
 
@@ -1401,9 +1439,32 @@ class Phase32Shell {
     const field = (name: string, fallback = "") => container.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-field="${name}"]`)?.value ?? fallback;
     const model = field("agent-model", "local-deterministic");
     const contextWindow = Number(field("agent-context-window", "4096"));
+    const name = field("agent-name");
+    const role = field("agent-role");
+    const goal = field("agent-goal");
+    const task = field("agent-task");
+    const instructions = field("agent-instructions");
+    const inputSchema = field("agent-input-schema");
+    const outputSchema = field("agent-output-schema");
+    const memory = field("agent-memory", "session");
+    const maxSteps = Number(field("agent-max-steps", "4"));
+    const timeout = Number(field("agent-timeout", "1000"));
+    const retry = Number(field("agent-retry", "1"));
+    const failurePolicy = field("agent-failure-policy", "stop");
+    const rawTaskInput = field("agent-input", "{}");
+    this.agentConfigDraft = { model, contextWindow: String(contextWindow), name, role, goal, task, input: rawTaskInput, instructions, inputSchema, outputSchema, structuredSchema: field("agent-structured-schema", "{}"), tools: allowedTools.join(","), memory, maxSteps: String(maxSteps), timeout: String(timeout), retry: String(retry), failurePolicy };
     let structuredOutputSchema: unknown = {};
     try { structuredOutputSchema = JSON.parse(field("agent-structured-schema", "{}")); } catch {
+      this.playSound("failure", "FAILURE", "AGENT_CONFIG_FAILURE");
       this.labOutput = JSON.stringify({ status: "CONFIG_ERROR", where: "structuredOutputSchema", why: "Schema 不是有效 JSON。", minimalFix: "检查括号和引号后再次运行。" }, null, 2);
+      this.render();
+      return;
+    }
+    const missing = ([ ["name", name], ["role", role], ["goal", goal], ["task", task], ["instructions", instructions] ] as const).filter(([, value]) => !value.trim()).map(([key]) => key);
+    if (missing.length || allowedTools.length === 0 || !Number.isFinite(contextWindow) || contextWindow <= 0) {
+      this.playSound("failure", "FAILURE", "AGENT_CONFIG_FAILURE");
+      this.labOutput = JSON.stringify({ status: "CONFIG_ERROR", where: missing[0] ?? (allowedTools.length === 0 ? "tools" : "contextWindow"), why: missing.length ? `还缺少 ${missing.join("、")}；Agent 需要先知道是谁、要做什么和怎样执行。` : allowedTools.length === 0 ? "没有允许的工具，Agent 无法执行或观察任务。" : "上下文窗口必须是正数。", check: "从上到下检查名称、角色、目标、任务、Instructions 和工具清单。", minimalFix: "只补齐第一个空字段或修正数值，再重新运行。", retry: "保存后的配置会留在页面，修复后再次点击创建并运行。" }, null, 2);
+      await this.repository.put("phase322-agent-config/current", { schemaVersion: PHASE322_PRODUCT_VERSION, draft: this.agentConfigDraft } as unknown as LabValue);
       this.render();
       return;
     }
@@ -1411,22 +1472,33 @@ class Phase32Shell {
       model,
       contextWindow,
       structuredOutputSchema,
-      name: field("agent-name"), role: field("agent-role"), goal: field("agent-goal"), instructions: field("agent-instructions"),
-      inputSchema: field("agent-input-schema").split(",").map(item => item.trim()).filter(Boolean),
-      outputSchema: field("agent-output-schema").split(",").map(item => item.trim()).filter(Boolean), tools: allowedTools,
-      allowedTools, memory: field("agent-memory", "session"), maxSteps: Number(field("agent-max-steps", "4")),
-      timeout: Number(field("agent-timeout", "1000")), retry: Number(field("agent-retry", "1")), failurePolicy: field("agent-failure-policy", "stop"),
+      name, role, goal, instructions,
+      inputSchema: inputSchema.split(",").map(item => item.trim()).filter(Boolean),
+      outputSchema: outputSchema.split(",").map(item => item.trim()).filter(Boolean), tools: allowedTools,
+      allowedTools, memory, maxSteps,
+      timeout, retry, failurePolicy,
     };
     let taskInput: Record<string, unknown> = {};
-    try { taskInput = JSON.parse(field("agent-input", "{}")) as Record<string, unknown>; } catch { taskInput = {}; }
-    const task = field("agent-task");
+    try {
+      const parsed = JSON.parse(rawTaskInput) as unknown;
+      if (!isRecord(parsed)) throw new Error("INPUT_MUST_BE_OBJECT");
+      taskInput = parsed;
+    } catch (error) {
+      this.playSound("failure", "FAILURE", "AGENT_CONFIG_FAILURE");
+      this.labOutput = JSON.stringify({ status: "CONFIG_ERROR", where: "input", why: "任务输入必须是一个有效的 JSON 对象。", check: "检查大括号、双引号和字段值；不要把数组或自然语言直接放进这里。", minimalFix: "只修正 JSON 格式后重试。", code: error instanceof Error ? error.message : String(error) }, null, 2);
+      await this.repository.put("phase322-agent-config/current", { schemaVersion: PHASE322_PRODUCT_VERSION, draft: this.agentConfigDraft } as unknown as LabValue);
+      this.render();
+      return;
+    }
+    const configHash = await sha256Json(config);
+    await this.repository.put("phase322-agent-config/current", { schemaVersion: PHASE322_PRODUCT_VERSION, draft: this.agentConfigDraft, configHash } as unknown as LabValue);
     this.agentState = await this.agentRuntime.run({
-      name: config.name, role: config.role, goal: config.goal, instructions: config.instructions,
+      name, role, goal, instructions,
       inputSchema: config.inputSchema, outputSchema: config.outputSchema, tools: allowedTools, allowedTools,
       memoryScope: config.memory as "session" | "task" | "project", maxSteps: config.maxSteps, timeoutMs: config.timeout,
       retry: config.retry, failurePolicy: config.failurePolicy as "stop" | "continue",
     }, { ...taskInput, task, artifactName: "brief.json" });
-    this.labOutput = JSON.stringify({ mode: "LOCAL_DETERMINISTIC_SIMULATION", config, schemaStatus: "PARSED_LOCALLY", task, input: taskInput, result: this.agentState }, null, 2);
+    this.labOutput = JSON.stringify({ mode: "LOCAL_DETERMINISTIC_SIMULATION", configHash, config, schemaStatus: "PARSED_LOCALLY", task, input: taskInput, result: this.agentState }, null, 2);
     this.playSound(this.agentState.state.terminal?.status === "completed" ? "success" : "failure", this.agentState.state.terminal?.status === "completed" ? "SUCCESS" : "FAILURE", "AGENT_RESULT");
     this.render();
   }
@@ -1447,6 +1519,20 @@ class Phase32Shell {
     this.agentState = await this.agentRuntime.resume(this.agentState.state, { rejection: { toolId: pendingTool } });
     this.labOutput = JSON.stringify({ mode: "LOCAL_DETERMINISTIC_SIMULATION", decision: "REJECT", result: this.agentState }, null, 2);
     this.render();
+  }
+
+  private renderWorkflowExecutionEvidence(): string {
+    if (!this.lastWorkflowResult) return `<section class="workflow-live-trace" data-testid="workflow-live-trace"><span class="eyebrow">运行解释</span><p>执行后这里会按顺序显示：节点 → 输入变化 → 工具结果 → 验证 / 输出。</p></section>`;
+    const trace = Array.isArray(this.lastWorkflowResult.trace) ? this.lastWorkflowResult.trace : [];
+    const rows = trace.map((event, index) => {
+      const record: Record<string, unknown> = isRecord(event) ? event : {};
+      const type = typeof record.type === "string" ? record.type : "event";
+      const nodeId = typeof record.nodeId === "string" ? record.nodeId : "-";
+      const toolId = typeof record.toolId === "string" ? record.toolId : "";
+      const value = record.value === undefined ? "" : JSON.stringify(record.value);
+      return `<li data-trace-index="${index}"><b>${index + 1}. ${esc(type)}</b><span>${esc(nodeId)}${toolId ? ` · ${esc(toolId)}` : ""}</span><small>${esc(value)}</small></li>`;
+    }).join("");
+    return `<section class="workflow-live-trace" data-testid="workflow-live-trace"><div class="section-heading"><div><span class="eyebrow">运行解释 · 真实 Trace</span><strong>数据怎样经过每个节点</strong></div><span class="status-pill">${esc(this.lastWorkflowResult.status)}</span></div><p class="small">输入从上到下传递；遇到条件会分支，遇到工具会留下调用和结果，遇到审批会暂停并保存 Checkpoint。</p><ol>${rows || "<li>没有公开事件</li>"}</ol><p class="small">最终输出：${esc(JSON.stringify(this.lastWorkflowResult.output ?? null))}</p></section>`;
   }
 
   private parseWorkflow(container: HTMLElement): Parameters<WorkflowRuntime["run"]>[0] {
@@ -1589,6 +1675,7 @@ class Phase32Shell {
       const graph = this.parseWorkflow(container);
       const validation = validateWorkflowGraph(graph);
       if (!validation.valid) throw new Error(`WORKFLOW_INVALID:${validation.errors.join(",")}`);
+      await this.repository.put("workflow-draft/phase32", { schemaVersion: PHASE322_PRODUCT_VERSION, graph } as unknown as LabValue);
       this.lastWorkflowResult = await new WorkflowRuntime(new ToolRegistry(), this.repository).runDurable("phase32-workflow", graph, { value: "learner-input" });
       this.labOutput = JSON.stringify(this.lastWorkflowResult, null, 2);
     } catch (error) { this.playSound("failure", "FAILURE", "WORKFLOW_FAILURE"); this.labOutput = `WORKFLOW_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
@@ -1600,7 +1687,8 @@ class Phase32Shell {
     try {
       this.lastWorkflowResult = await new WorkflowRuntime(new ToolRegistry(), this.repository).resumeDurable("phase32-workflow", { approval: { type: "approved", toolId: "write_artifact" } });
       this.labOutput = JSON.stringify(this.lastWorkflowResult, null, 2);
-    } catch (error) { this.labOutput = `WORKFLOW_RESUME_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
+      this.playSound(this.lastWorkflowResult.status === "completed" ? "success" : "run", this.lastWorkflowResult.status === "completed" ? "SUCCESS" : "THINK", "WORKFLOW_RESUME");
+    } catch (error) { this.playSound("failure", "FAILURE", "WORKFLOW_RESUME_FAILURE"); this.labOutput = `WORKFLOW_RESUME_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
     this.render();
   }
 
@@ -1626,32 +1714,45 @@ class Phase32Shell {
   }
 
   private async buildContext(container: HTMLElement): Promise<void> {
+    this.playSound("run", "THINK", "CONTEXT_BUILD");
     const context = new ContextBuilder().add("system", "system", container.querySelector<HTMLTextAreaElement>('[data-field="context-system"]')!.value).add("user", "user", container.querySelector<HTMLTextAreaElement>('[data-field="context-user"]')!.value).add("memory", "memory-1", container.querySelector<HTMLTextAreaElement>('[data-field="context-memory"]')!.value, { confirmed: false });
-    this.labOutput = JSON.stringify(await context.build(), null, 2);
+    try {
+      this.labOutput = JSON.stringify(await context.build(), null, 2);
+      this.playSound("success", "SUCCESS", "CONTEXT_READY");
+    } catch (error) {
+      this.playSound("failure", "FAILURE", "CONTEXT_FAILURE");
+      this.labOutput = `CONTEXT_ERROR: ${error instanceof Error ? error.message : String(error)}`;
+    }
     this.render();
   }
 
   private async writeMemory(container: HTMLElement): Promise<void> {
+    this.playSound("run", "THINK", "MEMORY_WRITE");
     const scope = container.querySelector<HTMLSelectElement>('[data-field="memory-scope"]')!.value as "session" | "task" | "project";
     const key = container.querySelector<HTMLInputElement>('[data-field="memory-key"]')!.value;
     const value = container.querySelector<HTMLInputElement>('[data-field="memory-value"]')!.value;
     const confirmed = container.querySelector<HTMLInputElement>('[data-field="memory-confirmed"]')!.checked;
     await this.memory.remember(scope, key, value, { source: "user", confirmed });
+    this.playSound("success", "SUCCESS", "MEMORY_SAVED");
     this.labOutput = JSON.stringify({ status: "SAVED", scope, key, confirmed }, null, 2);
     this.render();
   }
 
   private async readMemory(container: HTMLElement): Promise<void> {
+    this.playSound("run", "THINK", "MEMORY_READ");
     const scope = container.querySelector<HTMLSelectElement>('[data-field="memory-scope"]')!.value as "session" | "task" | "project";
     const key = container.querySelector<HTMLInputElement>('[data-field="memory-key"]')!.value;
     this.labOutput = JSON.stringify(await this.memory.recall(scope, key) ?? { status: "NOT_FOUND" }, null, 2);
+    this.playSound("success", "SUCCESS", "MEMORY_READ_READY");
     this.render();
   }
 
   private async deleteMemory(container: HTMLElement): Promise<void> {
+    this.playSound("run", "THINK", "MEMORY_DELETE");
     const scope = container.querySelector<HTMLSelectElement>('[data-field="memory-scope"]')!.value as "session" | "task" | "project";
     const key = container.querySelector<HTMLInputElement>('[data-field="memory-key"]')!.value;
     await this.memory.forget(scope, key);
+    this.playSound("success", "SUCCESS", "MEMORY_DELETED");
     this.labOutput = JSON.stringify({ status: "DELETED", scope, key }, null, 2);
     this.render();
   }
@@ -2066,8 +2167,8 @@ class Phase32Shell {
       return;
     }
     const payload = {
-      schemaVersion: "phase310-workshop-config-v1",
-      productVersion: PHASE310_PRODUCT_VERSION,
+      schemaVersion: "phase322-workshop-config-v1",
+      productVersion: PHASE322_PRODUCT_VERSION,
       taskId: this.workshopTaskId,
       draft: this.workshopRun.draft,
       runtimeBoundary: "LOCAL_DETERMINISTIC_TEACHING_SIMULATION",
@@ -2092,7 +2193,7 @@ class Phase32Shell {
 
   private settings(): string {
     const desktop = this.desktopInfo ? `<section class="desktop-settings" data-testid="desktop-settings"><strong>桌面应用数据</strong><p class="small">当前数据目录：${esc(this.desktopInfo.userData)}</p><div class="actions"><button type="button" class="secondary" data-action="desktop-choose-project">选择项目文件夹</button><button type="button" class="ghost" data-action="desktop-open-project" ${this.selectedProjectDirectory ? "" : "disabled"}>打开已选择文件夹</button><button type="button" class="ghost" data-action="desktop-open-backups">打开备份目录</button></div><p class="small" data-testid="desktop-project-path">${esc(this.selectedProjectDirectory?.path ?? "尚未选择项目文件夹")}</p><p class="small" data-testid="desktop-backup-status">自动备份：已启用 · ${this.desktopBackupCount} 个本地备份 · ${esc(this.desktopInfo.backupDirectory)}</p></section>` : "";
-    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · product=${PHASE321_PRODUCT_VERSION} · previous=${PHASE320_PRODUCT_VERSION} · curriculum=${PHASE304_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label>${this.renderAudioSettings()}<div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint、今日任务、Settings、Audio 和 3.2.1 课程支架")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增体验字段，不覆盖已有作品和备份。</p></div>`;
+    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · product=${PHASE322_PRODUCT_VERSION} · previous=${PHASE321_PRODUCT_VERSION} · curriculum=${PHASE304_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label>${this.renderAudioSettings()}<div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint、今日任务、Settings、Audio 和 3.2.2 小白行动卡")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增体验字段，不覆盖已有作品和备份。</p></div>`;
   }
 
   private async advancePrologue(delta: number): Promise<void> {
