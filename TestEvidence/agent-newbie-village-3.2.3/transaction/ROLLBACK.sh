@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 ORIGINAL="$ROOT/protected-originals/lesson-renderer.ts"
-MODIFIED="$ROOT/MODIFIED_FILE.lesson-renderer.ts"
+MODIFIED="$ROOT/MODIFIED_FILE"
 TARGET="${1:-$ROOT/rollback-test/lesson-renderer.ts}"
 mkdir -p "$(dirname "$TARGET")"
 original_hash="$(shasum -a 256 "$ORIGINAL" | awk '{print $1}')"
