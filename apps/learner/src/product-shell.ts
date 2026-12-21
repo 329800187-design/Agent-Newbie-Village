@@ -1,3 +1,4 @@
+import { warmThemeStyle } from "./design-tokens";
 import { LESSON_REGISTRY } from "../../../packages/course-schema/src/lesson-registry";
 import { ExerciseEngine } from "../../../packages/exercise-engine/src/engine";
 import { PROMPT_BUILDER_EXERCISE } from "../../../packages/exercise-engine/src/validators";
@@ -256,8 +257,7 @@ function isStoredBundle(value: LabValue): boolean {
     && record.fileHashes !== null && typeof record.fileHashes === "object";
 }
 
-function baseStyles(): string {
-  return `
+function baseStyles(): string { return warmThemeStyle(`
     :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, sans-serif; color: #f5f7ff; background: #101827; }
     * { box-sizing: border-box; }
     body { margin: 0; min-width: 320px; background: radial-gradient(circle at 85% 0%, #284574 0, #101827 42%, #0d1422 100%); }
@@ -279,5 +279,4 @@ function baseStyles(): string {
     .progress-grid > div { display:flex; flex-direction:column; gap:.35rem; } .progress-grid span { color:#9ff0c4; font-weight:700; }
     .loading-shell, .error-shell { min-height:100vh; display:grid; align-content:center; } .error-shell pre { color:#ffb2b2; }
     @media (max-width: 820px) { .hero, .workbench-layout { grid-template-columns:1fr; display:grid; } .hero-state { align-items:flex-start; } .map-grid, .lesson-grid, .progress-grid, .guide-row { grid-template-columns:1fr; } }
-  `;
-}
+  `); }

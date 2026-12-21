@@ -15,7 +15,7 @@ if (process.platform !== "darwin") {
 const ROOT = path.resolve(__dirname, "..");
 const APP = process.env.AGENT_VILLAGE_APP_PATH
   ? path.resolve(ROOT, process.env.AGENT_VILLAGE_APP_PATH)
-  : path.join(ROOT, "release/phase3.0-desktop/mac-arm64/Agent新手村.app/Contents/MacOS/Agent新手村");
+  : path.join(ROOT, "release/phase324-desktop/mac-arm64/Agent新手村.app/Contents/MacOS/Agent新手村");
 if (!fs.existsSync(APP)) throw new Error(`MAC_APP_MISSING:${APP}`);
 
 function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }

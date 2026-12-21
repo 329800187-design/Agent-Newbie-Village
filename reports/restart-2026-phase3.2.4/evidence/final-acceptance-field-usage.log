@@ -1,0 +1,6 @@
+
+> agent-village-skeleton-tests@3.2.4 test:field-usage
+> node tools/audit-field-usage.mjs
+
+FIELD_COUNT=19
+PRODUCTION_TEST_DATA_SCAN=PASS

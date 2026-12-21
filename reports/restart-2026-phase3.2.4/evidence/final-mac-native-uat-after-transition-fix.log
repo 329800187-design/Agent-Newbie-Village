@@ -1,0 +1,11 @@
+
+> agent-village-skeleton-tests@3.2.4 test:desktop:native:uat
+> node tests/test_desktop_native_uat.cjs
+
+NATIVE_UAT_BEGINNER_CONTRACT={"why":true,"minimum":true,"guided":true,"independent":true,"environment":true}
+NATIVE_UAT_FIRST_EXERCISE=COMPLETED
+NATIVE_UAT_BACKUP_FILE=true
+NATIVE_UAT_BACKUP_VERIFY_RESTORE=PASS
+NATIVE_UAT_RESTART_STATUS=COMPLETED
+NATIVE_UAT_RESTART_CURRICULUM=PRODUCT 3.2.4 · COURSE agent-village-3.0.4-curriculum-v1
+NATIVE_UAT_RESTART_AND_READBACK=PASS

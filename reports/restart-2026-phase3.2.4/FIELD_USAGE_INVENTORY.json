@@ -1,0 +1,144 @@
+{
+  "generatedAt": "2026-12-21T10:25:54.161Z",
+  "sourceFiles": [
+    "packages/learning-runtime/src/save-system.ts",
+    "apps/learner/src/phase32-shell.ts"
+  ],
+  "fields": [
+    {
+      "field": "profile",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "用户显示名和 profileId；不得预置测试用户",
+      "staticReferences": 2
+    },
+    {
+      "field": "courseProgress",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "课程进度兼容容器",
+      "staticReferences": 2
+    },
+    {
+      "field": "unitProgress",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "39 Unit 的权威进度",
+      "staticReferences": 2
+    },
+    {
+      "field": "lessonProgress",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "课程 lesson 进度兼容容器",
+      "staticReferences": 2
+    },
+    {
+      "field": "attempts",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "失败/重试/完成尝试记录",
+      "staticReferences": 2
+    },
+    {
+      "field": "evidence",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "Trace、验证和验收证据",
+      "staticReferences": 2
+    },
+    {
+      "field": "artifacts",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "可导出的学习作品",
+      "staticReferences": 2
+    },
+    {
+      "field": "achievements",
+      "category": "存档",
+      "kind": "运行时与展示",
+      "conclusion": "成就和 8 Boss 状态",
+      "staticReferences": 2
+    },
+    {
+      "field": "memory",
+      "category": "存档",
+      "kind": "运行时与存档",
+      "conclusion": "按 session/task/project 隔离的记忆",
+      "staticReferences": 2
+    },
+    {
+      "field": "settings.language",
+      "category": "设置",
+      "kind": "展示",
+      "conclusion": "语言选择；保留",
+      "staticReferences": 2
+    },
+    {
+      "field": "settings.theme",
+      "category": "设置",
+      "kind": "展示/历史兼容",
+      "conclusion": "旧 village-night 只读迁移，新写入 village-warm",
+      "staticReferences": 2
+    },
+    {
+      "field": "settings.productVersion",
+      "category": "设置",
+      "kind": "调试/迁移",
+      "conclusion": "当前产品迁移边界",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.courseExperienceVersion",
+      "category": "设置",
+      "kind": "调试/迁移",
+      "conclusion": "课程体验版本",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.currentPage",
+      "category": "设置",
+      "kind": "运行时",
+      "conclusion": "重启后恢复当前页面",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.reducedMotion",
+      "category": "设置",
+      "kind": "运行时/展示",
+      "conclusion": "减少动画偏好",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.audio",
+      "category": "设置",
+      "kind": "运行时/展示",
+      "conclusion": "音频静音和音量设置",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.favoriteReferenceIds",
+      "category": "设置",
+      "kind": "展示",
+      "conclusion": "知识卡收藏",
+      "staticReferences": 1
+    },
+    {
+      "field": "settings.prologueIndex",
+      "category": "设置",
+      "kind": "运行时",
+      "conclusion": "入村引导位置",
+      "staticReferences": 1
+    },
+    {
+      "field": "migrationReceipts",
+      "category": "存档",
+      "kind": "调试/迁移",
+      "conclusion": "历史兼容的幂等收据",
+      "staticReferences": 2
+    }
+  ],
+  "forbiddenProductionData": [],
+  "status": "PASS"
+}

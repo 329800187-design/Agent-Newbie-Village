@@ -1,0 +1,98 @@
+{
+  "schemaVersion": "phase32-project-bundle-v1",
+  "draft": {
+    "projectId": "work-brief",
+    "status": "VALIDATED",
+    "config": {
+      "goal": "整理工作资料并生成结构化简报",
+      "outputSchema": [
+        "summary",
+        "facts",
+        "unknowns",
+        "next_steps"
+      ],
+      "constraints": [],
+      "format": "brief"
+    },
+    "inputs": {
+      "sources": [
+        {
+          "path": "fixtures/work-brief/project_notes.md",
+          "content": "# 项目笔记\n- 本周目标：整理客户反馈并形成结构化简报。\n- 已知状态：资料来自内部演示项目。\n"
+        },
+        {
+          "path": "fixtures/work-brief/weekly_updates.md",
+          "content": "# 周报更新\n- 进展：完成资料收集和第一轮分类。\n- 风险：仍有一项反馈来源需要确认。\n"
+        },
+        {
+          "path": "fixtures/work-brief/meeting_notes.md",
+          "content": "# 会议记录\n- 决定：先输出摘要、事实、未知项和下一步。\n- 待办：验证每条事实的来源文件。\n"
+        },
+        {
+          "path": "fixtures/work-brief/output_template.md",
+          "content": "# 输出模板\n- summary\n- facts\n- unknowns\n- next_steps\n"
+        }
+      ]
+    },
+    "independentChallenge": {
+      "goal": "",
+      "sources": [],
+      "format": "brief"
+    },
+    "independentVerification": {
+      "status": "PASSED",
+      "challengeId": "work-brief-independent",
+      "verifiedAt": "2026-12-21T04:50:16.591Z",
+      "projectRevision": "ca144c4a0ac652dc29538de248767fc59e97fa10ca233f2d45ce2051542eab5d",
+      "projectConfigHash": "20ded62c1a441a961e05719bc848db75740dbcb0126b3901404d07122639d594",
+      "inputFixtureHash": "48ba80bb52bc328e758a8dd61752907f3a74fbbacb09cfa967c8c0eaf67d6bb4",
+      "artifactHash": "820c3967d2236a227cea7223e7f7c95e262e5e6c2e33a75b1252997314f06f80",
+      "resultStatus": "COMPLETED"
+    },
+    "updatedAt": "2026-12-21T04:50:15.705Z",
+    "lastArtifactHash": "2f527b9b865f529c7b82ebdb42d5fb32d2d3cc460816ac3cdbd72b8e8ed8a169"
+  },
+  "files": {
+    "brief.md": "# 工作资料整理与结构化简报\n\n## 摘要\n整理工作资料并生成结构化简报（简报）\n\n## 事实\n- 决定：先输出摘要、事实、未知项和下一步。\n- 待办：验证每条事实的来源文件。\n- summary\n- facts\n- unknowns\n- next_steps\n- 本周目标：整理客户反馈并形成结构化简报。\n- 已知状态：资料来自内部演示项目。\n\n## 未知项\n- 无\n\n## 下一步\n- 核对每条事实的来源\n- 确认未知项后再对外使用\n\n来源：fixtures/work-brief/meeting_notes.md、fixtures/work-brief/output_template.md、fixtures/work-brief/project_notes.md、fixtures/work-brief/weekly_updates.md",
+    "brief.json": "{\n  \"outputFormat\": \"brief\",\n  \"summary\": \"整理工作资料并生成结构化简报（简报）\",\n  \"facts\": [\n    \"决定：先输出摘要、事实、未知项和下一步。\",\n    \"待办：验证每条事实的来源文件。\",\n    \"summary\",\n    \"facts\",\n    \"unknowns\",\n    \"next_steps\",\n    \"本周目标：整理客户反馈并形成结构化简报。\",\n    \"已知状态：资料来自内部演示项目。\"\n  ],\n  \"unknowns\": [],\n  \"next_steps\": [\n    \"核对每条事实的来源\",\n    \"确认未知项后再对外使用\"\n  ],\n  \"sourcePaths\": [\n    \"fixtures/work-brief/meeting_notes.md\",\n    \"fixtures/work-brief/output_template.md\",\n    \"fixtures/work-brief/project_notes.md\",\n    \"fixtures/work-brief/weekly_updates.md\"\n  ],\n  \"constraintsApplied\": [],\n  \"schemaFields\": [\n    \"summary\",\n    \"facts\",\n    \"unknowns\",\n    \"next_steps\"\n  ]\n}",
+    "source-map.json": "[\n  {\n    \"fact\": \"决定：先输出摘要、事实、未知项和下一步。\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/meeting_notes.md\"\n    ]\n  },\n  {\n    \"fact\": \"待办：验证每条事实的来源文件。\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/meeting_notes.md\"\n    ]\n  },\n  {\n    \"fact\": \"summary\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/output_template.md\"\n    ]\n  },\n  {\n    \"fact\": \"facts\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/output_template.md\"\n    ]\n  },\n  {\n    \"fact\": \"unknowns\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/output_template.md\"\n    ]\n  },\n  {\n    \"fact\": \"next_steps\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/output_template.md\"\n    ]\n  },\n  {\n    \"fact\": \"本周目标：整理客户反馈并形成结构化简报。\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/project_notes.md\"\n    ]\n  },\n  {\n    \"fact\": \"已知状态：资料来自内部演示项目。\",\n    \"sourcePaths\": [\n      \"fixtures/work-brief/project_notes.md\"\n    ]\n  }\n]",
+    "execution-trace.json": "[\n  {\n    \"step\": \"input\",\n    \"sourceCount\": 4\n  },\n  {\n    \"step\": \"project_identity\",\n    \"projectConfigHash\": \"25308ba60cc4957bfb0d25eddd5534d7af7d2dae0025890dac5fbe015668f2ef\",\n    \"inputFixtureHash\": \"ba9d9315bc9097951c54561021a30c8a2c1039c4d3cd3a82d2d625bdcf588c93\",\n    \"runId\": \"work-brief-e53fb2f95da56a99\"\n  },\n  {\n    \"step\": \"build_prompt\",\n    \"requestHash\": \"109eae04dc232a4a0f9cc2fd917a5c6c5c677922065a84fe0e976c465d3d2574\",\n    \"fixtureHash\": \"ba9d9315bc9097951c54561021a30c8a2c1039c4d3cd3a82d2d625bdcf588c93\"\n  },\n  {\n    \"step\": \"mock_provider\",\n    \"status\": \"ok\",\n    \"requestHash\": \"109eae04dc232a4a0f9cc2fd917a5c6c5c677922065a84fe0e976c465d3d2574\",\n    \"semanticOutputHash\": \"dd8d65dc30b0d0adb016bec05b21c41cf8e0d75e7aa7e3a1b6b2277e61a7e717\"\n  },\n  {\n    \"step\": \"validate_output\",\n    \"status\": \"ok\",\n    \"checks\": {\n      \"providerReturnedSuccess\": true,\n      \"hasSummary\": true,\n      \"hasFacts\": true,\n      \"hasUnknowns\": true,\n      \"hasNextSteps\": true,\n      \"sourceTraceable\": true,\n      \"noUnsupportedExternalClaim\": true\n    }\n  }\n]",
+    "artifact-manifest.json": "{\n  \"schemaVersion\": \"phase31-project-artifact-v1\",\n  \"projectId\": \"work-brief\",\n  \"artifactHash\": \"2f527b9b865f529c7b82ebdb42d5fb32d2d3cc460816ac3cdbd72b8e8ed8a169\",\n  \"artifactContentHash\": \"484b4fa7781ade730eb1123fd4ac44956f6a1de978cfbbfb747e5ed7e563989d\",\n  \"bundleHash\": \"470e6677b06f76496c8f3f7d8b38ec5bc2f6247a1b9e67c4ef2db8b891c66ec3\",\n  \"fileHashes\": {\n    \"brief.json\": \"a7c2d69819f08a805ff364942720704bcf7c4e374310f6bf37ba84d000f5d06b\",\n    \"brief.md\": \"87afd588985aa871f8a6045f34ea230841de49fb3523cb221c3d013aa417bc56\",\n    \"execution-trace.json\": \"acd03d4ae3684f1b0e2a32dfd9213cf879d2b8f7d99addc3ad99d2a61b9b1f5c\",\n    \"source-map.json\": \"8f9696ca79363917eadfa65c759369140455e09a0c7ba198482f329d617debc2\"\n  },\n  \"hashExclusions\": [\n    \"artifact-manifest.json\"\n  ]\n}",
+    "independent/brief.md": "# 工作资料整理与结构化简报\n\n## 摘要\n整理独立会议资料（简报）\n\n## 事实\n- 完成新的访谈。\n- 风险：一项反馈待确认。\n\n## 未知项\n- 无\n\n## 下一步\n- 核对每条事实的来源\n- 确认未知项后再对外使用\n\n来源：independent-meeting.md",
+    "independent/brief.json": "{\n  \"outputFormat\": \"brief\",\n  \"summary\": \"整理独立会议资料（简报）\",\n  \"facts\": [\n    \"完成新的访谈。\",\n    \"风险：一项反馈待确认。\"\n  ],\n  \"unknowns\": [],\n  \"next_steps\": [\n    \"核对每条事实的来源\",\n    \"确认未知项后再对外使用\"\n  ],\n  \"sourcePaths\": [\n    \"independent-meeting.md\"\n  ],\n  \"constraintsApplied\": [],\n  \"schemaFields\": [\n    \"summary\",\n    \"facts\",\n    \"unknowns\",\n    \"next_steps\"\n  ]\n}",
+    "independent/source-map.json": "[\n  {\n    \"fact\": \"完成新的访谈。\",\n    \"sourcePaths\": [\n      \"independent-meeting.md\"\n    ]\n  },\n  {\n    \"fact\": \"风险：一项反馈待确认。\",\n    \"sourcePaths\": [\n      \"independent-meeting.md\"\n    ]\n  }\n]",
+    "independent/execution-trace.json": "[\n  {\n    \"step\": \"input\",\n    \"sourceCount\": 1\n  },\n  {\n    \"step\": \"project_identity\",\n    \"projectConfigHash\": \"20ded62c1a441a961e05719bc848db75740dbcb0126b3901404d07122639d594\",\n    \"inputFixtureHash\": \"48ba80bb52bc328e758a8dd61752907f3a74fbbacb09cfa967c8c0eaf67d6bb4\",\n    \"runId\": \"work-brief-ca144c4a0ac652dc\"\n  },\n  {\n    \"step\": \"build_prompt\",\n    \"requestHash\": \"5eed56260041908c86748a927f3e799526fc12fd42557b16a29b8030cf597758\",\n    \"fixtureHash\": \"48ba80bb52bc328e758a8dd61752907f3a74fbbacb09cfa967c8c0eaf67d6bb4\"\n  },\n  {\n    \"step\": \"mock_provider\",\n    \"status\": \"ok\",\n    \"requestHash\": \"5eed56260041908c86748a927f3e799526fc12fd42557b16a29b8030cf597758\",\n    \"semanticOutputHash\": \"d1fefebc9cb8d1536414899afb00023ba86d53a30817fdd4d99b7318a5d7c012\"\n  },\n  {\n    \"step\": \"validate_output\",\n    \"status\": \"ok\",\n    \"checks\": {\n      \"providerReturnedSuccess\": true,\n      \"hasSummary\": true,\n      \"hasFacts\": true,\n      \"hasUnknowns\": true,\n      \"hasNextSteps\": true,\n      \"sourceTraceable\": true,\n      \"noUnsupportedExternalClaim\": true\n    }\n  }\n]",
+    "independent/artifact-manifest.json": "{\n  \"schemaVersion\": \"phase31-project-artifact-v1\",\n  \"projectId\": \"work-brief\",\n  \"artifactHash\": \"820c3967d2236a227cea7223e7f7c95e262e5e6c2e33a75b1252997314f06f80\",\n  \"artifactContentHash\": \"370a4179bf636406946c0a81940418d4936b9fa81cec1d7431e91ae1df3f8718\",\n  \"bundleHash\": \"cc177a45b465fc9c467d5c9ba5e36f7354c00a0670d583b626aca3747308e6df\",\n  \"fileHashes\": {\n    \"brief.json\": \"d7b81ddb272c377a4ff5822dc501268da692370c7c7b3c329256a6eabdbce2af\",\n    \"brief.md\": \"3b19b8e4123a85cfd744dc3c739ce6bb2774f655afa187e8ca324cf8a66a64dd\",\n    \"execution-trace.json\": \"fed9458a3db52fa8f8df7df09cf3796e029dd064b01a14456022d6c0ea122e12\",\n    \"source-map.json\": \"ddc8b70c065f7c9ad53deb8589c8f1ed90786002d04ebf8e05f0d054bc7a8237\"\n  },\n  \"hashExclusions\": [\n    \"artifact-manifest.json\"\n  ]\n}",
+    "independent-verification.json": "{\n  \"status\": \"PASSED\",\n  \"challengeId\": \"work-brief-independent\",\n  \"verifiedAt\": \"2026-12-21T04:50:16.591Z\",\n  \"projectRevision\": \"ca144c4a0ac652dc29538de248767fc59e97fa10ca233f2d45ce2051542eab5d\",\n  \"projectConfigHash\": \"20ded62c1a441a961e05719bc848db75740dbcb0126b3901404d07122639d594\",\n  \"inputFixtureHash\": \"48ba80bb52bc328e758a8dd61752907f3a74fbbacb09cfa967c8c0eaf67d6bb4\",\n  \"artifactHash\": \"820c3967d2236a227cea7223e7f7c95e262e5e6c2e33a75b1252997314f06f80\",\n  \"resultStatus\": \"COMPLETED\"\n}"
+  },
+  "fileHashes": {
+    "artifact-manifest.json": "943fd013e09f040d103769da3cd44f8c1b3954ba3447a2a940f21d43ca2a4b8e",
+    "brief.json": "a7c2d69819f08a805ff364942720704bcf7c4e374310f6bf37ba84d000f5d06b",
+    "brief.md": "87afd588985aa871f8a6045f34ea230841de49fb3523cb221c3d013aa417bc56",
+    "execution-trace.json": "acd03d4ae3684f1b0e2a32dfd9213cf879d2b8f7d99addc3ad99d2a61b9b1f5c",
+    "independent-verification.json": "a05e82310fca9024ad551c7d98d1f2a601b305fca90bdfc9be29a4af212cc6e1",
+    "independent/artifact-manifest.json": "95722c031d76533fced503670eb483c4490ec473d66770c7e992c045f462039c",
+    "independent/brief.json": "d7b81ddb272c377a4ff5822dc501268da692370c7c7b3c329256a6eabdbce2af",
+    "independent/brief.md": "3b19b8e4123a85cfd744dc3c739ce6bb2774f655afa187e8ca324cf8a66a64dd",
+    "independent/execution-trace.json": "fed9458a3db52fa8f8df7df09cf3796e029dd064b01a14456022d6c0ea122e12",
+    "independent/source-map.json": "ddc8b70c065f7c9ad53deb8589c8f1ed90786002d04ebf8e05f0d054bc7a8237",
+    "source-map.json": "8f9696ca79363917eadfa65c759369140455e09a0c7ba198482f329d617debc2"
+  },
+  "resultStatus": "COMPLETED",
+  "projectRevision": "e53fb2f95da56a9971a37b2149c4936f6438ca9fa6ecfdd2b2a5093ae16921e0",
+  "projectConfigHash": "25308ba60cc4957bfb0d25eddd5534d7af7d2dae0025890dac5fbe015668f2ef",
+  "inputFixtureHash": "ba9d9315bc9097951c54561021a30c8a2c1039c4d3cd3a82d2d625bdcf588c93",
+  "artifactHash": "2f527b9b865f529c7b82ebdb42d5fb32d2d3cc460816ac3cdbd72b8e8ed8a169",
+  "evalRunId": "work-brief-e53fb2f95da56a99-eval",
+  "independentVerification": {
+    "status": "PASSED",
+    "challengeId": "work-brief-independent",
+    "verifiedAt": "2026-12-21T04:50:16.591Z",
+    "projectRevision": "ca144c4a0ac652dc29538de248767fc59e97fa10ca233f2d45ce2051542eab5d",
+    "projectConfigHash": "20ded62c1a441a961e05719bc848db75740dbcb0126b3901404d07122639d594",
+    "inputFixtureHash": "48ba80bb52bc328e758a8dd61752907f3a74fbbacb09cfa967c8c0eaf67d6bb4",
+    "artifactHash": "820c3967d2236a227cea7223e7f7c95e262e5e6c2e33a75b1252997314f06f80",
+    "resultStatus": "COMPLETED"
+  },
+  "bundleHash": "d0c17755097e99bf26199a83d058305dc4c2fb4c5b0cceb1536554081e40c85b"
+}

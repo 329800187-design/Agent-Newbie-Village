@@ -1,0 +1,56 @@
+TOOL_TRANSACTION=AGENT_NEWBIE_VILLAGE_3_2_4
+BRANCH=codex/agent-newbie-village-3-2-4
+BASELINE_HEAD=6811a296b890208432567b99168fe6e2f97379de
+CHANGED_FIELD=apps/learner/src/design-tokens.ts:--color-cream (production remains #f6efe3; fixture copy changes to #f6efe2)
+
+ARTIFACTS
+MODIFIED_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/MODIFIED_FILE
+DIFF_FILE=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/DIFF_FILE
+VERIFICATION.txt=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/VERIFICATION.txt
+ROLLBACK.sh=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/ROLLBACK.sh
+PROTECTED_ORIGINAL=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/protected-originals/design-tokens.ts
+ROLLBACK_TEST_COPY=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/rollback-test/design-tokens.ts
+
+BASELINE
+Command: npm run typecheck:phase2
+Input: worktree at BASELINE_HEAD before implementation diff; baseline source hash was protected at PROTECTED_ORIGINAL.
+Literal output:
+> agent-village-skeleton-tests@3.2.3 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+Result: TYPECHECK completed with no diagnostics.
+Exit status: 0
+
+MODIFIED
+Command: { npm run typecheck:phase2 && npm run test:phase324:quality; }
+Input: branch codex/agent-newbie-village-3-2-4 with the warm-token implementation; transaction MODIFIED_FILE changes only the copied --color-cream field from #f6efe3 to #f6efe2.
+Literal output:
+> agent-village-skeleton-tests@3.2.4 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+> agent-village-skeleton-tests@3.2.4 test:phase324:quality
+> vitest run tests/phase324_governance.test.ts tests/phase323_product_quality.test.ts
+
+Test Files  2 passed (2)
+Tests  8 passed (8)
+MODIFIED_TESTS_EXIT=0
+Result: typecheck and governance/product-quality tests passed.
+Exit status: 0
+
+ROLLBACK
+Command: /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/ROLLBACK.sh /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/rollback-test/design-tokens.ts
+Input: rollback-test/design-tokens.ts was a copy of MODIFIED_FILE with SHA256 8cd55b863f32440f7518d864bcf8ac5d1afd056f31db8acfa76e648ccc27225d; protected original SHA256 was 418cf6c0f84f7de6b204e703249418af03c26f4dd9860a53f8c730cb0e637a0a.
+Literal output:
+ROLLBACK_TARGET=/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/rollback-test/design-tokens.ts
+ROLLBACK_BEFORE_SHA256=8cd55b863f32440f7518d864bcf8ac5d1afd056f31db8acfa76e648ccc27225d
+ROLLBACK_AFTER_SHA256=418cf6c0f84f7de6b204e703249418af03c26f4dd9860a53f8c730cb0e637a0a
+ROLLBACK_SOURCE_SHA256=418cf6c0f84f7de6b204e703249418af03c26f4dd9860a53f8c730cb0e637a0a
+ROLLBACK_RESULT=PASS
+Result: rollback restored the copied target to the protected original; MODIFIED_FILE remains changed.
+Exit status: 0
+
+RESTORED BEHAVIOR
+Command: cmp -s PROTECTED_ORIGINAL ROLLBACK_TEST_COPY && echo RESTORED_BEHAVIOR=PASS
+Literal output:
+RESTORED_BEHAVIOR=PASS
+RESTORED_BEHAVIOR_EXIT=0
+Restored behavior/status: PASS; protected original and rollback-test copy are byte-identical after rollback, while MODIFIED_FILE retains the changed token.

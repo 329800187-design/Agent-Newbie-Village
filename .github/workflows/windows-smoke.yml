@@ -8,6 +8,7 @@ on:
       - "restart-2026/agent-newbie-village-3.1-product-transformation"
       - "restart-2026/agent-newbie-village-3.2-product-experience"
       - "restart-2026/agent-newbie-village-3.2.1-quality"
+      - "codex/agent-newbie-village-3-2-4"
 
 jobs:
   windows-x64:
@@ -22,14 +23,14 @@ jobs:
       - run: npm ci
       - run: npm run typecheck:phase2
       - run: npm run test:teaching:quality:304
-      - run: npm run test:phase323:quality
-      - run: npm run test:phase323:scenarios
-      - run: npm run build:desktop:phase323:win
+      - run: npm run test:phase324:quality
+      - run: npm run test:phase324:scenarios
+      - run: npm run build:desktop:phase324:win
       - run: npm run test:desktop
       - name: Install NSIS package and run packaged smoke
         shell: pwsh
         run: |
-          $installer = Get-ChildItem -Path "release/phase323-desktop" -Filter "*win-x64.exe" | Where-Object { $_.Name -notlike "*uninstaller*" } | Select-Object -First 1
+          $installer = Get-ChildItem -Path "release/phase324-desktop" -Filter "*win-x64.exe" | Where-Object { $_.Name -notlike "*uninstaller*" } | Select-Object -First 1
           if (-not $installer) { throw "WINDOWS_INSTALLER_NOT_FOUND" }
           $installDir = Join-Path $env:RUNNER_TEMP "agent-village-installed"
           if (Test-Path $installDir) { Remove-Item -Recurse -Force $installDir }
@@ -41,6 +42,7 @@ jobs:
           "AGENT_VILLAGE_WINDOWS_APP_PATH=$app" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "WINDOWS_CI_INSTALLER=PASS"
           npm run test:windows:ci:smoke
+          npm run test:phase324:packaged
           $uninstaller = Get-ChildItem -Path $installDir -Filter "*uninstall*.exe" -Recurse | Select-Object -First 1
           if (-not $uninstaller) { throw "WINDOWS_UNINSTALLER_NOT_FOUND" }
           $uninstall = Start-Process -FilePath $uninstaller.FullName -ArgumentList @("/S") -Wait -PassThru
@@ -53,5 +55,5 @@ jobs:
         with:
           name: agent-village-windows-x64
           path: |
-            release/phase323-desktop/*win-x64.exe
-            release/phase323-desktop/*win-x64.zip
+            release/phase324-desktop/*win-x64.exe
+            release/phase324-desktop/*win-x64.zip

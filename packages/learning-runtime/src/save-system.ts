@@ -25,7 +25,7 @@ export function createEmptySave(profileId: string): PrototypeSave {
     schemaVersion: PROTOTYPE_SAVE_SCHEMA_VERSION,
     profile: { profileId, displayName: "新手学习者" },
     courseProgress: {}, unitProgress: {}, lessonProgress: {}, attempts: [], evidence: [], artifacts: [], achievements: [], memory: [],
-    settings: { language: "zh-CN", theme: "village-night" }, migrationReceipts: [],
+    settings: { language: "zh-CN", theme: "village-warm" }, migrationReceipts: [],
   };
 }
 

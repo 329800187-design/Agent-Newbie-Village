@@ -30,3 +30,4 @@ export * from "./phase320-product";
 export * from "./phase321-course-quality";
 export * from "./phase322-product";
 export * from "./phase323-product";
+export * from "./phase324-product";

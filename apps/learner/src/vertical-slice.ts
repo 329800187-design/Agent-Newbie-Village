@@ -1,3 +1,4 @@
+import { warmThemeStyle } from "./design-tokens";
 import {
   DEFAULT_FIXTURES,
   LearningRuntime,
@@ -25,7 +26,7 @@ export function createVerticalSlice(root: HTMLElement): void {
   let latestRunId = runtime.getState().runs.at(-1)?.runId;
 
   root.innerHTML = `
-    <style>
+    <style>${warmThemeStyle(`
       :root { color-scheme: dark; font-family: ui-sans-serif, system-ui, sans-serif; background: #101624; color: #edf2ff; }
       * { box-sizing: border-box; }
       body { margin: 0; background: radial-gradient(circle at top right, #23375e, #101624 50%); }
@@ -50,7 +51,7 @@ export function createVerticalSlice(root: HTMLElement): void {
       .warning { color: #ffcf7a; }
       .small { color: #aab9d7; font-size: .9rem; }
       @media (max-width: 680px) { main { padding: 14px; } }
-    </style>
+    `)}</style>
     <main data-app="agent-village-phase2">
       <header>
         <div class="eyebrow">Agent 新手村 2.0 · Phase 2 Prototype</div>

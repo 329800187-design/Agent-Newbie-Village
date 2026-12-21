@@ -1,0 +1,341 @@
+{
+  "generatedAt": "2026-12-21T10:25:53.852Z",
+  "config": "apps/desktop/electron-builder.phase324.json",
+  "distExists": true,
+  "distFiles": 96,
+  "distBytes": 80736099,
+  "requiredPyodide": [
+    "pyodide.mjs",
+    "pyodide.asm.mjs",
+    "pyodide.asm.wasm",
+    "python_stdlib.zip",
+    "pyodide-lock.json"
+  ],
+  "missingPyodide": [],
+  "forbiddenFiles": [],
+  "unexpectedWhitelistEntries": [],
+  "duplicateAssets": [],
+  "packaged": [
+    {
+      "appRoot": "release/phase324-desktop/mac-arm64/Agent新手村.app/Contents/Resources/app",
+      "files": 102,
+      "bytes": 80760322,
+      "missingPyodide": [],
+      "forbiddenFiles": [],
+      "largestFiles": [
+        {
+          "path": "dist/learner/pyodide/pyodide.asm.wasm",
+          "bytes": 9597892,
+          "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-04-c-language-memory-boundary-sentinel.png",
+          "bytes": 2561554,
+          "sha256": "bfe8be00a75c55d66e2c83659c838eb4991c23ec5863b7c29c0dd744ff166703"
+        },
+        {
+          "path": "dist/learner/pyodide/python_stdlib.zip",
+          "bytes": 2545550,
+          "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-02-black-window-command-path-guardian.png",
+          "bytes": 2356046,
+          "sha256": "5aa14b15267e9d629b995685f334c7428a2f85ec81ecb5b690c5de43aa4ca521"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-05-python-garden-data-contamination-warden.png",
+          "bytes": 2341013,
+          "sha256": "ebcbf73726f3a40f7a2872574bc7248131cc1ad5a9fdd1b7e5ba2babb129413e"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-08-workflow-factory-validation-ultimate-warden.png",
+          "bytes": 2322261,
+          "sha256": "391d889fc962dfe4704d7cd88618ef700c56f4061dc33204a26dd59c795cccb8"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-07-agent-workshop-permission-tool-warden.png",
+          "bytes": 2180637,
+          "sha256": "e35f19c2eabb5a3029f9f2587a300e03ab5de9f5c2acb06cbe9c3ef82200f6b2"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-01-ai-camp-goal-data-warden.png",
+          "bytes": 2131283,
+          "sha256": "1e326bee097e87eb00f348a79e9b8802f6824c84ae2f0d8f9a2e6e876afe56e4"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-03-code-forest-logic-mist-keeper.png",
+          "bytes": 2123762,
+          "sha256": "c2d2494702662eaeb69e4c4bffa894530aee7094a8ca0232db8a90a71442d3d8"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-06-runtime-workshop-runtime-fault-warden.png",
+          "bytes": 1907254,
+          "sha256": "608610950da61b134f43ccc021a287d3034580e01bca65e284968ed388adad00"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-warning.png",
+          "bytes": 1765947,
+          "sha256": "0a3a4f5bf00f9c3b3914df3eaff534dc331734cc5a7e5d27ac7996aa97881d47"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-observe.png",
+          "bytes": 1720155,
+          "sha256": "9e7c687f9afde8586343efca8c7adde255fdc7de56b215ee59285befa0dbabaa"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-celebrate.png",
+          "bytes": 1714542,
+          "sha256": "ce4ac7f0cb53fa58dd912a12925e2ac65baed73f3fed1122862f32af8decd3cd"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-think.png",
+          "bytes": 1704101,
+          "sha256": "a025b98c021110059fc9eb8476c214997e4b104c2f58eb0cc31ddf94249d3b6e"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-pointing.png",
+          "bytes": 1684167,
+          "sha256": "b025572cc2cd0d0b67572ac7a64b24b39c3685c4f786a48a05a66a515d941473"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-celebrate.png",
+          "bytes": 1673071,
+          "sha256": "303a1235dbc187e0072686bd53e7705577539276452e19a9a63d10e1ecbcb186"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-challenge.png",
+          "bytes": 1660812,
+          "sha256": "59060fc5861b7755f655ca0ec0e72db0cf7d6dddcf38fe94156c8ed7af87d8a0"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-encourage.png",
+          "bytes": 1653712,
+          "sha256": "118bdaf99936bc01dc60464e3b00e27f84a48a3cd59caa340789c5933f3fd6fd"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-walk.png",
+          "bytes": 1646601,
+          "sha256": "382bf3064e90aeaa6cb2351df05ef778cfc7b8eb641f0fca119f49e22019c810"
+        },
+        {
+          "path": "dist/learner/art/characters/peipei-master.png",
+          "bytes": 1639894,
+          "sha256": "006c007443af66646d3286edf1da60ec1471dd18b55ffd4f8fd9bf02cca827cc"
+        }
+      ]
+    },
+    {
+      "appRoot": "release/phase324-desktop/win-unpacked/resources/app",
+      "files": 102,
+      "bytes": 80760296,
+      "missingPyodide": [],
+      "forbiddenFiles": [],
+      "largestFiles": [
+        {
+          "path": "dist/learner/pyodide/pyodide.asm.wasm",
+          "bytes": 9597892,
+          "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-04-c-language-memory-boundary-sentinel.png",
+          "bytes": 2561554,
+          "sha256": "bfe8be00a75c55d66e2c83659c838eb4991c23ec5863b7c29c0dd744ff166703"
+        },
+        {
+          "path": "dist/learner/pyodide/python_stdlib.zip",
+          "bytes": 2545550,
+          "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-02-black-window-command-path-guardian.png",
+          "bytes": 2356046,
+          "sha256": "5aa14b15267e9d629b995685f334c7428a2f85ec81ecb5b690c5de43aa4ca521"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-05-python-garden-data-contamination-warden.png",
+          "bytes": 2341013,
+          "sha256": "ebcbf73726f3a40f7a2872574bc7248131cc1ad5a9fdd1b7e5ba2babb129413e"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-08-workflow-factory-validation-ultimate-warden.png",
+          "bytes": 2322261,
+          "sha256": "391d889fc962dfe4704d7cd88618ef700c56f4061dc33204a26dd59c795cccb8"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-07-agent-workshop-permission-tool-warden.png",
+          "bytes": 2180637,
+          "sha256": "e35f19c2eabb5a3029f9f2587a300e03ab5de9f5c2acb06cbe9c3ef82200f6b2"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-01-ai-camp-goal-data-warden.png",
+          "bytes": 2131283,
+          "sha256": "1e326bee097e87eb00f348a79e9b8802f6824c84ae2f0d8f9a2e6e876afe56e4"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-03-code-forest-logic-mist-keeper.png",
+          "bytes": 2123762,
+          "sha256": "c2d2494702662eaeb69e4c4bffa894530aee7094a8ca0232db8a90a71442d3d8"
+        },
+        {
+          "path": "dist/learner/art/bosses/world-06-runtime-workshop-runtime-fault-warden.png",
+          "bytes": 1907254,
+          "sha256": "608610950da61b134f43ccc021a287d3034580e01bca65e284968ed388adad00"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-warning.png",
+          "bytes": 1765947,
+          "sha256": "0a3a4f5bf00f9c3b3914df3eaff534dc331734cc5a7e5d27ac7996aa97881d47"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-observe.png",
+          "bytes": 1720155,
+          "sha256": "9e7c687f9afde8586343efca8c7adde255fdc7de56b215ee59285befa0dbabaa"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-celebrate.png",
+          "bytes": 1714542,
+          "sha256": "ce4ac7f0cb53fa58dd912a12925e2ac65baed73f3fed1122862f32af8decd3cd"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-think.png",
+          "bytes": 1704101,
+          "sha256": "a025b98c021110059fc9eb8476c214997e4b104c2f58eb0cc31ddf94249d3b6e"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-pointing.png",
+          "bytes": 1684167,
+          "sha256": "b025572cc2cd0d0b67572ac7a64b24b39c3685c4f786a48a05a66a515d941473"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-celebrate.png",
+          "bytes": 1673071,
+          "sha256": "303a1235dbc187e0072686bd53e7705577539276452e19a9a63d10e1ecbcb186"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/xiaohei/xiaohei-challenge.png",
+          "bytes": 1660812,
+          "sha256": "59060fc5861b7755f655ca0ec0e72db0cf7d6dddcf38fe94156c8ed7af87d8a0"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-encourage.png",
+          "bytes": 1653712,
+          "sha256": "118bdaf99936bc01dc60464e3b00e27f84a48a3cd59caa340789c5933f3fd6fd"
+        },
+        {
+          "path": "dist/learner/art/characters/actions/peipei/peipei-walk.png",
+          "bytes": 1646601,
+          "sha256": "382bf3064e90aeaa6cb2351df05ef778cfc7b8eb641f0fca119f49e22019c810"
+        },
+        {
+          "path": "dist/learner/art/characters/peipei-master.png",
+          "bytes": 1639894,
+          "sha256": "006c007443af66646d3286edf1da60ec1471dd18b55ffd4f8fd9bf02cca827cc"
+        }
+      ]
+    }
+  ],
+  "largestFiles": [
+    {
+      "path": "pyodide/pyodide.asm.wasm",
+      "bytes": 9597892,
+      "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329"
+    },
+    {
+      "path": "art/bosses/world-04-c-language-memory-boundary-sentinel.png",
+      "bytes": 2561554,
+      "sha256": "bfe8be00a75c55d66e2c83659c838eb4991c23ec5863b7c29c0dd744ff166703"
+    },
+    {
+      "path": "pyodide/python_stdlib.zip",
+      "bytes": 2545550,
+      "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28"
+    },
+    {
+      "path": "art/bosses/world-02-black-window-command-path-guardian.png",
+      "bytes": 2356046,
+      "sha256": "5aa14b15267e9d629b995685f334c7428a2f85ec81ecb5b690c5de43aa4ca521"
+    },
+    {
+      "path": "art/bosses/world-05-python-garden-data-contamination-warden.png",
+      "bytes": 2341013,
+      "sha256": "ebcbf73726f3a40f7a2872574bc7248131cc1ad5a9fdd1b7e5ba2babb129413e"
+    },
+    {
+      "path": "art/bosses/world-08-workflow-factory-validation-ultimate-warden.png",
+      "bytes": 2322261,
+      "sha256": "391d889fc962dfe4704d7cd88618ef700c56f4061dc33204a26dd59c795cccb8"
+    },
+    {
+      "path": "art/bosses/world-07-agent-workshop-permission-tool-warden.png",
+      "bytes": 2180637,
+      "sha256": "e35f19c2eabb5a3029f9f2587a300e03ab5de9f5c2acb06cbe9c3ef82200f6b2"
+    },
+    {
+      "path": "art/bosses/world-01-ai-camp-goal-data-warden.png",
+      "bytes": 2131283,
+      "sha256": "1e326bee097e87eb00f348a79e9b8802f6824c84ae2f0d8f9a2e6e876afe56e4"
+    },
+    {
+      "path": "art/bosses/world-03-code-forest-logic-mist-keeper.png",
+      "bytes": 2123762,
+      "sha256": "c2d2494702662eaeb69e4c4bffa894530aee7094a8ca0232db8a90a71442d3d8"
+    },
+    {
+      "path": "art/bosses/world-06-runtime-workshop-runtime-fault-warden.png",
+      "bytes": 1907254,
+      "sha256": "608610950da61b134f43ccc021a287d3034580e01bca65e284968ed388adad00"
+    },
+    {
+      "path": "art/characters/actions/xiaohei/xiaohei-warning.png",
+      "bytes": 1765947,
+      "sha256": "0a3a4f5bf00f9c3b3914df3eaff534dc331734cc5a7e5d27ac7996aa97881d47"
+    },
+    {
+      "path": "art/characters/actions/xiaohei/xiaohei-observe.png",
+      "bytes": 1720155,
+      "sha256": "9e7c687f9afde8586343efca8c7adde255fdc7de56b215ee59285befa0dbabaa"
+    },
+    {
+      "path": "art/characters/actions/peipei/peipei-celebrate.png",
+      "bytes": 1714542,
+      "sha256": "ce4ac7f0cb53fa58dd912a12925e2ac65baed73f3fed1122862f32af8decd3cd"
+    },
+    {
+      "path": "art/characters/actions/peipei/peipei-think.png",
+      "bytes": 1704101,
+      "sha256": "a025b98c021110059fc9eb8476c214997e4b104c2f58eb0cc31ddf94249d3b6e"
+    },
+    {
+      "path": "art/characters/actions/peipei/peipei-pointing.png",
+      "bytes": 1684167,
+      "sha256": "b025572cc2cd0d0b67572ac7a64b24b39c3685c4f786a48a05a66a515d941473"
+    },
+    {
+      "path": "art/characters/actions/xiaohei/xiaohei-celebrate.png",
+      "bytes": 1673071,
+      "sha256": "303a1235dbc187e0072686bd53e7705577539276452e19a9a63d10e1ecbcb186"
+    },
+    {
+      "path": "art/characters/actions/xiaohei/xiaohei-challenge.png",
+      "bytes": 1660812,
+      "sha256": "59060fc5861b7755f655ca0ec0e72db0cf7d6dddcf38fe94156c8ed7af87d8a0"
+    },
+    {
+      "path": "art/characters/actions/peipei/peipei-encourage.png",
+      "bytes": 1653712,
+      "sha256": "118bdaf99936bc01dc60464e3b00e27f84a48a3cd59caa340789c5933f3fd6fd"
+    },
+    {
+      "path": "art/characters/actions/peipei/peipei-walk.png",
+      "bytes": 1646601,
+      "sha256": "382bf3064e90aeaa6cb2351df05ef778cfc7b8eb641f0fca119f49e22019c810"
+    },
+    {
+      "path": "art/characters/peipei-master.png",
+      "bytes": 1639894,
+      "sha256": "006c007443af66646d3286edf1da60ec1471dd18b55ffd4f8fd9bf02cca827cc"
+    }
+  ],
+  "status": "PASS"
+}

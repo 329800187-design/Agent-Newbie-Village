@@ -1,0 +1,11 @@
+--- /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/protected-originals/design-tokens.ts	2026-12-21 12:54:43
++++ /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/reports/restart-2026-phase3.2.4/transaction/MODIFIED_FILE	2026-12-21 12:54:43
+@@ -7,7 +7,7 @@
+ export const WARM_THEME_BASE = `
+ :root {
+   color-scheme: light;
+-  --color-cream: #f6efe3;
++  --color-cream: #f6efe2;
+   --color-oatmeal: #e8dccb;
+   --color-ivory: #fffaf0;
+   --color-terracotta: #c96e45;

@@ -48,7 +48,7 @@ async function main() {
         animation: document.querySelector('[data-testid="character-peipei"] .character-stage')?.getAttribute("data-animation-name"),
         navButtons: document.querySelectorAll('[data-testid="product-nav"] [data-nav]').length,
       }));
-      report.assert(["3.2.1", "3.2.2", "3.2.3"].includes(initial.product), `${label} renders the 3.2.1 product shell`);
+      report.assert(["3.2.1", "3.2.2", "3.2.3", "3.2.4"].includes(initial.product), `${label} renders the 3.2.1 product shell`);
       report.assert(initial.overflow <= 2, `${label} has no horizontal overflow (${initial.overflow})`);
       report.assert(initial.navButtons === 7, `${label} keeps all product navigation actions available`);
       report.assert(["PLAYING", "COMPLETED", "SKIPPED", "SKIPPED_REDUCED_MOTION"].includes(initial.transition), `${label} has a page transition status`);

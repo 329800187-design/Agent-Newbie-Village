@@ -1,0 +1,60 @@
+
+> agent-village-skeleton-tests@3.2.4 test:phase324:ui
+> node tests/phase324_deep_ui.js
+
+  [PASS] phone-compact renders product 3.2.x
+  [PASS] phone-compact has no horizontal overflow (0)
+  [PASS] phone-compact shows an actionable novice card
+  [PASS] phone-compact exposes executable 3.2.4 lesson steps
+  [PASS] phone-compact exposes a failure-to-repair ladder
+  [PASS] phone-compact keeps a usable rescue target
+  [PASS] phone-compact has no browser diagnostics
+  [PASS] phone renders product 3.2.x
+  [PASS] phone has no horizontal overflow (0)
+  [PASS] phone shows an actionable novice card
+  [PASS] phone exposes executable 3.2.4 lesson steps
+  [PASS] phone exposes a failure-to-repair ladder
+  [PASS] phone keeps a usable rescue target
+  [PASS] phone has no browser diagnostics
+  [PASS] tablet-portrait renders product 3.2.x
+  [PASS] tablet-portrait has no horizontal overflow (0)
+  [PASS] tablet-portrait shows an actionable novice card
+  [PASS] tablet-portrait exposes executable 3.2.4 lesson steps
+  [PASS] tablet-portrait exposes a failure-to-repair ladder
+  [PASS] tablet-portrait keeps a usable rescue target
+  [PASS] tablet-portrait has no browser diagnostics
+  [PASS] desktop-compact renders product 3.2.x
+  [PASS] desktop-compact has no horizontal overflow (0)
+  [PASS] desktop-compact shows an actionable novice card
+  [PASS] desktop-compact exposes executable 3.2.4 lesson steps
+  [PASS] desktop-compact exposes a failure-to-repair ladder
+  [PASS] desktop-compact keeps a usable rescue target
+  [PASS] desktop-compact has no browser diagnostics
+  [PASS] desktop renders product 3.2.x
+  [PASS] desktop has no horizontal overflow (0)
+  [PASS] desktop shows an actionable novice card
+  [PASS] desktop exposes executable 3.2.4 lesson steps
+  [PASS] desktop exposes a failure-to-repair ladder
+  [PASS] desktop keeps a usable rescue target
+  [PASS] desktop has no browser diagnostics
+  [PASS] desktop-wide renders product 3.2.x
+  [PASS] desktop-wide has no horizontal overflow (0)
+  [PASS] desktop-wide shows an actionable novice card
+  [PASS] desktop-wide exposes executable 3.2.4 lesson steps
+  [PASS] desktop-wide exposes a failure-to-repair ladder
+  [PASS] desktop-wide keeps a usable rescue target
+  [PASS] desktop-wide has no browser diagnostics
+  [PASS] Agent Builder exposes three local work scenarios
+  [PASS] Agent run records a configuration hash and trace
+  [PASS] Agent configuration survives navigation through local storage
+  [PASS] Data Agent produces its named artifact evidence
+  [PASS] Workflow Builder exposes three local work scenarios
+  [PASS] Workflow exposes ordered node/tool data transfer trace
+  [PASS] Workflow keeps executable result output
+  [PASS] Workflow editor accepts changed node input
+  [PASS] Workflow output changes after editing the calculate input
+  [PASS] Projects expose three executable input/output contracts
+PHASE324_DEEP_UI=PASS
+REAL_USER_UAT=NOT_RUN
+
+== Agent 新手村 3.2.4 warm-theme compatibility deep UI and local runtime: 52 pass / 0 fail — ALL PASS ==

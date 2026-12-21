@@ -31,7 +31,10 @@ import {
   PHASE322_RELEASE_VERSION,
   PHASE323_PRODUCT_VERSION,
   PHASE323_PROGRESS_MIGRATION_KEY,
-  PHASE323_RELEASE_VERSION,
+  PHASE324_PRODUCT_VERSION,
+  PHASE324_PROGRESS_MIGRATION_KEY,
+  PHASE324_RELEASE_VERSION,
+  migratePhase324Settings,
   PHASE323_AGENT_SCENARIOS,
   PHASE323_WORKFLOW_SCENARIOS,
   phase323AgentScenario,
@@ -113,6 +116,7 @@ import { createPhase5Onboarding, onboardingNext, readPhase5Onboarding, renderPha
 import type { Phase5BossWorldId } from "../../../packages/course-schema/src/phase5-boss-challenges";
 import { renderPhase310GrowthProfile, renderPhase310RuntimeAnatomy, renderPhase310Workshop } from "./phase310-workshop";
 import { Phase320AudioManager, type Phase320SoundId } from "./audio-manager";
+import { WARM_THEME_BASE, WARM_THEME_OVERRIDES } from "./design-tokens";
 
 type Phase = "LOADING" | "READY" | "ERROR" | "RUNNING";
 type LabId = "workbench" | "course" | "api" | "python" | "agent" | "retrieval" | "workflow" | "skill" | "mcp" | "context" | "memory" | "harness" | "evals";
@@ -258,7 +262,7 @@ class Phase32Shell {
   constructor(private readonly root: HTMLElement) {}
 
   renderLoading(): void {
-    this.root.innerHTML = `<style>${styles()}</style><main class="loading-shell"><div class="eyebrow">Agent 新手村 ${PHASE323_RELEASE_VERSION} · 桌面学习版</div><h1>正在加载你的第一条学习路线…</h1><p>先做一个小动作，再逐步理解背后的程序。</p><p data-testid="shell-state">LOADING</p></main>`;
+    this.root.innerHTML = `<style>${styles()}</style><main class="loading-shell"><div class="eyebrow">Agent 新手村 ${PHASE324_RELEASE_VERSION} · 桌面学习版</div><h1>正在加载你的第一条学习路线…</h1><p>先做一个小动作，再逐步理解背后的程序。</p><p data-testid="shell-state">LOADING</p></main>`;
   }
 
   async initialize(): Promise<void> {
@@ -281,6 +285,7 @@ class Phase32Shell {
       const product321Migrated = await this.ensurePhase321ProductMigration();
       const product322Migrated = await this.ensurePhase322ProductMigration();
       const product323Migrated = await this.ensurePhase323ProductMigration();
+      const product324Migrated = await this.ensurePhase324ProductMigration();
       // All learner state uses the same repository. Touching the canonical save
       // record here makes the product-level save boundary explicit before any
       // lesson, lab, or project writes occur.
@@ -288,9 +293,15 @@ class Phase32Shell {
       this.reducedMotion = save.settings.reducedMotion === true;
       this.audioSettings = normalizePhase320AudioSettings(save.settings.audio);
       this.audioManager.update(this.audioSettings);
-      if (save.settings.productVersion !== PHASE323_PRODUCT_VERSION) {
-        save.settings.productVersion = PHASE323_PRODUCT_VERSION;
-        save.migrationReceipts.push({ source: "agent-village-3.2.3-product", attemptId: `product-${PHASE323_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality", "phase322-novice-action-cards", "phase323-lesson-bodies", "phase323-scenarios"] });
+      const themeMigration = migratePhase324Settings(save.settings);
+      if (themeMigration.changed) {
+        save.migrationReceipts.push({ source: "agent-village-3.2.4-theme", attemptId: `theme-${themeMigration.nextTheme}`, migratedAt: new Date().toISOString(), historyKeys: ["settings.theme"] });
+      }
+      if (save.settings.productVersion !== PHASE324_PRODUCT_VERSION) {
+        save.settings.productVersion = PHASE324_PRODUCT_VERSION;
+        save.migrationReceipts.push({ source: "agent-village-3.2.4-product", attemptId: `product-${PHASE324_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality", "phase322-novice-action-cards", "phase323-lesson-bodies", "phase323-scenarios", "settings.theme"] });
+      } else if (product324Migrated) {
+        save.migrationReceipts.push({ source: "agent-village-3.2.4-product-history", attemptId: `progress-${PHASE324_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/", "audio-settings", "course-quality", "phase322-novice-action-cards", "phase323-lesson-bodies", "phase323-scenarios", "settings.theme"] });
       } else if (product323Migrated) {
         save.migrationReceipts.push({ source: "agent-village-3.2.3-product-history", attemptId: `progress-${PHASE323_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/", "audio-settings", "course-quality", "phase322-novice-action-cards", "phase323-lesson-bodies", "phase323-scenarios"] });
       } else if (product322Migrated) {
@@ -304,7 +315,7 @@ class Phase32Shell {
         save.migrationReceipts.push({ source: "agent-village-3.1-product-history", attemptId: `progress-${PHASE310_PRODUCT_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "evidence", "artifacts", "project-workspace/"] });
       }
       save.settings.audio = this.audioSettings as unknown as LabValue;
-      save.settings.courseExperienceVersion = PHASE323_PRODUCT_VERSION;
+      save.settings.courseExperienceVersion = PHASE324_PRODUCT_VERSION;
       const savedPrologueIndex = Number(save.settings.prologueIndex);
       this.prologueIndex = Number.isInteger(savedPrologueIndex) ? Math.min(Math.max(savedPrologueIndex, 0), PHASE303_FIRST_STAGE_FLOW.length - 1) : 0;
       this.onboarding = readPhase5Onboarding(save.settings);
@@ -315,17 +326,21 @@ class Phase32Shell {
         save.migrationReceipts.push({ source: "agent-village-3.0.3-progress-history", attemptId: `progress-${PHASE304_CURRICULUM_VERSION}`, migratedAt: new Date().toISOString(), historyKeys: ["event/", "unitProgress", "lessonProgress", "projects"] });
       }
       this.profileDisplayName = save.profile.displayName;
-      const storedAgentConfig = await this.repository.get("phase323-agent-config/current") as unknown as { draft?: unknown } | undefined
+      const storedAgentConfig = await this.repository.get("phase324-agent-config/current") as unknown as { draft?: unknown } | undefined
+        ?? await this.repository.get("phase323-agent-config/current") as unknown as { draft?: unknown } | undefined
         ?? await this.repository.get("phase322-agent-config/current") as unknown as { draft?: unknown } | undefined;
       if (isRecord(storedAgentConfig?.draft)) {
         this.agentConfigDraft = Object.fromEntries(Object.entries(storedAgentConfig.draft).filter(([, value]) => typeof value === "string")) as Record<string, string>;
       }
-      const storedWorkflowDraft = await this.repository.get("workflow-draft/phase323") as unknown as { graph?: WorkflowGraph } | undefined
+      const storedWorkflowDraft = await this.repository.get("workflow-draft/phase324") as unknown as { graph?: WorkflowGraph } | undefined
+        ?? await this.repository.get("workflow-draft/phase323") as unknown as { graph?: WorkflowGraph } | undefined
         ?? await this.repository.get("workflow-draft/phase32") as unknown as { graph?: WorkflowGraph } | undefined;
       if (storedWorkflowDraft?.graph) this.workflowJson = JSON.stringify(storedWorkflowDraft.graph, null, 2);
-      const storedAgentScenario = await this.repository.get("phase323-agent-scenario/current") as unknown as { scenarioId?: unknown } | undefined;
+      const storedAgentScenario = await this.repository.get("phase324-agent-scenario/current") as unknown as { scenarioId?: unknown } | undefined
+        ?? await this.repository.get("phase323-agent-scenario/current") as unknown as { scenarioId?: unknown } | undefined;
       if (typeof storedAgentScenario?.scenarioId === "string" && PHASE323_AGENT_SCENARIOS.some(item => item.id === storedAgentScenario.scenarioId)) this.agentScenarioId = storedAgentScenario.scenarioId as Phase323AgentScenario["id"];
-      const storedWorkflowScenario = await this.repository.get("phase323-workflow-scenario/current") as unknown as { scenarioId?: unknown } | undefined;
+      const storedWorkflowScenario = await this.repository.get("phase324-workflow-scenario/current") as unknown as { scenarioId?: unknown } | undefined
+        ?? await this.repository.get("phase323-workflow-scenario/current") as unknown as { scenarioId?: unknown } | undefined;
       if (typeof storedWorkflowScenario?.scenarioId === "string" && PHASE323_WORKFLOW_SCENARIOS.some(item => item.id === storedWorkflowScenario.scenarioId)) this.workflowScenarioId = storedWorkflowScenario.scenarioId as Phase323WorkflowScenario["id"];
       const favoriteIds = Array.isArray(save.settings.favoriteReferenceIds) ? save.settings.favoriteReferenceIds.filter((item): item is string => typeof item === "string") : [];
       this.favoriteReferenceIds = new Set(favoriteIds);
@@ -454,6 +469,23 @@ class Phase32Shell {
     return eventIds.length > 0;
   }
 
+  private async ensurePhase324ProductMigration(): Promise<boolean> {
+    if (await this.repository.get(PHASE324_PROGRESS_MIGRATION_KEY) !== undefined) return false;
+    const eventIds = await this.repository.transaction(tx => tx.entries("event/").map(([eventKey, value]) => {
+      const event = isRecord(value) && typeof value.id === "string" ? value.id : eventKey.slice("event/".length);
+      return event;
+    }));
+    await this.repository.put(PHASE324_PROGRESS_MIGRATION_KEY, {
+      schemaVersion: PHASE324_PRODUCT_VERSION,
+      migratedFrom: [PHASE323_PRODUCT_VERSION],
+      historicalEventIds: [...new Set(eventIds)],
+      preserve: ["save/current", "project-workspace/", "event/", "evidence", "artifacts", "memory", "audio-settings", "course-quality", "phase322-novice-action-cards", "phase323-lesson-bodies", "phase323-scenarios", "settings.theme"],
+      courseIdsPreserved: PHASE301_COURSE_UNITS.map(unit => unit.unitId),
+      theme: "village-warm",
+    } as unknown as LabValue);
+    return eventIds.length > 0;
+  }
+
   private createWorkshopDraft(): ProjectDraft {
     const draft = repairWorkBriefDraft(createProjectDraft("work-brief"));
     draft.config.goal = "整理会议记录、项目进展和每周更新，生成工作简报与待办清单";
@@ -525,6 +557,11 @@ class Phase32Shell {
     this.nav = next;
     if (typeof window !== "undefined" && push) window.history.pushState({ nav: next }, "", `#${next}`);
     this.applyNavigation();
+    // Route changes are in-place view switches, so they do not call render().
+    // Start the same observable transition here instead of only animating full
+    // state renders; this keeps navigation feedback consistent with button and
+    // map interactions without changing the page architecture.
+    this.playPageTransition();
     void this.persistCurrentPage();
   }
 
@@ -793,8 +830,8 @@ class Phase32Shell {
   private render(): void {
     const lesson = this.lesson;
     const status = this.progressSnapshot.states[this.selectedUnitId] ?? "LOCKED";
-    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}${phase304StyleRules}${phase310StyleRules}${phase320StyleRules}${phase322StyleRules}${phase323StyleRules}</style><main class="app-shell product-transition" data-app="agent-village-phase304" data-product-version="${PHASE323_RELEASE_VERSION}" data-product-contract="${PHASE323_PRODUCT_VERSION}" data-legacy-product-version="${PHASE322_RELEASE_VERSION}" data-reduced-motion="${this.reducedMotion}" data-character-state="${this.characterState}" data-motion-event="${esc(this.characterEvent)}" data-testid="primary-view">
-      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 ${PHASE323_RELEASE_VERSION} · 桌面学习工作台 · 兼容 3.0.4 / 3.1.0 / 3.2.0 / 3.2.1 / 3.2.2</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">PRODUCT ${PHASE323_RELEASE_VERSION} · COURSE ${PHASE304_CURRICULUM_VERSION}</span><span data-testid="audio-runtime">AUDIO · ${this.audioSettings.muted ? "MUTED" : "OFFLINE_READY"}</span><span class="page-motion-status" data-testid="motion-status">EVENT · ${esc(this.characterEvent)}</span></div><span data-product-version="3.1.0" hidden>3.1.0 compatibility boundary</span><span data-product-version="3.2.0" hidden>3.2.0 compatibility boundary</span><span data-product-version="3.2.1" hidden>3.2.1 compatibility boundary</span><span data-product-version="3.2.2" hidden>3.2.2 compatibility boundary</span></header>
+    this.root.innerHTML = `<style>${styles()}${phase301StyleRules}${phase33StyleRules}${phase34StyleRules}${phase40StyleRules}${phase401StyleRules}${phase5StyleRules}${phase302StyleRules}${phase303StyleRules}${phase304StyleRules}${phase310StyleRules}${phase320StyleRules}${phase322StyleRules}${phase323StyleRules}${WARM_THEME_OVERRIDES}</style><main class="app-shell product-transition" data-app="agent-village-phase304" data-product-version="${PHASE324_RELEASE_VERSION}" data-product-contract="${PHASE324_PRODUCT_VERSION}" data-legacy-product-version="${PHASE322_RELEASE_VERSION}" data-reduced-motion="${this.reducedMotion}" data-character-state="${this.characterState}" data-motion-event="${esc(this.characterEvent)}" data-testid="primary-view">
+      <header class="hero adventure-header"><div class="hero-brand"><div class="brand-seal" aria-hidden="true">ANV</div><div><div class="eyebrow">Agent 新手村 ${PHASE324_RELEASE_VERSION} · 桌面学习工作台 · 兼容 3.0.4 / 3.1.0 / 3.2.0 / 3.2.1 / 3.2.2</div><h1>从第一次小操作，到独立构建 Agent</h1><p>保留原有世界与伙伴，让每一关都真正完成“理解 → 动手 → 观察 → 修复 → 迁移”。</p></div></div><div class="hero-state"><span data-testid="app-health">LOCAL_HTTP_READY</span><span data-testid="shell-state">${this.phase}</span><span data-testid="desktop-mode">${this.desktopInfo ? `DESKTOP · ${this.desktopInfo.arch}` : "BROWSER_COMPATIBILITY_MODE"}</span><span data-testid="course-hash">PRODUCT ${PHASE324_RELEASE_VERSION} · COURSE ${PHASE304_CURRICULUM_VERSION}</span><span data-testid="audio-runtime">AUDIO · ${this.audioSettings.muted ? "MUTED" : "OFFLINE_READY"}</span><span class="page-motion-status" data-testid="motion-status">EVENT · ${esc(this.characterEvent)}</span></div><span data-product-version="3.1.0" hidden>3.1.0 compatibility boundary</span><span data-product-version="3.2.0" hidden>3.2.0 compatibility boundary</span><span data-product-version="3.2.1" hidden>3.2.1 compatibility boundary</span><span data-product-version="3.2.2" hidden>3.2.2 compatibility boundary</span></header>
       <nav class="product-nav" data-testid="product-nav">${[["map", "世界地图"], ["task", "今日学习 · 当前任务"], ["dictionary", "词典/知识库"], ["labs", "实践工坊"], ["projects", "我的项目"], ["achievements", "成长档案"], ["settings", "设置"]].map(([id, label]) => `<button type="button" data-nav="${id}" class="${this.nav === id ? "active" : "ghost"}">${label}</button>`).join("")}</nav>
       ${this.renderPrologue()}
       ${renderPhase5Onboarding(this.onboarding)}
@@ -1341,7 +1378,7 @@ class Phase32Shell {
         this.agentScenarioId = PHASE323_AGENT_SCENARIOS.some(item => item.id === next) ? next as Phase323AgentScenario["id"] : "file-organizer";
         this.agentConfigDraft = {};
         this.labOutput = `SCENARIO_LOADED · ${this.agentScenarioId} · 先运行场景基线，再修改一个字段。`;
-        void this.repository.put("phase323-agent-scenario/current", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.agentScenarioId } as unknown as LabValue);
+        void this.repository.put("phase324-agent-scenario/current", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.agentScenarioId } as unknown as LabValue);
         this.render();
       });
       container.querySelector('[data-action="run-agent"]')?.addEventListener("click", () => void this.runAgent(container));
@@ -1354,8 +1391,8 @@ class Phase32Shell {
       const scenarioOptions = PHASE323_WORKFLOW_SCENARIOS.map(item => `<option value="${item.id}" ${item.id === this.workflowScenarioId ? "selected" : ""}>${esc(item.title)}</option>`).join("");
       container.innerHTML = `<section class="workflow-builder" data-testid="workflow-builder"><h3>Workflow 编辑器 · 真实场景与可执行图</h3><p class="small" data-testid="workflow-builder-contract">先加载一个场景，再修改节点、连接、参数和条件。每次运行都用当前图执行，结果会进入 Trace、Checkpoint 和本地存档；这里是离线教学运行时。</p><div class="actions"><select data-field="workflow-scenario" data-testid="workflow-scenario-picker">${scenarioOptions}</select><button type="button" class="secondary" data-action="load-workflow-scenario">加载教学场景</button><select data-field="workflow-template"><option value="WF01">WF01 文档整理</option><option value="WF02">WF02 数据计算</option><option value="WF03">WF03 资料检索</option><option value="WF04">WF04 多工具串联</option><option value="WF05">WF05 人工审批</option><option value="WF06">WF06 失败重试和恢复</option></select><button type="button" class="ghost" data-action="load-workflow-template">加载模板</button><button type="button" class="ghost" data-action="add-workflow-node">新增节点</button><button type="button" class="ghost" data-action="auto-layout-workflow">自动布局</button><button type="button" class="ghost" data-action="export-workflow">导出图</button></div><section class="phase323-scenario-guide" data-testid="workflow-scenario-guide"><div class="section-heading"><div><span class="eyebrow">${esc(scenario.title)}</span><strong>${esc(scenario.beginnerGoal)}</strong></div><span class="offline-badge"><span></span>本地可执行</span></div><div class="phase323-scenario-guide__grid"><p><strong>输入：</strong><code>${esc(JSON.stringify(scenario.input))}</code></p><p><strong>预期结果：</strong>${esc(scenario.expectedOutput)}</p><p><strong>常见错误：</strong>${esc(scenario.commonFailure)}</p><p><strong>最小修复：</strong>${esc(scenario.minimalRepair)}</p></div><p><strong>独立迁移：</strong>${esc(scenario.independentTransfer)}</p><ol>${scenario.expectedTrace.map(item => `<li>${esc(item)}</li>`).join("")}</ol></section><div data-testid="workflow-canvas" class="workflow-canvas">${this.workflowCanvas()}</div>${this.renderWorkflowExecutionEvidence()}<div class="workflow-connect"><select data-field="connect-from">${this.workflowNodeOptions()}</select><select data-field="connect-port"><option>next</option><option>yes</option><option>no</option><option>body</option></select><select data-field="connect-to">${this.workflowNodeOptions()}</select><button type="button" data-action="connect-workflow">连接端口</button></div><details class="advanced-input"><summary>高级 Graph JSON</summary><textarea data-field="workflow-json">${esc(this.workflowJson)}</textarea><input type="file" accept="application/json" data-field="workflow-file"></details><div class="actions"><button type="button" data-action="validate-workflow">校验图</button><button type="button" class="secondary" data-action="run-workflow">执行并持久化</button><button type="button" class="secondary" data-action="resume-workflow">读取 Checkpoint 恢复</button><button type="button" class="ghost" data-action="save-workflow">保存当前图</button><button type="button" class="ghost" data-action="load-workflow">读取已保存图</button></div><pre data-testid="lab-output">${esc(this.labOutput || "先加载一个教学场景，再修改 graph 后执行")}</pre></section>`;
       container.querySelector<HTMLTextAreaElement>('[data-field="workflow-json"]')?.addEventListener("input", event => { this.workflowJson = (event.target as HTMLTextAreaElement).value; });
-      container.querySelector<HTMLSelectElement>('[data-field="workflow-scenario"]')?.addEventListener("change", event => { const next = (event.target as HTMLSelectElement).value; this.workflowScenarioId = PHASE323_WORKFLOW_SCENARIOS.some(item => item.id === next) ? next as Phase323WorkflowScenario["id"] : "file-intake"; void this.repository.put("phase323-workflow-scenario/current", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.workflowScenarioId } as unknown as LabValue); });
-      container.querySelector('[data-action="load-workflow-scenario"]')?.addEventListener("click", () => { const current = phase323WorkflowScenario(this.workflowScenarioId); this.workflowJson = JSON.stringify(createWorkflowTemplate(current.templateId), null, 2); this.labOutput = `SCENARIO_LOADED · ${current.id} · 修改一个节点参数后执行比较结果`; void this.repository.put("workflow-draft/phase323", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: current.id, graph: JSON.parse(this.workflowJson) } as unknown as LabValue); this.render(); });
+      container.querySelector<HTMLSelectElement>('[data-field="workflow-scenario"]')?.addEventListener("change", event => { const next = (event.target as HTMLSelectElement).value; this.workflowScenarioId = PHASE323_WORKFLOW_SCENARIOS.some(item => item.id === next) ? next as Phase323WorkflowScenario["id"] : "file-intake"; void this.repository.put("phase324-workflow-scenario/current", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.workflowScenarioId } as unknown as LabValue); });
+      container.querySelector('[data-action="load-workflow-scenario"]')?.addEventListener("click", () => { const current = phase323WorkflowScenario(this.workflowScenarioId); this.workflowJson = JSON.stringify(createWorkflowTemplate(current.templateId), null, 2); this.labOutput = `SCENARIO_LOADED · ${current.id} · 修改一个节点参数后执行比较结果`; void this.repository.put("workflow-draft/phase324", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: current.id, graph: JSON.parse(this.workflowJson) } as unknown as LabValue); this.render(); });
       container.querySelector('[data-action="load-workflow-template"]')?.addEventListener("click", () => { const id = container.querySelector<HTMLSelectElement>('[data-field="workflow-template"]')!.value; this.workflowJson = JSON.stringify(createWorkflowTemplate(id), null, 2); this.labOutput = `TEMPLATE_LOADED · ${id}`; this.render(); });
       container.querySelector('[data-action="add-workflow-node"]')?.addEventListener("click", () => this.addWorkflowNode());
       container.querySelector('[data-action="auto-layout-workflow"]')?.addEventListener("click", () => this.autoLayoutWorkflow());
@@ -1517,7 +1554,7 @@ class Phase32Shell {
     if (missing.length || allowedTools.length === 0 || !Number.isFinite(contextWindow) || contextWindow <= 0) {
       this.playSound("failure", "FAILURE", "AGENT_CONFIG_FAILURE");
       this.labOutput = JSON.stringify({ status: "CONFIG_ERROR", where: missing[0] ?? (allowedTools.length === 0 ? "tools" : "contextWindow"), why: missing.length ? `还缺少 ${missing.join("、")}；Agent 需要先知道是谁、要做什么和怎样执行。` : allowedTools.length === 0 ? "没有允许的工具，Agent 无法执行或观察任务。" : "上下文窗口必须是正数。", check: "从上到下检查名称、角色、目标、任务、Instructions 和工具清单。", minimalFix: "只补齐第一个空字段或修正数值，再重新运行。", retry: "保存后的配置会留在页面，修复后再次点击创建并运行。" }, null, 2);
-      await this.repository.put("phase323-agent-config/current", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft } as unknown as LabValue);
+      await this.repository.put("phase324-agent-config/current", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft } as unknown as LabValue);
       this.render();
       return;
     }
@@ -1539,12 +1576,12 @@ class Phase32Shell {
     } catch (error) {
       this.playSound("failure", "FAILURE", "AGENT_CONFIG_FAILURE");
       this.labOutput = JSON.stringify({ status: "CONFIG_ERROR", where: "input", why: "任务输入必须是一个有效的 JSON 对象。", check: "检查大括号、双引号和字段值；不要把数组或自然语言直接放进这里。", minimalFix: "只修正 JSON 格式后重试。", code: error instanceof Error ? error.message : String(error) }, null, 2);
-      await this.repository.put("phase323-agent-config/current", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft } as unknown as LabValue);
+      await this.repository.put("phase324-agent-config/current", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft } as unknown as LabValue);
       this.render();
       return;
     }
     const configHash = await sha256Json(config);
-    await this.repository.put("phase323-agent-config/current", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft, configHash } as unknown as LabValue);
+    await this.repository.put("phase324-agent-config/current", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.agentScenarioId, draft: this.agentConfigDraft, configHash } as unknown as LabValue);
     this.agentState = await this.agentRuntime.run({
       name, role, goal, instructions,
       inputSchema: config.inputSchema, outputSchema: config.outputSchema, tools: allowedTools, allowedTools,
@@ -1688,7 +1725,8 @@ class Phase32Shell {
   }
 
   private async loadWorkflow(): Promise<void> {
-    const saved = await this.repository.get("workflow-draft/phase323") as unknown as { graph?: WorkflowGraph } | undefined
+    const saved = await this.repository.get("workflow-draft/phase324") as unknown as { graph?: WorkflowGraph } | undefined
+      ?? await this.repository.get("workflow-draft/phase323") as unknown as { graph?: WorkflowGraph } | undefined
       ?? await this.repository.get("workflow-draft/phase32") as unknown as { graph?: WorkflowGraph } | undefined;
     if (!saved?.graph) { this.labOutput = "GRAPH_NOT_FOUND"; this.render(); return; }
     this.workflowJson = JSON.stringify(saved.graph, null, 2);
@@ -1701,10 +1739,7 @@ class Phase32Shell {
       const graph = this.parseWorkflow(container);
       const validation = validateWorkflowGraph(graph);
       if (!validation.valid) throw new Error(`WORKFLOW_INVALID:${validation.errors.join(",")}`);
-      await this.repository.put("workflow-draft/phase323", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: this.workflowScenarioId, graph } as unknown as LabValue);
-      // Keep the historical key readable for 3.2.2 installations that are
-      // opened again before their next migration.
-      await this.repository.put("workflow-draft/phase32", { graph } as unknown as LabValue);
+      await this.repository.put("workflow-draft/phase324", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: this.workflowScenarioId, graph } as unknown as LabValue);
       this.labOutput = "GRAPH_SAVED · 当前图已写入 IndexedDB";
     } catch (error) { this.labOutput = `WORKFLOW_SAVE_ERROR: ${error instanceof Error ? error.message : String(error)}`; }
     this.render();
@@ -1734,8 +1769,7 @@ class Phase32Shell {
       if (!validation.valid) throw new Error(`WORKFLOW_INVALID:${validation.errors.join(",")}`);
       const scenario = phase323WorkflowScenario(this.workflowScenarioId);
       const input = { value: "learner-input", ...scenario.input };
-      await this.repository.put("workflow-draft/phase323", { schemaVersion: PHASE323_PRODUCT_VERSION, scenarioId: scenario.id, graph } as unknown as LabValue);
-      await this.repository.put("workflow-draft/phase32", { graph } as unknown as LabValue);
+      await this.repository.put("workflow-draft/phase324", { schemaVersion: PHASE324_PRODUCT_VERSION, scenarioId: scenario.id, graph } as unknown as LabValue);
       const result = await new WorkflowRuntime(new ToolRegistry(), this.repository).runDurable("phase32-workflow", graph, input);
       this.lastWorkflowResult = result;
       this.labOutput = JSON.stringify({ mode: "LOCAL_DETERMINISTIC_SIMULATION", scenarioId: scenario.id, scenarioTitle: scenario.title, expectedTrace: scenario.expectedTrace, expectedOutput: scenario.expectedOutput, result }, null, 2);
@@ -2229,8 +2263,8 @@ class Phase32Shell {
       return;
     }
     const payload = {
-      schemaVersion: "phase323-workshop-config-v1",
-      productVersion: PHASE323_PRODUCT_VERSION,
+      schemaVersion: "phase324-workshop-config-v1",
+      productVersion: PHASE324_PRODUCT_VERSION,
       taskId: this.workshopTaskId,
       draft: this.workshopRun.draft,
       runtimeBoundary: "LOCAL_DETERMINISTIC_TEACHING_SIMULATION",
@@ -2255,7 +2289,7 @@ class Phase32Shell {
 
   private settings(): string {
     const desktop = this.desktopInfo ? `<section class="desktop-settings" data-testid="desktop-settings"><strong>桌面应用数据</strong><p class="small">当前数据目录：${esc(this.desktopInfo.userData)}</p><div class="actions"><button type="button" class="secondary" data-action="desktop-choose-project">选择项目文件夹</button><button type="button" class="ghost" data-action="desktop-open-project" ${this.selectedProjectDirectory ? "" : "disabled"}>打开已选择文件夹</button><button type="button" class="ghost" data-action="desktop-open-backups">打开备份目录</button></div><p class="small" data-testid="desktop-project-path">${esc(this.selectedProjectDirectory?.path ?? "尚未选择项目文件夹")}</p><p class="small" data-testid="desktop-backup-status">自动备份：已启用 · ${this.desktopBackupCount} 个本地备份 · ${esc(this.desktopInfo.backupDirectory)}</p></section>` : "";
-    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · product=${PHASE323_PRODUCT_VERSION} · previous=${PHASE322_PRODUCT_VERSION} · curriculum=${PHASE304_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label>${this.renderAudioSettings()}<div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint、今日任务、Settings、Audio 和 3.2.3 小白行动卡")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增体验字段，不覆盖已有作品和备份。</p></div>`;
+    return `${desktop}<div class="settings-grid"><p data-testid="save-version">存档版本：phase3-prototype-save-v1 · product=${PHASE324_PRODUCT_VERSION} · previous=${PHASE322_PRODUCT_VERSION} · curriculum=${PHASE304_CURRICULUM_VERSION} · product-backup-v1</p><p data-testid="last-saved">最后保存：${esc(String(this.progressSnapshot ? "已连接本地存储" : "尚未保存"))}</p><label class="setting-toggle"><input type="checkbox" data-action="toggle-reduced-motion" ${this.reducedMotion ? "checked" : ""}>减少动画（保留角色和反馈，不阻塞操作）</label>${this.renderAudioSettings()}<div class="actions"><button type="button" data-action="export-backup">导出学习存档</button><label class="file-button">选择学习存档<input type="file" accept="application/json,.json" data-action="import-backup-file"></label><button type="button" class="ghost" data-action="verify-backup">验证备份</button><button type="button" class="secondary" data-action="restore-backup">恢复（需确认）</button></div><textarea data-field="backup-text" placeholder="选择或粘贴备份 JSON">${esc(this.backupRaw)}</textarea><p data-testid="backup-status" class="status-line">${esc(this.backupMessage || "备份包含 Profile、Progress、Evidence、Artifacts、Memory、Project Draft、Workflow Checkpoint、今日任务、Settings、Audio 和 3.2.4 小白行动卡")}</p><p class="small">恢复流程：当前备份 → 校验 → 预览 → 用户确认 → 导入 → Read Back → Hash 验证。课程升级只新增体验字段，不覆盖已有作品和备份。</p></div>`;
   }
 
   private async advancePrologue(delta: number): Promise<void> {
@@ -2529,4 +2563,4 @@ const phase5StyleRules = `
 .phase5-onboarding__meta{display:flex;justify-content:space-between;align-items:center;gap:1rem;color:#f2e3c5}.phase5-onboarding__meta strong{font:700 .8rem ui-monospace,monospace;color:#7fd0c0}.phase5-onboarding__progress{height:.3rem;margin:.65rem 0 .9rem;background:#0a1722}.phase5-onboarding__progress span{display:block;height:100%;background:linear-gradient(90deg,#7fd0c0,#d58a4a)}.phase5-onboarding__body{display:flex;justify-content:space-between;align-items:flex-end;gap:1rem}.phase5-onboarding h2{margin:.1rem 0 .4rem;font-family:Georgia,serif;color:#f2e3c5}.phase5-onboarding p{max-width:70ch;margin:.25rem 0;color:#d5dfdc;line-height:1.55}.phase5-onboarding small{color:#9eb3b1}.phase5-onboarding__actions{display:flex;align-items:flex-end;gap:.55rem;min-width:14rem}.onboarding-goal{min-width:15rem;color:#d9e2df;font-size:.8rem}.onboarding-goal select{margin-top:.3rem}.boss-launch{margin-top:.45rem;background:#d58a4a;color:#172436;font-size:.72rem;padding:.5rem .7rem}.boss-challenge{border:1px solid rgba(213,138,74,.55);border-radius:16px 4px 16px 4px;padding:1.15rem;background:linear-gradient(130deg,rgba(75,51,36,.7),rgba(14,28,41,.94));box-shadow:0 16px 36px rgba(2,9,17,.22)}.boss-challenge h2{margin:.25rem 0;font-family:Georgia,serif;color:#f2e3c5}.boss-challenge__status{display:flex;align-items:center;gap:.7rem;margin:.8rem 0;color:#d5dfdc}.boss-challenge__ability{color:#7fd0c0;font-weight:700}.boss-challenge textarea{min-height:260px;margin:.65rem 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.boss-challenge .status-line{overflow-wrap:anywhere}@media(max-width:680px){.phase5-onboarding__body{display:grid}.phase5-onboarding__actions{min-width:0}.onboarding-goal{min-width:0;width:100%}.boss-challenge__status{align-items:flex-start;flex-direction:column}}
 `;
 
-function styles(): string { return `:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f5f7ff;background:#101827}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#284574,#101827 42%,#0d1422)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:999px;background:#ffd078;color:#111827;font-weight:800;padding:.7rem 1rem}button.ghost{background:transparent;color:#dbe5f8;border:1px solid #4b6595}button.active{background:#9ff0c4}button:disabled{cursor:not-allowed;opacity:.45}textarea,input,select{width:100%;color:#f5f7ff;background:#0b1220;border:1px solid #405b8d;border-radius:10px;padding:.7rem}textarea{min-height:120px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101d;border-radius:10px;padding:.8rem;max-height:330px;overflow:auto}.app-shell,.loading-shell,.error-shell{width:min(1440px,100%);margin:0 auto;padding:clamp(1rem,3vw,2.5rem)}.hero,.map-section,.current-section,.workbench-section,.lab-section,.projects-section,.progress-section,.knowledge-section,.settings-section{background:rgba(20,32,55,.92);border:1px solid #344d7d;border-radius:20px;padding:1.2rem;margin-bottom:1rem}.hero{display:flex;justify-content:space-between;gap:1rem}.hero-state{display:flex;flex-direction:column;gap:.4rem;color:#9ff0c4;font-size:.78rem}.product-nav,.actions,.lab-nav,.lesson-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}.guide-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1rem}.primary-view[hidden]{display:none!important}.world-map{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.world-card{border:1px solid #3c5687;border-radius:16px;padding:.9rem;background:#14233d}.world-card__header{display:flex;justify-content:space-between;gap:1rem}.world-card__header p{color:#aabbd8}.world-levels{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}.map-node{display:flex;gap:.5rem;align-items:center;text-align:left;border-radius:12px;padding:.7rem;background:#172744;color:#f5f7ff;border:1px solid #3d5889}.map-node:disabled{opacity:.5}.map-node[data-status=COMPLETED],.map-node[data-status=MASTERED]{border-color:#68d7a2}.map-node.is-selected{outline:2px solid #ffd078}.map-node__number{color:#ffd078;font-weight:900}.map-node__body{display:flex;flex-direction:column}.map-node__body small{color:#aabbd8}.section-heading,.workbench-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.workbench-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem}.workbench-main,.project-card,.panel,.mastery-panel,.lesson-renderer>section,.lesson-renderer>details,.exercise-renderer{border:1px solid #3c5687;border-radius:12px;padding:.8rem;background:#172744;margin-bottom:.7rem}.exercise-renderer__header{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.exercise-field small{display:block;color:#91a8ca;margin-top:.25rem}.logic-preview{margin-top:.6rem;color:#ffd078}.logic-block{background:#284574;color:#f5f7ff}.advanced-input{margin:.7rem 0}.file-button{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1rem;border:1px solid #4b6595;border-radius:999px;color:#dbe5f8;cursor:pointer}.file-button input{display:none}.mastery-panel{border-color:#68d7a2;background:rgba(104,215,162,.08)}.workflow-canvas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0 1rem;padding:.8rem;border:1px dashed #6686b9;border-radius:12px;background:#0e1a2d}.workflow-node{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;padding:.55rem .7rem;border:1px solid #5f83b8;border-radius:10px;background:#1b3153;min-width:260px}.workflow-node__type{color:#ffd078;font-size:.72rem;font-weight:900}.workflow-connect{display:grid;grid-template-columns:1fr 120px 1fr auto;gap:.5rem;align-items:end}.field-label,label{display:block;margin:.7rem 0 .3rem}.status-pill,.xp-badge{border-radius:999px;padding:.35rem .65rem;background:#ffd078;color:#132036;font-size:.78rem;font-weight:800}.status-line{color:#9ff0c4;font-weight:800}.hint-box{color:#dbe5f8;border-left:3px solid #ffd078;padding:.6rem;background:rgba(255,208,120,.08)}.eyebrow{color:#9bbdff;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}.small{color:#aabbd8;font-size:.85rem}.empty-state{color:#aabbd8}.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem}.loading-shell,.error-shell{min-height:100vh;display:grid;align-content:center}@media(max-width:980px){.world-map,.project-grid{grid-template-columns:1fr 1fr}.hero,.workbench-layout,.workflow-connect{display:grid;grid-template-columns:1fr}}@media(max-width:620px){.world-map,.world-levels,.project-grid,.guide-row,.form-grid{grid-template-columns:1fr}.world-card__header{display:block}}`; }
+function styles(): string { return WARM_THEME_BASE + `:root{color-scheme:dark;font-family:system-ui,sans-serif;color:#f5f7ff;background:#101827}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#284574,#101827 42%,#0d1422)}button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:999px;background:#ffd078;color:#111827;font-weight:800;padding:.7rem 1rem}button.ghost{background:transparent;color:#dbe5f8;border:1px solid #4b6595}button.active{background:#9ff0c4}button:disabled{cursor:not-allowed;opacity:.45}textarea,input,select{width:100%;color:#f5f7ff;background:#0b1220;border:1px solid #405b8d;border-radius:10px;padding:.7rem}textarea{min-height:120px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#08101d;border-radius:10px;padding:.8rem;max-height:330px;overflow:auto}.app-shell,.loading-shell,.error-shell{width:min(1440px,100%);margin:0 auto;padding:clamp(1rem,3vw,2.5rem)}.hero,.map-section,.current-section,.workbench-section,.lab-section,.projects-section,.progress-section,.knowledge-section,.settings-section{background:rgba(20,32,55,.92);border:1px solid #344d7d;border-radius:20px;padding:1.2rem;margin-bottom:1rem}.hero{display:flex;justify-content:space-between;gap:1rem}.hero-state{display:flex;flex-direction:column;gap:.4rem;color:#9ff0c4;font-size:.78rem}.product-nav,.actions,.lab-nav,.lesson-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem}.guide-row{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1rem}.primary-view[hidden]{display:none!important}.world-map{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}.world-card{border:1px solid #3c5687;border-radius:16px;padding:.9rem;background:#14233d}.world-card__header{display:flex;justify-content:space-between;gap:1rem}.world-card__header p{color:#aabbd8}.world-levels{display:grid;grid-template-columns:repeat(2,1fr);gap:.55rem}.map-node{display:flex;gap:.5rem;align-items:center;text-align:left;border-radius:12px;padding:.7rem;background:#172744;color:#f5f7ff;border:1px solid #3d5889}.map-node:disabled{opacity:.5}.map-node[data-status=COMPLETED],.map-node[data-status=MASTERED]{border-color:#68d7a2}.map-node.is-selected{outline:2px solid #ffd078}.map-node__number{color:#ffd078;font-weight:900}.map-node__body{display:flex;flex-direction:column}.map-node__body small{color:#aabbd8}.section-heading,.workbench-heading{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start}.workbench-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:1rem}.workbench-main,.project-card,.panel,.mastery-panel,.lesson-renderer>section,.lesson-renderer>details,.exercise-renderer{border:1px solid #3c5687;border-radius:12px;padding:.8rem;background:#172744;margin-bottom:.7rem}.exercise-renderer__header{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.5rem}.exercise-field small{display:block;color:#91a8ca;margin-top:.25rem}.logic-preview{margin-top:.6rem;color:#ffd078}.logic-block{background:#284574;color:#f5f7ff}.advanced-input{margin:.7rem 0}.file-button{display:inline-flex;align-items:center;gap:.4rem;padding:.7rem 1rem;border:1px solid #4b6595;border-radius:999px;color:#dbe5f8;cursor:pointer}.file-button input{display:none}.mastery-panel{border-color:#68d7a2;background:rgba(104,215,162,.08)}.workflow-canvas{display:flex;flex-wrap:wrap;gap:.6rem;margin:.6rem 0 1rem;padding:.8rem;border:1px dashed #6686b9;border-radius:12px;background:#0e1a2d}.workflow-node{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.5rem;padding:.55rem .7rem;border:1px solid #5f83b8;border-radius:10px;background:#1b3153;min-width:260px}.workflow-node__type{color:#ffd078;font-size:.72rem;font-weight:900}.workflow-connect{display:grid;grid-template-columns:1fr 120px 1fr auto;gap:.5rem;align-items:end}.field-label,label{display:block;margin:.7rem 0 .3rem}.status-pill,.xp-badge{border-radius:999px;padding:.35rem .65rem;background:#ffd078;color:#132036;font-size:.78rem;font-weight:800}.status-line{color:#9ff0c4;font-weight:800}.hint-box{color:#dbe5f8;border-left:3px solid #ffd078;padding:.6rem;background:rgba(255,208,120,.08)}.eyebrow{color:#9bbdff;font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}.small{color:#aabbd8;font-size:.85rem}.empty-state{color:#aabbd8}.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.loading-shell,.error-shell{min-height:100vh;display:grid;align-content:center}@media(max-width:980px){.world-map,.project-grid{grid-template-columns:1fr 1fr}.hero,.workbench-layout,.workflow-connect{display:grid;grid-template-columns:1fr}}@media(max-width:620px){.world-map,.world-levels,.project-grid,.guide-row,.form-grid{grid-template-columns:1fr}.world-card__header{display:block}}`; }

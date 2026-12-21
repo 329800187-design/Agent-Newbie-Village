@@ -1,0 +1,49 @@
+{
+  "appId": "com.agentvillage.desktop",
+  "productName": "Agent新手村",
+  "copyright": "Agent 新手村",
+  "directories": {
+    "output": "release/phase324-desktop"
+  },
+  "asar": false,
+  "compression": "normal",
+  "files": [
+    "apps/desktop/main.mjs",
+    "apps/desktop/preload.cjs",
+    "dist/learner/**/*",
+    "tools/serve-dist.mjs",
+    "tools/local-runtime.mjs",
+    "tools/path-boundary.mjs",
+    "package.json",
+    "!dist/learner/**/*.map",
+    "!**/tests/**",
+    "!**/TestEvidence/**",
+    "!**/reports/**",
+    "!**/.cache/**",
+    "!**/.runtime/**",
+    "!**/node_modules/**"
+  ],
+  "mac": {
+    "identity": null,
+    "gatekeeperAssess": false,
+    "target": [{ "target": "dmg", "arch": ["arm64"] }],
+    "category": "public.app-category.education",
+    "icon": "apps/desktop/icon.png"
+  },
+  "win": {
+    "target": [
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "zip", "arch": ["x64"] }
+    ],
+    "icon": "apps/desktop/icon.png"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "Agent新手村",
+    "uninstallDisplayName": "Agent新手村"
+  },
+  "artifactName": "Agent新手村-${version}-${os}-${arch}.${ext}"
+}

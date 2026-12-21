@@ -1,0 +1,35 @@
+  [PASS] 根路径默认进入 Phase 3.0.4 产品
+  [PASS] 八个历史世界均可见
+  [PASS] 39 个 Unit 由 CourseManifest 生成
+  [PASS] 地图总览、八条关卡路径和八个 Boss 终点可见
+  [PASS] 地图/任务/词典/实验室/作品/成就/设置导航可见
+  [PASS] 培培与小黑引导可见
+  [PASS] 默认只显示地图主视图
+  [PASS] TASK 页面显示四步教学骨架
+  [PASS] 切换任务后地图主视图隐藏
+  [PASS] DICTIONARY 页面独立可见
+  [PASS] ACHIEVEMENTS 页面独立可见
+  [PASS] SETTINGS 页面独立可见
+  [PASS] MAP 页面独立可见
+  [PASS] 浏览器后退/前进保持导航状态
+  [PASS] 首个 Unit 失败证据来自结构化 Validator
+  [PASS] 失败后显示渐进提示
+  [PASS] 修复后生成可观察 Unit artifact
+  [PASS] 独立挑战表单为空白，没有预填训练答案
+  [PASS] 独立迁移挑战单独产生 MASTERED 状态
+  [PASS] Python Lab 通过真实虚拟文件读写产生结果
+  [PASS] Python Lab 拒绝 JS Bridge 逃逸入口
+  [PASS] Agent Builder 显示本地确定性模拟和审批恢复
+  [PASS] Workflow 编辑图结构校验可见
+  [PASS] Workflow 从持久化审批检查点恢复并保留 trace
+  [PASS] Skill Validator 通过结构化 SKILL.md
+  [PASS] MCP Lab 保留 SDK 协议 trace
+  [PASS] 刷新后恢复 LABS 页面
+  [PASS] Evals Lab 展示逐项 JSON Schema 评价
+  [PASS] 三个项目均支持导出后重新导入
+  [PASS] 产品学习存档支持导出、验证、确认恢复和 Read Back
+  [PASS] 无 pageerror ()
+  [PASS] 无 console error ()
+  [PASS] 无资源请求失败 ()
+
+== Phase 3.2.2 prebuilt product browser E2E: 33 pass / 0 fail — ALL PASS ==

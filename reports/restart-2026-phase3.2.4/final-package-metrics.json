@@ -1,0 +1,41 @@
+{
+  "mac_dmg": {
+    "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/release/phase324-desktop/Agent新手村-3.2.4-mac-arm64.dmg",
+    "bytes": 193371883,
+    "sha256": "0cec85d4fd05f336f91b1f0194edac861fcda24b32e33f6e48e3e37b0fb29f81",
+    "baseline_bytes": 193451677,
+    "baseline_sha256": "41024151baa250a4361ef483d160a2bd714643af4ac7303957639068503524e2",
+    "delta_bytes": -79794,
+    "delta_percent": -0.0412
+  },
+  "win_setup": {
+    "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/release/phase324-desktop/Agent新手村-3.2.4-win-x64.exe",
+    "bytes": 191295339,
+    "sha256": "f7a8f4df48dc6c7d48b1640cbcea28740d82d7d4bf4d819adeb19a6532dbadcc",
+    "baseline_bytes": 191372642,
+    "baseline_sha256": "7237499148eb09d4f551002550300b6d429451a724fce3ab57f4dc44ba4474f7",
+    "delta_bytes": -77303,
+    "delta_percent": -0.0404
+  },
+  "win_zip": {
+    "path": "/Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4/release/phase324-desktop/Agent新手村-3.2.4-win-x64.zip",
+    "bytes": 224706751,
+    "sha256": "875d54062c716f46dcb374d135beb96567aa28fe6b1692d1a30e5a58d5f99e0b",
+    "baseline_bytes": 224784204,
+    "baseline_sha256": "11918956c21dbc463fb38329f64cc20013530e180287f5fbb291b653aa561e4d",
+    "delta_bytes": -77453,
+    "delta_percent": -0.0345
+  },
+  "mac_app": {
+    "files": 364,
+    "bytes": 560253159
+  },
+  "win_unpacked": {
+    "files": 174,
+    "bytes": 455859774
+  },
+  "dist_learner": {
+    "files": 96,
+    "bytes": 80736073
+  }
+}

@@ -16,7 +16,7 @@ if (process.platform !== "win32") {
 const ROOT = path.resolve(__dirname, "..");
 const APP = process.env.AGENT_VILLAGE_WINDOWS_APP_PATH
   ? path.resolve(ROOT, process.env.AGENT_VILLAGE_WINDOWS_APP_PATH)
-  : path.join(ROOT, "release/phase323-desktop/win-unpacked/Agent新手村.exe");
+  : path.join(ROOT, "release/phase324-desktop/win-unpacked/Agent新手村.exe");
 if (!fs.existsSync(APP)) throw new Error(`WINDOWS_APP_MISSING:${APP}`);
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));

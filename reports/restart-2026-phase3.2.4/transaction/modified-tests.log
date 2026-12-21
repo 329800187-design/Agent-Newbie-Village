@@ -1,0 +1,18 @@
+
+> agent-village-skeleton-tests@3.2.4 typecheck:phase2
+> tsc -p tsconfig.phase2.json --noEmit
+
+
+> agent-village-skeleton-tests@3.2.4 test:phase324:quality
+> vitest run tests/phase324_governance.test.ts tests/phase323_product_quality.test.ts
+
+
+ RUN  v4.1.12 /Users/mac/Documents/ChatGPT/软件/.worktrees/phase3.2.4
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  12:55:06
+   Duration  397ms (transform 273ms, setup 0ms, import 338ms, tests 14ms, environment 0ms)
+
+MODIFIED_TESTS_EXIT=0

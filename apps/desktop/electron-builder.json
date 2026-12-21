@@ -3,16 +3,25 @@
   "productName": "Agent新手村",
   "copyright": "Agent 新手村",
   "directories": {
-    "output": "release/phase3.0-desktop"
+    "output": "release/phase324-desktop"
   },
   "asar": false,
+  "compression": "normal",
   "files": [
-    "apps/desktop/**/*",
+    "apps/desktop/main.mjs",
+    "apps/desktop/preload.cjs",
     "dist/learner/**/*",
     "tools/serve-dist.mjs",
     "tools/local-runtime.mjs",
     "tools/path-boundary.mjs",
-    "package.json"
+    "package.json",
+    "!dist/learner/**/*.map",
+    "!**/tests/**",
+    "!**/TestEvidence/**",
+    "!**/reports/**",
+    "!**/.cache/**",
+    "!**/.runtime/**",
+    "!**/node_modules/**"
   ],
   "mac": {
     "target": [

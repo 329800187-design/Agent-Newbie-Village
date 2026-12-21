@@ -51,7 +51,7 @@ async function main() {
         product: document.querySelector('[data-testid="primary-view"]')?.getAttribute("data-product-version"),
         overflow: document.documentElement.scrollWidth - window.innerWidth,
       }));
-      report.assert(["3.2.2", "3.2.3"].includes(shell.product), `${label} renders product 3.2.x`);
+      report.assert(["3.2.2", "3.2.3", "3.2.4"].includes(shell.product), `${label} renders product 3.2.x`);
       report.assert(shell.overflow <= 2, `${label} has no horizontal overflow (${shell.overflow})`);
       await page.locator('[data-nav="task"]').click();
       await page.locator('[data-testid="phase322-action-card"]').waitFor();
