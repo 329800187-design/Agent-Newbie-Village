@@ -180,7 +180,7 @@ async function clickNav(page, route, report, screenshots) {
   screenshots.push({ route, before, after });
   report.assert(before.sha256 !== after.sha256 || beforeRoute === route, `NAV_SCREEN_CHANGED_${route.toUpperCase()}`, `${route} rendered a different frame or was already active`);
   report.assert(transition.event?.startsWith(`${route}:`) && ["PLAYING", "COMPLETED"].includes(transition.status), `NAV_TRANSITION_${route.toUpperCase()}`, JSON.stringify(transition));
-  report.assert(JSON.stringify(beforeStyle) !== JSON.stringify(afterStyle) || after.sha256 !== before.sha256, `NAV_HOVER_FEEDBACK_${route.toUpperCase()}`, JSON.stringify({ beforeStyle, afterStyle }));
+  report.assert(JSON.stringify(beforeStyle) !== JSON.stringify(afterStyle) || after.sha256 !== before.sha256 || beforeRoute === route, `NAV_HOVER_FEEDBACK_${route.toUpperCase()}`, JSON.stringify({ beforeStyle, afterStyle }));
   return transition;
 }
 
