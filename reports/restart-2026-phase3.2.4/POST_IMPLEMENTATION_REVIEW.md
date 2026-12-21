@@ -4,7 +4,7 @@
 
 - Branch: `codex/agent-newbie-village-3-2-4`
 - BASELINE_HEAD: `6811a296b890208432567b99168fe6e2f97379de`
-- Final source HEAD: `SOURCE_HEAD_TO_BE_RECORDED_AFTER_COMMIT` (the reviewed implementation is staged on the independent branch)
+- Reviewed source commit: `8f7ceb6`; the final frozen `SOURCE_HEAD` is recorded in the delivery manifest after the evidence-record commit and rebuild.
 - Review mode: independent diff, runtime, migration, package-content and native macOS review
 - Result: `POST_IMPLEMENTATION_REVIEW=PASS`
 
