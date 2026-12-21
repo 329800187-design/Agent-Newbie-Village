@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-21T10:25:53.852Z",
+  "generatedAt": "2026-12-21T10:37:59.310Z",
   "config": "apps/desktop/electron-builder.phase324.json",
   "distExists": true,
   "distFiles": 96,
-  "distBytes": 80736099,
+  "distBytes": 80736104,
   "requiredPyodide": [
     "pyodide.mjs",
     "pyodide.asm.mjs",
@@ -19,7 +19,7 @@
     {
       "appRoot": "release/phase324-desktop/mac-arm64/Agent新手村.app/Contents/Resources/app",
       "files": 102,
-      "bytes": 80760322,
+      "bytes": 80760327,
       "missingPyodide": [],
       "forbiddenFiles": [],
       "largestFiles": [
@@ -128,7 +128,7 @@
     {
       "appRoot": "release/phase324-desktop/win-unpacked/resources/app",
       "files": 102,
-      "bytes": 80760296,
+      "bytes": 80760327,
       "missingPyodide": [],
       "forbiddenFiles": [],
       "largestFiles": [
