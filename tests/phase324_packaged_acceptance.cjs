@@ -331,6 +331,12 @@ async function runMapGestures(page, report) {
   const viewport = page.locator('[data-map-viewport]');
   const scrollBefore = await viewport.evaluate(el => ({ left: el.scrollLeft, top: el.scrollTop }));
   const canvasTransformBefore = await page.locator('[data-map-canvas]').getAttribute("style");
+  // The map is below the fold on the Windows runner more often than on the
+  // local Mac window. Bring the real interaction target into the viewport
+  // before sending screen coordinates, otherwise CDP can legitimately move
+  // the mouse outside the native window and no pointer gesture is delivered.
+  await viewport.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(100);
   const box = await viewport.boundingBox();
   if (box) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
