@@ -50,8 +50,10 @@ interface ActiveWorkerRun {
   requestId: string;
   worker: PythonWorkerLike;
   resolve: (result: PythonExecutionResult) => void;
-  timer: ReturnType<typeof setTimeout>;
+  timer?: ReturnType<typeof setTimeout>;
 }
+
+const PYODIDE_INITIALIZATION_TIMEOUT_MS = 60_000;
 
 export class PythonRuntime {
   private readonly mode: PythonExecutionMode;
@@ -128,29 +130,42 @@ export class PythonRuntime {
   ): Promise<PythonExecutionResult> {
     const worker = this.workerFactory!();
     return new Promise((resolve) => {
+      let initializationTimer: ReturnType<typeof setTimeout> | undefined;
       const finish = (result: PythonExecutionResult): void => {
         const active = this.active;
         if (!active || active.requestId !== requestId) return;
-        clearTimeout(active.timer);
+        if (active.timer) clearTimeout(active.timer);
+        if (initializationTimer) clearTimeout(initializationTimer);
         this.active = undefined;
         worker.terminate();
         resolve(result);
       };
-      const timer = setTimeout(() => {
+      const startExecution = (): void => {
         const active = this.active;
         if (!active || active.requestId !== requestId) return;
-        this.active = undefined;
-        worker.terminate();
-        resolve({
+        if (initializationTimer) clearTimeout(initializationTimer);
+        active.timer = setTimeout(() => finish({
           requestId,
           mode: "PYODIDE",
           status: "timeout",
           stdout: "",
           stderr: "TIMEOUT",
           trace: [{ kind: "POLICY", message: "TIMEOUT" }],
-        });
-      }, timeoutMs);
-      this.active = { requestId, worker, resolve, timer };
+        }), timeoutMs);
+        try {
+          worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs, files, limits.maxOutputBytes, limits));
+        } catch (error) {
+          finish({
+            requestId,
+            mode: "PYODIDE",
+            status: "error",
+            stdout: "",
+            stderr: error instanceof Error ? error.message : String(error),
+            trace: [{ kind: "ERROR", message: error instanceof Error ? error.message : String(error) }],
+          });
+        }
+      };
+      this.active = { requestId, worker, resolve };
       worker.onmessage = (event) => {
         const message = event.data as PythonWorkerResponse;
         if (message.type !== "result" || message.requestId !== requestId) return;
@@ -166,7 +181,26 @@ export class PythonRuntime {
           trace: [{ kind: "ERROR", message: event.message || "PYODIDE_WORKER_ERROR" }],
         });
       };
-      worker.postMessage(makePythonWorkerRequest(requestId, code, input, timeoutMs, files, limits.maxOutputBytes, limits));
+      if (worker.ready) {
+        initializationTimer = setTimeout(() => finish({
+          requestId,
+          mode: "PYODIDE",
+          status: "error",
+          stdout: "",
+          stderr: "PYODIDE_INITIALIZATION_TIMEOUT",
+          trace: [{ kind: "POLICY", message: "PYODIDE_INITIALIZATION_TIMEOUT" }],
+        }), PYODIDE_INITIALIZATION_TIMEOUT_MS);
+        void worker.ready.then(startExecution).catch(error => finish({
+          requestId,
+          mode: "PYODIDE",
+          status: "error",
+          stdout: "",
+          stderr: error instanceof Error ? error.message : String(error),
+          trace: [{ kind: "ERROR", message: error instanceof Error ? error.message : String(error) }],
+        }));
+      } else {
+        startExecution();
+      }
     });
   }
 }

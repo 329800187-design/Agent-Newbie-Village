@@ -52,6 +52,7 @@
     "build:desktop:phase323:win": "npm run build:learner && electron-builder --config apps/desktop/electron-builder.phase323.json --publish never --x64 --win nsis zip",
     "test:phase324:quality": "vitest run tests/phase324_governance.test.ts tests/phase323_product_quality.test.ts",
     "test:phase324:scenarios": "vitest run tests/phase323_runtime_scenarios.test.ts tests/phase51_boss_runtime.test.ts",
+    "test:phase3241:workers": "vitest run tests/phase3241_pyodide_worker_lifecycle.test.ts",
     "test:phase324:ui": "node tests/phase324_deep_ui.js",
     "test:phase324:packaged": "node tests/phase324_packaged_acceptance.cjs",
     "test:package:content": "node tools/review-package-content.mjs",

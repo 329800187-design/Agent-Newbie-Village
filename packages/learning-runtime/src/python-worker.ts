@@ -89,7 +89,28 @@ export function enforcePythonPolicy(code: string): PythonWorkerResult | undefine
 
 export function createBrowserPyodideWorker(): PythonWorkerLike {
   if (typeof Worker === "undefined") throw new Error("PYODIDE_WORKER_UNAVAILABLE");
-  return new Worker(new URL("./pyodide-worker.ts", import.meta.url), { type: "module" }) as unknown as PythonWorkerLike;
+  const worker = new Worker(new URL("./pyodide-worker.ts", import.meta.url), { type: "module" });
+  const ready = new Promise<void>((resolve, reject) => {
+    const onMessage = (event: MessageEvent<PythonWorkerReadyMessage>): void => {
+      if (event.data?.type === "ready") {
+        worker.removeEventListener("message", onMessage as EventListener);
+        worker.removeEventListener("error", onError as EventListener);
+        resolve();
+      } else if (event.data?.type === "ready-error") {
+        worker.removeEventListener("message", onMessage as EventListener);
+        worker.removeEventListener("error", onError as EventListener);
+        reject(new Error(event.data.message));
+      }
+    };
+    const onError = (event: ErrorEvent): void => {
+      worker.removeEventListener("message", onMessage as EventListener);
+      worker.removeEventListener("error", onError as EventListener);
+      reject(new Error(event.message || "PYODIDE_WORKER_ERROR"));
+    };
+    worker.addEventListener("message", onMessage as EventListener);
+    worker.addEventListener("error", onError as EventListener);
+  });
+  return Object.assign(worker as unknown as PythonWorkerLike, { ready });
 }
 
 export interface PythonWorkerResponse {
@@ -98,7 +119,13 @@ export interface PythonWorkerResponse {
   result: PythonWorkerResult;
 }
 
+export type PythonWorkerReadyMessage =
+  | { type: "ready" }
+  | { type: "ready-error"; message: string };
+
 export interface PythonWorkerLike {
+  /** Cold Pyodide startup is initialization, not learner-code execution. */
+  ready?: Promise<void>;
   postMessage(message: PythonWorkerRequest): void;
   terminate(): void;
   onmessage: ((event: MessageEvent<PythonWorkerResponse>) => void) | null;

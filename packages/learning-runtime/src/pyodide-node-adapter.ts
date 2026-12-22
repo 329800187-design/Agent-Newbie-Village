@@ -3,21 +3,80 @@ import { enforcePythonPolicy, resolvePythonResourceLimits, validatePythonFiles, 
 import { sha256Json } from "./canonical";
 import type { PythonWorkerLike, PythonWorkerRequest, PythonWorkerResponse } from "./python-worker";
 
+let sharedPyodidePromise: Promise<PyodideAPI> | undefined;
+let sharedExecutionTail: Promise<void> = Promise.resolve();
+let createdWorkers = 0;
+let terminatedWorkers = 0;
+let queuedExecutions = 0;
+let activeExecutions = 0;
+
+function getSharedPyodide(): Promise<PyodideAPI> {
+  sharedPyodidePromise ??= loadPyodide();
+  return sharedPyodidePromise;
+}
+
+function enqueueExclusive(task: () => Promise<void>): void {
+  queuedExecutions += 1;
+  const previous = sharedExecutionTail;
+  const current = previous.then(async () => {
+    queuedExecutions -= 1;
+    activeExecutions += 1;
+    try {
+      await task();
+    } finally {
+      activeExecutions -= 1;
+    }
+  }, async () => {
+    queuedExecutions -= 1;
+    activeExecutions += 1;
+    try {
+      await task();
+    } finally {
+      activeExecutions -= 1;
+    }
+  });
+  sharedExecutionTail = current.then(() => undefined, () => undefined);
+}
+
+export function getNodePyodideWorkerDiagnostics(): {
+  createdWorkers: number;
+  terminatedWorkers: number;
+  activeWorkers: number;
+  queuedExecutions: number;
+  activeExecutions: number;
+} {
+  return {
+    createdWorkers,
+    terminatedWorkers,
+    activeWorkers: createdWorkers - terminatedWorkers,
+    queuedExecutions,
+    activeExecutions,
+  };
+}
+
 export function createNodePyodideWorker(): PythonWorkerLike {
   let terminated = false;
   let onmessage: PythonWorkerLike["onmessage"] = null;
   let onerror: PythonWorkerLike["onerror"] = null;
-  let pyodidePromise: Promise<PyodideAPI> | undefined;
+  createdWorkers += 1;
   const worker: PythonWorkerLike = {
+    ready: getSharedPyodide().then(() => undefined),
     get onmessage() { return onmessage; },
     set onmessage(value) { onmessage = value; },
     get onerror() { return onerror; },
     set onerror(value) { onerror = value; },
     postMessage(request: PythonWorkerRequest) {
-      terminated = false;
-      void execute(request);
+      if (terminated) return;
+      enqueueExclusive(async () => {
+        if (terminated) return;
+        await execute(request);
+      });
     },
-    terminate() { terminated = true; },
+    terminate() {
+      if (terminated) return;
+      terminated = true;
+      terminatedWorkers += 1;
+    },
   };
   async function execute(request: PythonWorkerRequest): Promise<void> {
     const policy = enforcePythonPolicy(request.code);
@@ -35,8 +94,7 @@ export function createNodePyodideWorker(): PythonWorkerLike {
     let outputLimitExceeded = false;
     let stderrLimitExceeded = false;
     try {
-      pyodidePromise ??= loadPyodide();
-      const pyodide = await pyodidePromise;
+      const pyodide = await getSharedPyodide();
       if (terminated) return;
       const fs = (pyodide as unknown as { FS: NodePyodideFs }).FS;
       fs.mkdirTree("/workspace");
@@ -54,8 +112,12 @@ export function createNodePyodideWorker(): PythonWorkerLike {
       let stderrBytes = 0;
       pyodide.setStdout({ batched: (value: string) => { stdoutBytes += byteLength(value); if (stdoutBytes > limits.maxOutputBytes) { outputLimitExceeded = true; throw new ResourceLimitError("OUTPUT_TOO_LARGE"); } stdout.push(value); } });
       pyodide.setStderr({ batched: (value: string) => { stderrBytes += byteLength(value); if (stderrBytes > limits.maxStderrBytes) { stderrLimitExceeded = true; throw new ResourceLimitError("STDERR_TOO_LARGE"); } stderr.push(value); } });
-      pyodide.globals.set("input", pyodide.toPy(request.input));
-      await pyodide.runPythonAsync(request.code, { filename: `python-${request.requestId}.py` });
+      const globals = pyodide.toPy({ input: request.input });
+      try {
+        await pyodide.runPythonAsync(request.code, { globals, locals: globals, filename: `python-${request.requestId}.py` });
+      } finally {
+        globals.destroy?.();
+      }
       const output = stdout.length ? `${stdout.join("\n")}\n` : "";
       const files = snapshotFiles(fs, limits);
       const result = {
@@ -67,7 +129,6 @@ export function createNodePyodideWorker(): PythonWorkerLike {
         resultHash: await sha256Json({ stdout: output, files }),
         trace: [{ kind: "PYODIDE" as const, message: `executed in ${Date.now() - started}ms` }],
       };
-      pyodide.globals.delete("input");
       if (!terminated) onmessage?.({ data: { type: "result", requestId: request.requestId, result } } as MessageEvent<PythonWorkerResponse>);
     } catch (error) {
       if (terminated) return;

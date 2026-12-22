@@ -107,3 +107,8 @@ function snapshotFiles(fs: WorkerFs, limits: PythonResourceLimits, path = "/work
 }
 
 installPythonWorker(execute, self);
+void getPyodide().then(() => {
+  self.postMessage({ type: "ready" });
+}).catch(error => {
+  self.postMessage({ type: "ready-error", message: error instanceof Error ? error.message : String(error) });
+});
