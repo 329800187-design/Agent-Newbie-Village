@@ -9,6 +9,7 @@ on:
       - "restart-2026/agent-newbie-village-3.2-product-experience"
       - "restart-2026/agent-newbie-village-3.2.1-quality"
       - "codex/agent-newbie-village-3-2-4"
+      - "codex/agent-newbie-village-3-2-4-2-slim-and-telemetry"
 
 jobs:
   windows-x64:
@@ -41,6 +42,11 @@ jobs:
           if (-not (Test-Path $app)) { throw "WINDOWS_INSTALLED_APP_MISSING:$app" }
           "AGENT_VILLAGE_WINDOWS_APP_PATH=$app" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "WINDOWS_CI_INSTALLER=PASS"
+          $telemetryRoot = Join-Path $env:GITHUB_WORKSPACE "reports/phase3.2.4.2/windows-runner"
+          New-Item -ItemType Directory -Force -Path $telemetryRoot | Out-Null
+          $env:AGENT_VILLAGE_INSTALL_DIR = $installDir
+          $env:WINDOWS_INSTALL_TELEMETRY_REPORT_ROOT = $telemetryRoot
+          npm run test:windows:install:telemetry
           npm run test:windows:ci:smoke
           npm run test:phase324:packaged
           $uninstaller = Get-ChildItem -Path $installDir -Filter "*uninstall*.exe" -Recurse | Select-Object -First 1
@@ -57,3 +63,4 @@ jobs:
           path: |
             release/phase324-desktop/*win-x64.exe
             release/phase324-desktop/*win-x64.zip
+            reports/phase3.2.4.2/windows-runner/**

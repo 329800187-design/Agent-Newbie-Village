@@ -9,6 +9,7 @@ import http from "node:http";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(process.env.AGENT_VILLAGE_PROJECT_ROOT || join(__dirname, "../.."));
+const packageMetadata = (() => { try { return JSON.parse(readFileSync(join(projectRoot, "package.json"), "utf8")); } catch { return {}; } })();
 const host = "127.0.0.1";
 const stablePort = 4173;
 const requestedPort = Number(process.env.AGENT_VILLAGE_DESKTOP_PORT || stablePort);
@@ -180,6 +181,7 @@ function installIpc() {
   ipcMain.handle("desktop:app-info", () => ({
     name: "Agent 新手村",
     version: app.getVersion(),
+    productVersion: packageMetadata.productVersion || app.getVersion(),
     platform: process.platform,
     arch: process.arch,
     packaged: app.isPackaged,

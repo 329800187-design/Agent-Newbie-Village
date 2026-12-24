@@ -45,5 +45,5 @@
     "shortcutName": "Agent新手村",
     "uninstallDisplayName": "Agent新手村"
   },
-  "artifactName": "Agent新手村-${version}-${os}-${arch}.${ext}"
+  "artifactName": "Agent新手村-3.2.4.2-${os}-${arch}.${ext}"
 }

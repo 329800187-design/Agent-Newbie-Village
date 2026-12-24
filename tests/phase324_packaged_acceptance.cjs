@@ -396,6 +396,8 @@ async function main() {
     page.on("console", message => { if (message.type() === "error") diagnostics.consoleErrors.push(message.text()); });
     page.on("requestfailed", request => diagnostics.failedRequests.push(`${request.method()} ${request.url()} ${request.failure()?.errorText || "failed"}`));
     await waitReady(page);
+    const appInfo = await page.evaluate(() => window.agentVillageDesktop?.app?.info?.());
+    report.assert(appInfo?.version === "3.2.4" && appInfo?.productVersion === "3.2.4.2", "PACKAGED_BUILD_VERSION", JSON.stringify(appInfo));
     report.assert(await page.locator('[data-product-version="3.2.4"]').count() === 1, "PACKAGED_PRODUCT_VERSION", "3.2.4 renderer loaded from the packaged application");
     report.assert((await page.locator('[data-testid="desktop-mode"]').textContent()).includes("DESKTOP"), "NATIVE_DESKTOP_MODE", await page.locator('[data-testid="desktop-mode"]').textContent());
     await screenshot(page, "dashboard-initial");

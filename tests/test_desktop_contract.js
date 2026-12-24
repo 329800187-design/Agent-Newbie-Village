@@ -98,7 +98,7 @@ async function stop(child) {
   check(shell.includes("INDEPENDENT_INPUT_REQUIRED") && shell.includes("independentContext"), "independent mode requires new runtime evidence");
   check(shell.includes("data-action=\"independent-project\"") && shell.includes("independentVerification") && shell.includes("INDEPENDENT_VERIFICATION"), "project export requires persisted independent verification evidence");
   check(packageJson.version === "3.2.4", "package version is 3.2.4");
-  check(learnerIndex.includes("Agent 新手村 3.2.4 · 暖色最终体验版") && learnerIndex.includes('content="agent-village-3.2.4"'), "learner document identity is 3.2.4");
+  check(learnerIndex.includes("Agent 新手村 3.2.4.2 · 暖色最终体验版") && learnerIndex.includes('content="agent-village-3.2.4.2"'), "learner document identity is 3.2.4.2");
   check(packageJson.scripts["desktop:dev"] === "electron apps/desktop/main.mjs", "desktop development entry is declared");
   check(packageJson.scripts["build:desktop:win"].includes("--x64"), "Windows build command pins x64 architecture");
   check(packageJson.scripts["test:desktop:native"] === "node tests/test_desktop_native_ui.cjs", "native desktop smoke test is runnable");
@@ -113,6 +113,7 @@ async function stop(child) {
   check(packageJson.scripts["test:virtual-learners"] === "node tests/phase302_virtual_learners.js", "virtual learner regression test is runnable");
   check(fs.existsSync(path.join(ROOT, ".github/workflows/windows-smoke.yml")), "Windows CI smoke workflow is checked in");
   check(fs.readFileSync(path.join(ROOT, ".github/workflows/windows-smoke.yml"), "utf8").includes("npm run test:teaching:quality:304"), "Windows CI runs the 3.0.4 teaching contract");
+  check(fs.existsSync(path.join(ROOT, "tests/test_windows_install_telemetry.cjs")) && fs.readFileSync(path.join(ROOT, ".github/workflows/windows-smoke.yml"), "utf8").includes("npm run test:windows:install:telemetry"), "Windows CI runs install and Pyodide disk telemetry");
   check(builder.mac.target.some(target => target.target === "dmg" && target.arch.includes("arm64")), "macOS target is ARM64 DMG");
   check(builder.win.target.some(target => target.target === "nsis" && target.arch.includes("x64")), "Windows target includes x64 NSIS");
   check(builder.win.target.some(target => target.target === "zip" && target.arch.includes("x64")), "Windows target includes x64 ZIP");
